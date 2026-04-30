@@ -1,0 +1,40 @@
+{% extends 'authentication/email/base_email_template.html' %}
+
+{% block email_title %}💳 Complete Your Nomination – Payment Required{% endblock %}
+
+{% block email_subtitle %}{{ award_name }} • CSC India Awards{% endblock %}
+
+{% block content %}
+<div class="greeting">
+    Dear {{ nominee_prefix }} {{ nominee_full_name }},<br>
+    <strong>Designation:</strong> {{ nominee_designation }}
+</div>
+
+<div class="message">
+    <p>Greetings from the Award Committee of <strong>Council for Skills and Competencies (CSC India)</strong>.</p>
+    <p>Thank you for submitting your nomination for the <strong>{{ award_name }}</strong>, proposed by <strong>{{ proposer_name }}</strong>. We are pleased to inform you that your application has been successfully received.</p>
+    <p>To proceed with the evaluation process, we kindly request you to complete the payment using the secure link provided below:</p>
+    <div class="highlight-box" style="text-align:center;">
+        <h3>💳 Secure Payment Link</h3>
+        <a href="{{ payment_url }}" style="display:inline-block; background:#1e90ff; color:#fff; padding:12px 28px; border-radius:6px; font-size:18px; font-weight:600; text-decoration:none; margin:10px 0;">Pay Now</a>
+        <div style="margin-top:8px; font-size:14px; color:#555;">or copy and paste this link:<br><span style="word-break:break-all;">{{ payment_url }}</span></div>
+    </div>
+    <div class="highlight-box">
+        <h3>💼 Payment Details</h3>
+        <div class="detail-row"><span class="detail-label">Application ID:</span> <span class="detail-value">{{ application_id }}</span></div>
+        <div class="detail-row"><span class="detail-label">Award Name:</span> <span class="detail-value">{{ award_name }}</span></div>
+        <div class="detail-row"><span class="detail-label">Amount Payable:</span> <span class="detail-value">₹{{ amount }}</span></div>
+        <div class="detail-row"><span class="detail-label">Last Date for Payment:</span> <span class="detail-value">{{ due_date }}</span></div>
+    </div>
+    <p>Please ensure the payment is completed on or before the due date to avoid disqualification or processing delays.</p>
+    <p>Once your payment is successfully processed, your application will be forwarded to the Selection Committee for review and shortlisting.</p>
+    <p>If you encounter any issues during the payment process or need assistance, feel free to contact us at the details below.</p>
+</div>
+<div class="message">
+    <p>Warm regards,<br>
+    <strong>Council for Skills and Competencies (CSC India)</strong></p>
+    <p><strong>📧 Email:</strong> awards@cscindia.org.in<br>
+    <strong>🌐 Website:</strong> www.cscindia.org.in<br>
+    <strong>📞 Phone:</strong> +91 96665 00222</p>
+</div>
+{% endblock %}

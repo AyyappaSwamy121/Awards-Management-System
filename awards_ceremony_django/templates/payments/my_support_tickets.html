@@ -1,0 +1,302 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}My Support Tickets - Awards Ceremony Management System{% endblock %}
+
+{% block description %}View and track your support ticket history.{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ticket-card {
+        transition: transform 0.2s;
+        border-left: 4px solid #dee2e6;
+    }
+    
+    .ticket-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .ticket-card.priority-urgent {
+        border-left-color: #dc3545;
+    }
+    
+    .ticket-card.priority-high {
+        border-left-color: #ffc107;
+    }
+    
+    .ticket-card.priority-normal {
+        border-left-color: #007bff;
+    }
+    
+    .ticket-card.priority-low {
+        border-left-color: #6c757d;
+    }
+    
+    .status-badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .stats-card {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+    }
+    
+    .stats-card.success {
+        background: linear-gradient(135deg, #28a745, #20c997);
+    }
+    
+    .stats-card.warning {
+        background: linear-gradient(135deg, #ffc107, #e0a800);
+        color: black;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #6c757d;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">My Support Tickets</h1>
+            <p class="text-muted mb-0">Track and manage your support requests</p>
+        </div>
+        <div>
+            <a href="{% url 'payments:my_payments' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Payments
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-ticket-alt fs-1 mb-2"></i>
+                    <h3 class="mb-1">{{ total_tickets }}</h3>
+                    <p class="mb-0">Total Tickets</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card warning">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fs-1 mb-2"></i>
+                    <h3 class="mb-1">{{ open_tickets }}</h3>
+                    <p class="mb-0">Open Tickets</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card success">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fs-1 mb-2"></i>
+                    <h3 class="mb-1">{{ resolved_tickets }}</h3>
+                    <p class="mb-0">Resolved</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <i class="fas fa-percentage fs-1 mb-2 text-primary"></i>
+                    <h3 class="mb-1">
+                        {% if total_tickets > 0 %}
+                            {{ resolved_tickets|floatformat:0 }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </h3>
+                    <p class="mb-0">Resolution Rate</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tickets List -->
+    {% if tickets %}
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">
+                <i class="fas fa-list me-2"></i>Support Ticket History
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% for ticket in tickets %}
+            <div class="ticket-card card border-0 border-bottom rounded-0 {% if forloop.last %}border-bottom-0{% endif %}">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center mb-2">
+                                <h6 class="mb-0 me-3">{{ ticket.subject }}</h6>
+                                <span class="badge bg-{{ ticket.get_priority_color }} status-badge">{{ ticket.priority|title }}</span>
+                                <span class="badge bg-{{ ticket.get_status_color }} status-badge ms-2">{{ ticket.get_status_display }}</span>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="fas fa-hashtag me-1"></i>{{ ticket.ticket_id }} | 
+                                <i class="fas fa-calendar me-1"></i>{{ ticket.created_at|date:"M d, Y H:i" }} | 
+                                <i class="fas fa-tag me-1"></i>{{ ticket.get_issue_type_display }}
+                            </div>
+                            {% if ticket.message|length > 100 %}
+                            <p class="text-muted mt-2 mb-0">{{ ticket.message|truncatechars:100 }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'payments:support_ticket_detail' ticket.pk %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>View
+                                </a>
+                                <a href="{% url 'payments:support_ticket_pdf' ticket.pk %}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-download me-1"></i>PDF
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Support tickets pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">&laquo; First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+            </li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="fas fa-ticket-alt"></i>
+                <h4>No Support Tickets Yet</h4>
+                <p class="mb-4">You haven't submitted any support tickets yet. If you need help with your payments or nominations, feel free to contact our support team.</p>
+                <div class="d-flex justify-content-center gap-2">
+                    <a href="{% url 'payments:my_payments' %}" class="btn btn-primary">
+                        <i class="fas fa-credit-card me-2"></i>View My Payments
+                    </a>
+                    <a href="mailto:awards@cscindia.org.in" class="btn btn-outline-secondary">
+                        <i class="fas fa-envelope me-2"></i>Contact Support
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-question-circle me-2"></i>Need Help?
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">If you need immediate assistance, you can contact us directly:</p>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-phone text-success me-3"></i>
+                        <div>
+                            <strong>Phone</strong><br>
+                            <small class="text-muted">+91 96665 00222</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-envelope text-primary me-3"></i>
+                        <div>
+                            <strong>Email</strong><br>
+                            <small class="text-muted">awards@cscindia.org.in</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Tips for Faster Resolution
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Provide detailed descriptions of your issue
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Include relevant screenshots or documents
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Mention your transaction ID if payment-related
+                        </li>
+                        <li>
+                            <i class="fas fa-check text-success me-2"></i>
+                            Set appropriate priority level
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add hover effects to ticket cards
+    document.querySelectorAll('.ticket-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.boxShadow = '0 4px 8px rgba(0,0,0,0.1)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.boxShadow = '';
+        });
+    });
+});
+</script>
+{% endblock %} 

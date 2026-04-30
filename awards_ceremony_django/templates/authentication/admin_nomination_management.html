@@ -1,0 +1,1365 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Nomination Management - Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    .nomination-management {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+    
+    .management-header {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .management-title {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    .management-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        margin-bottom: 0;
+    }
+    
+    .filters-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .nominations-table-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .table {
+        margin-bottom: 0;
+    }
+    
+    .table th {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+    }
+    
+    .table td {
+        vertical-align: middle;
+        border-color: #e2e8f0;
+    }
+    
+    .nominee-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+    }
+    
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .status-pending {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+    
+    .status-approved {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        color: white;
+    }
+    
+    .status-rejected {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        color: white;
+    }
+    
+    .status-winner {
+        background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+        color: #333;
+    }
+    
+    .action-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin: 2px;
+        display: inline-block;
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-2px);
+        text-decoration: none;
+    }
+    
+    .btn-view {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+    }
+    
+    .btn-approve {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        color: white;
+    }
+    
+    .btn-reject {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        color: white;
+    }
+    
+    .btn-assign {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .btn-pdf {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+    
+    .btn-score {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+    }
+    
+    .bulk-actions {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .bulk-action-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        margin: 5px;
+    }
+    
+    .bulk-action-btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    .stats-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        text-align: center;
+    }
+    
+    .stats-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+    
+    .stats-label {
+        font-size: 0.9rem;
+        color: #718096;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .pagination {
+        justify-content: center;
+        margin-top: 20px;
+    }
+    
+    .page-link {
+        border: none;
+        color: #667eea;
+        background: rgba(102, 126, 234, 0.1);
+        margin: 0 2px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .page-link:hover {
+        background: rgba(102, 126, 234, 0.2);
+        color: #667eea;
+        transform: translateY(-1px);
+    }
+    
+    .page-item.active .page-link {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .priority-high {
+        border-left: 4px solid #ff6b6b;
+    }
+    
+    .priority-medium {
+        border-left: 4px solid #f093fb;
+    }
+    
+    .priority-low {
+        border-left: 4px solid #43e97b;
+    }
+    
+    .dropdown-item {
+        padding: 8px 16px;
+        transition: all 0.3s ease;
+    }
+    
+    .dropdown-item:hover {
+        background-color: #f8f9fa;
+        color: #495057;
+    }
+    
+    .dropdown-item i {
+        width: 16px;
+        text-align: center;
+    }
+    
+    .export-section {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 15px;
+    }
+    
+    /* Card View Styles */
+    .nominations-card-view {
+        padding: 20px 0;
+    }
+    
+    .nomination-card-wrapper {
+        height: 500px;
+        margin-bottom: 20px;
+    }
+    
+    .nomination-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        min-height: 400px;
+        max-height: 500px;
+        width: 100%;
+        overflow: hidden;
+    }
+    
+    .nomination-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .nomination-card.priority-high {
+        border-left: 4px solid #ff6b6b;
+    }
+    
+    .nomination-card.priority-medium {
+        border-left: 4px solid #f093fb;
+    }
+    
+    .nomination-card.priority-low {
+        border-left: 4px solid #43e97b;
+    }
+    
+    .nomination-card .card-header {
+        padding: 20px 20px 15px 20px;
+        border-bottom: 1px solid #e2e8f0;
+        background: rgba(248, 250, 252, 0.5);
+    }
+    
+    .nomination-card .card-body {
+        padding: 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    
+    .nominee-info {
+        display: flex;
+        align-items: center;
+        flex: 1;
+    }
+    
+    .nominee-avatar-large {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 20px;
+        margin-right: 15px;
+        flex-shrink: 0;
+    }
+    
+    .nominee-details {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .nominee-name {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 5px;
+        font-size: 1.1rem;
+        line-height: 1.3;
+    }
+    
+    .award-info {
+        margin-bottom: 15px;
+    }
+    
+    .award-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 8px;
+        font-size: 1.1rem;
+        line-height: 1.3;
+    }
+    
+    .category-name {
+        color: #718096;
+        font-size: 0.95rem;
+        margin-bottom: 0;
+        font-weight: 500;
+    }
+    
+    .ceremony-info {
+        margin-bottom: 15px;
+    }
+    
+    .status-section {
+        margin: 15px 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .status-badge.status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .status-badge.status-approved {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .status-badge.status-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .status-badge.status-winner {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    
+    .submission-date {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #f1f5f9;
+    }
+    
+    .card-actions {
+        margin-top: auto;
+        padding: 20px;
+        border-top: 1px solid #e2e8f0;
+        background: rgba(248, 250, 252, 0.5);
+    }
+    
+    .card-actions .btn-group {
+        gap: 5px;
+    }
+    
+    .card-actions .btn {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+    }
+    
+    .card-checkbox {
+        margin-left: 10px;
+    }
+    
+    /* Ensure consistent card dimensions regardless of filter state */
+    .nomination-card {
+        aspect-ratio: 307/1060;
+        width: 100%;
+        height: 100%;
+        max-width: 307px;
+        max-height: 1060px;
+        margin: 0 auto;
+    }
+    
+    /* Force consistent sizing for all cards */
+    .nomination-card-wrapper .nomination-card {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 400px !important;
+        max-height: 500px !important;
+    }
+    
+    .view-toggle-section {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    @media (max-width: 768px) {
+        .management-title {
+            font-size: 2rem;
+        }
+        
+        .table-responsive {
+            font-size: 0.8rem;
+        }
+        
+        .action-btn {
+            padding: 4px 8px;
+            font-size: 0.7rem;
+        }
+        
+        .nomination-card {
+            min-height: 350px;
+        }
+        
+        .nomination-card .card-header {
+            padding: 15px;
+        }
+        
+        .nomination-card .card-body {
+            padding: 15px;
+        }
+        
+        .nomination-card .card-actions {
+            padding: 15px;
+        }
+        
+        .nominee-avatar-large {
+            width: 50px;
+            height: 50px;
+            font-size: 16px;
+        }
+        
+        .nominee-name {
+            font-size: 1rem;
+        }
+        
+        .award-title {
+            font-size: 1rem;
+        }
+        
+        .card-actions .btn {
+            padding: 6px 8px;
+            font-size: 0.8rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .nominations-card-view .col-lg-4 {
+            width: 100%;
+        }
+        
+        .nomination-card {
+            min-height: 320px;
+        }
+        
+        .nominee-info {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .nominee-avatar-large {
+            margin-right: 0;
+            margin-bottom: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Debug Information (remove in production) -->
+{% if debug %}
+<div class="alert alert-info">
+    <strong>Debug Info:</strong><br>
+    Total Nominations: {{ total_nominations|default:"Not set" }}<br>
+    Pending Count: {{ pending_count|default:"Not set" }}<br>
+    Approved Count: {{ approved_count|default:"Not set" }}<br>
+    Winner Count: {{ winner_count|default:"Not set" }}<br>
+    Page Object: {{ page_obj|default:"Not set" }}<br>
+    Ceremonies: {{ ceremonies|length|default:"0" }}<br>
+    Categories: {{ categories|length|default:"0" }}
+</div>
+{% endif %}
+
+<div class="nomination-management">
+    <div class="container-fluid">
+        <!-- Management Header -->
+        <div class="management-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="management-title">
+                        <i class="fas fa-trophy me-3"></i>Nomination Management
+                    </h1>
+                    <p class="management-subtitle">
+                        Review, approve, reject, and assign nominations to judges across all ceremonies.
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="d-flex justify-content-end align-items-center">
+                        <div class="me-3">
+                            <small class="text-white-50">Pending Reviews</small><br>
+                            <span class="text-white h4">{{ pending_count|default:0 }}</span>
+                        </div>
+                        <a href="{% url 'admin:nominations_nomination_add' %}" class="btn btn-light">
+                            <i class="fas fa-plus me-2"></i>Add Nomination
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Row -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-number text-primary">{{ total_nominations|default:0 }}</div>
+                    <div class="stats-label">Total Nominations</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-number text-warning">{{ pending_count|default:0 }}</div>
+                    <div class="stats-label">Pending Review</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-number text-success">{{ approved_count|default:0 }}</div>
+                    <div class="stats-label">Approved</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-number text-info">{{ winner_count|default:0 }}</div>
+                    <div class="stats-label">Winners</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-card">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="search" class="form-label">Search Nominations</label>
+                    <input type="text" class="form-control" id="search" name="search" 
+                           value="{{ search_query }}" placeholder="Nominee name, award, or category...">
+                </div>
+                <div class="col-md-2">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">All Status</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
+                        <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+                        <option value="winner" {% if status_filter == 'winner' %}selected{% endif %}>Winner</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="ceremony" class="form-label">Ceremony</label>
+                    <select class="form-select" id="ceremony" name="ceremony">
+                        <option value="">All Ceremonies</option>
+                        {% for ceremony in ceremonies %}
+                            <option value="{{ ceremony.id }}" {% if ceremony_filter == ceremony.id|stringformat:"s" %}selected{% endif %}>
+                                {{ ceremony.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="category" class="form-label">Category</label>
+                    <select class="form-select" id="category" name="category">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {% if category_filter == category.id|stringformat:"s" %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Filter
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Bulk Actions -->
+        <div class="bulk-actions">
+            <h5 class="mb-3">
+                <i class="fas fa-tasks me-2"></i>Bulk Actions
+            </h5>
+            <form method="post" id="bulk-form">
+                {% csrf_token %}
+                <button type="submit" name="operation" value="approve" class="btn btn-success bulk-action-btn">
+                    <i class="fas fa-check me-2"></i>Approve Selected
+                </button>
+                <button type="submit" name="operation" value="reject" class="btn btn-danger bulk-action-btn">
+                    <i class="fas fa-times me-2"></i>Reject Selected
+                </button>
+                <button type="submit" name="operation" value="assign_judges" class="btn btn-info bulk-action-btn">
+                    <i class="fas fa-user-tie me-2"></i>Assign Judges
+                </button>
+                <a href="{% url 'authentication:auto_assign_judges' %}" class="btn btn-primary bulk-action-btn" 
+                   onclick="return confirm('This will automatically assign judges to all paid nominations without judges. Continue?')">
+                    <i class="fas fa-magic me-2"></i>Auto Assign Judges
+                </a>
+                <div class="dropdown d-inline-block">
+                    <button class="btn btn-warning dropdown-toggle bulk-action-btn" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-2"></i>Export Selected
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="exportDropdown">
+                        <li>
+                            <button type="submit" name="operation" value="export_pdf" class="dropdown-item">
+                                <i class="fas fa-file-pdf me-2"></i>Export as PDF
+                            </button>
+                        </li>
+                        <li>
+                            <button type="submit" name="operation" value="export_csv" class="dropdown-item">
+                                <i class="fas fa-file-csv me-2"></i>Export as CSV
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </form>
+            
+            <!-- Standalone Export All -->
+            <div class="mt-3">
+                <h6 class="mb-2">
+                    <i class="fas fa-download me-2"></i>Export All Nominations
+                </h6>
+                <form method="post" id="export-all-form">
+                    {% csrf_token %}
+                    <div class="dropdown d-inline-block">
+                        <button class="btn btn-outline-warning dropdown-toggle" type="button" id="exportAllDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-download me-2"></i>Export All
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="exportAllDropdown">
+                            <li>
+                                <button type="submit" name="operation" value="export_pdf" class="dropdown-item">
+                                    <i class="fas fa-file-pdf me-2"></i>Export All as PDF
+                                </button>
+                            </li>
+                            <li>
+                                <button type="submit" name="operation" value="export_excel" class="dropdown-item">
+                                    <i class="fas fa-file-excel me-2"></i>Export All as Excel
+                                </button>
+                            </li>
+                            <li>
+                                <button type="submit" name="operation" value="export_csv" class="dropdown-item">
+                                    <i class="fas fa-file-csv me-2"></i>Export All as CSV
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- View Toggle -->
+        <div class="view-toggle-section mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Nominations
+                </h5>
+                <div class="btn-group" role="group" aria-label="View Toggle">
+                    <input type="radio" class="btn-check" name="view_type" id="table-view" value="table" checked>
+                    <label class="btn btn-outline-primary" for="table-view">
+                        <i class="fas fa-table me-1"></i>Table View
+                    </label>
+                    
+                    <input type="radio" class="btn-check" name="view_type" id="card-view" value="card">
+                    <label class="btn btn-outline-primary" for="card-view">
+                        <i class="fas fa-th-large me-1"></i>Card View
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nominations Table View -->
+        <div class="nominations-table-card" id="table-view-container">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th width="50">
+                                <input type="checkbox" id="select-all" class="form-check-input">
+                            </th>
+                            <th>Nominee</th>
+                            <th>Award Category</th>
+                            <th>Ceremony</th>
+                            <th>Status</th>
+                            <th>Submitted</th>
+                            <th>Payment</th>
+                            <th width="200">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for nomination in page_obj %}
+                        <tr class="priority-{% if nomination.status == 'pending' %}high{% elif nomination.status == 'approved' %}medium{% else %}low{% endif %}">
+                            <td>
+                                <input type="checkbox" name="selected_nominations" value="{{ nomination.id }}" 
+                                       class="form-check-input nomination-checkbox">
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="nominee-avatar me-3">
+                                        {{ nomination.nominee_full_name|first|upper }}
+                                    </div>
+                                    <div>
+                                        <strong>{{ nomination.nominee_full_name }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ nomination.nominee_institution|default:"N/A" }}</small>
+                                    </div>
+
+                                </div>
+                            </td>
+                            <td>
+                                <strong>{{ nomination.award_name }}</strong>
+                                <br>
+                                <small class="text-muted">{{ nomination.category.name }}</small>
+                            </td>
+                            <td>{{ nomination.ceremony.name }}</td>
+                            <td>
+                                <span class="status-badge status-{{ nomination.status }}">
+                                    {{ nomination.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ nomination.submitted_at|date:"M d, Y" }}</td>
+                            <td>
+                                {% if nomination.get_actual_payment_status == 'paid' %}
+                                    <span class="badge bg-success">Paid</span>
+                                {% elif nomination.get_actual_payment_status == 'pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Failed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'nominations:nomination_detail' nomination.id %}" 
+                                       class="action-btn btn-view" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    {% if nomination.status == 'pending' %}
+                                        <button type="button" class="action-btn btn-approve" 
+                                                onclick="approveNomination({{ nomination.id }})" title="Approve">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button type="button" class="action-btn btn-reject" 
+                                                onclick="rejectNomination({{ nomination.id }})" title="Reject">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    {% endif %}
+                                    <button type="button" class="action-btn btn-assign" 
+                                            onclick="assignJudge({{ nomination.id }})" title="Assign Judge">
+                                        <i class="fas fa-user-tie"></i>
+                                    </button>
+                                    <a href="{% url 'authentication:admin_score_nomination' nomination.id %}" 
+                                       class="action-btn btn-score" title="Score Nomination">
+                                        <i class="fas fa-star"></i>
+                                    </a>
+                                    <button type="button" class="action-btn btn-pdf" 
+                                            onclick="downloadPDF({{ nomination.id }})" title="Download PDF">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <i class="fas fa-trophy fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No nominations found matching your criteria.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Nomination pagination">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if ceremony_filter %}&ceremony={{ ceremony_filter }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}">
+                                <i class="fas fa-angle-double-left"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if ceremony_filter %}&ceremony={{ ceremony_filter }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}">
+                                <i class="fas fa-angle-left"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if ceremony_filter %}&ceremony={{ ceremony_filter }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if ceremony_filter %}&ceremony={{ ceremony_filter }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}">
+                                <i class="fas fa-angle-right"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if ceremony_filter %}&ceremony={{ ceremony_filter }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}">
+                                <i class="fas fa-angle-double-right"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+
+        <!-- Nominations Card View -->
+        <div class="nominations-card-view" id="card-view-container" style="display: none;">
+            <div class="row">
+                {% for nomination in page_obj %}
+                <div class="col-lg-4 col-md-6 mb-4 nomination-card-wrapper">
+                    <div class="nomination-card priority-{% if nomination.status == 'pending' %}high{% elif nomination.status == 'approved' %}medium{% else %}low{% endif %}">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="nominee-info">
+                                    <div class="nominee-avatar-large">
+                                        {{ nomination.nominee_full_name|default:nomination.nominee.get_full_name|default:nomination.nominee.username|first|upper|default:'?' }}
+                                    </div>
+                                    <div class="nominee-details">
+                                        <h6 class="nominee-name">{{ nomination.nominee_full_name|default:nomination.nominee.get_full_name|default:nomination.nominee.username|default:'N/A' }}</h6>
+                                        <small class="text-muted">{{ nomination.nominee_institution|default:'N/A' }}</small>
+                                    </div>
+                                </div>
+                                <div class="card-checkbox">
+                                    <input type="checkbox" name="selected_nominations" value="{{ nomination.id }}" 
+                                           class="form-check-input nomination-checkbox">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body">
+                            <div class="award-info">
+                                <h6 class="award-title">{{ nomination.award_name|default:'N/A' }}</h6>
+                                <p class="category-name">{{ nomination.category.name|default:'N/A' }}</p>
+                            </div>
+                            
+                            <div class="ceremony-info">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>{{ nomination.ceremony.name|default:'N/A' }}
+                                </small>
+                            </div>
+                            
+                            <div class="status-section">
+                                <span class="status-badge status-{{ nomination.status|default:'pending' }}">
+                                    {{ nomination.get_status_display|default:'Pending Review' }}
+                                </span>
+                                {% if nomination.get_actual_payment_status == 'paid' %}
+                                    <span class="badge bg-success ms-2">Paid</span>
+                                {% elif nomination.get_actual_payment_status == 'pending' %}
+                                    <span class="badge bg-warning ms-2">Pending</span>
+                                {% else %}
+                                    <span class="badge bg-danger ms-2">Failed</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="submission-date">
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>Submitted: {{ nomination.submitted_at|date:"M d, Y"|default:'N/A' }}
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="card-actions">
+                            <div class="btn-group w-100" role="group">
+                                <a href="{% url 'nominations:nomination_detail' nomination.id %}" 
+                                   class="btn btn-sm btn-outline-primary" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if nomination.status == 'pending' %}
+                                    <button type="button" class="btn btn-sm btn-outline-success" 
+                                            onclick="approveNomination({{ nomination.id }})" title="Approve">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" 
+                                            onclick="rejectNomination({{ nomination.id }})" title="Reject">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                {% endif %}
+                                <button type="button" class="btn btn-sm btn-outline-info" 
+                                        onclick="assignJudge({{ nomination.id }})" title="Assign Judge">
+                                    <i class="fas fa-user-tie"></i>
+                                </button>
+                                <a href="{% url 'authentication:admin_score_nomination' nomination.id %}" 
+                                   class="btn btn-sm btn-outline-success" title="Score Nomination">
+                                    <i class="fas fa-star"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-warning" 
+                                        onclick="downloadPDF({{ nomination.id }})" title="Download PDF">
+                                    <i class="fas fa-file-pdf"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No nominations found matching your criteria.</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Select all functionality
+document.getElementById('select-all').addEventListener('change', function() {
+    const checkboxes = document.querySelectorAll('.nomination-checkbox');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = this.checked;
+    });
+});
+
+// Update select all when individual checkboxes change
+document.querySelectorAll('.nomination-checkbox').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+        const allCheckboxes = document.querySelectorAll('.nomination-checkbox');
+        const checkedCheckboxes = document.querySelectorAll('.nomination-checkbox:checked');
+        document.getElementById('select-all').checked = allCheckboxes.length === checkedCheckboxes.length;
+    });
+});
+
+// Approve nomination
+function approveNomination(nominationId) {
+    console.log('Approving nomination:', nominationId);
+    if (confirm('Are you sure you want to approve this nomination?')) {
+        fetch(`/auth/admin/approve-nomination/${nominationId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => {
+            console.log('Response status:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Response data:', data);
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while approving the nomination.');
+        });
+    }
+}
+
+// Reject nomination
+function rejectNomination(nominationId) {
+    console.log('Rejecting nomination:', nominationId);
+    const reason = prompt('Please provide a reason for rejection:');
+    if (reason !== null) {
+        fetch(`/auth/admin/reject-nomination/${nominationId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                reason: reason
+            })
+        })
+        .then(response => {
+            console.log('Response status:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Response data:', data);
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while rejecting the nomination.');
+        });
+    }
+}
+
+// Assign judge
+function assignJudge(nominationId) {
+    console.log('Assigning judge to nomination:', nominationId);
+    
+    // Ask user what action they want to perform
+    const action = confirm('Do you want to assign a judge? Click OK to assign, Cancel to remove existing assignment.');
+    
+    if (action) {
+        // Assign judge
+        assignJudgeToNomination(nominationId);
+    } else {
+        // Remove judge assignment
+        removeJudgeFromNomination(nominationId);
+    }
+}
+
+// Assign judge to nomination
+function assignJudgeToNomination(nominationId) {
+    // Get available judges
+    fetch('/auth/admin/get-available-judges/', {
+        method: 'GET',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        }
+    })
+    .then(response => {
+        console.log('Judges response status:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('Judges response data:', data);
+        if (!data.success) {
+            alert('Error fetching judges: ' + data.message);
+            return;
+        }
+        
+        const judges = data.judges;
+        
+        // If no judges found, show error
+        if (judges.length === 0) {
+            alert('No judges available. Please add judges first.');
+            return;
+        }
+        
+        // Create judge selection prompt with workload info
+        let judgeList = judges.map(judge => 
+            `${judge.id}: ${judge.name} (${judge.email}) - Pending: ${judge.pending_assignments || 0}, Reviews: ${judge.total_reviews || 0}`
+        ).join('\n');
+        const judgeId = prompt(`Please select a judge ID from the following list:\n\n${judgeList}\n\nEnter the judge ID:`);
+        
+        if (judgeId && judgeId.trim()) {
+            // Make the assignment request
+            fetch(`/auth/admin/assign-judge/${nominationId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    judge_id: judgeId.trim(),
+                    action: 'assign'
+                })
+            })
+            .then(response => {
+                console.log('Assignment response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Assignment response data:', data);
+                if (data.success) {
+                    alert('Judge assigned successfully!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while assigning the judge.');
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Error fetching judges:', error);
+        alert('An error occurred while fetching available judges.');
+    });
+}
+
+// Remove judge from nomination
+function removeJudgeFromNomination(nominationId) {
+    // Get assigned judges for this nomination
+    fetch(`/auth/admin/get-available-judges/?nomination_id=${nominationId}`, {
+        method: 'GET',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (!data.success) {
+            alert('Error fetching judge assignments: ' + data.message);
+            return;
+        }
+        
+        // For now, we'll use a simple prompt to get judge ID
+        // In a real implementation, you might want to show a modal with assigned judges
+        const judgeId = prompt('Enter the judge ID to remove from this nomination:');
+        
+        if (judgeId && judgeId.trim()) {
+            fetch(`/auth/admin/assign-judge/${nominationId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    judge_id: judgeId.trim(),
+                    action: 'remove'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Judge removed successfully!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while removing the judge.');
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while fetching judge assignments.');
+    });
+}
+
+// Download PDF
+function downloadPDF(nominationId) {
+    window.open(`/auth/admin/download-nomination-pdf/${nominationId}/`, '_blank');
+}
+
+// Auto-submit bulk form when operation is selected
+document.querySelectorAll('[name="operation"]').forEach(button => {
+    button.addEventListener('click', function(e) {
+        const operation = this.value;
+        const checkedBoxes = document.querySelectorAll('.nomination-checkbox:checked');
+        
+        // Allow export operations even without selection (will export all)
+        if (operation.startsWith('export_')) {
+            return; // Allow the form to submit
+        }
+        
+        if (checkedBoxes.length === 0) {
+            e.preventDefault();
+            alert('Please select at least one nomination to perform this action.');
+        }
+    });
+});
+
+// Enhanced export functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Add loading indicators for export buttons
+    const exportButtons = document.querySelectorAll('[name="operation"][value^="export_"]');
+    exportButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+            this.disabled = true;
+            
+            // Re-enable after 10 seconds if no response
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+            }, 10000);
+        });
+    });
+    
+    // Add confirmation for export all
+    const exportAllButtons = document.querySelectorAll('#export-all-form [name="operation"]');
+    exportAllButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            const format = this.value.includes('pdf') ? 'PDF' : 
+                          this.value.includes('excel') ? 'Excel' : 'CSV';
+            const confirmed = confirm(`Are you sure you want to export ALL nominations as ${format}? This may take a moment.`);
+            if (!confirmed) {
+                e.preventDefault();
+                // Reset button state if cancelled
+                this.innerHTML = this.innerHTML.replace('<i class="fas fa-spinner fa-spin me-2"></i>Generating...', 
+                    this.innerHTML.includes('PDF') ? '<i class="fas fa-file-pdf me-2"></i>Export All as PDF' :
+                    this.innerHTML.includes('Excel') ? '<i class="fas fa-file-excel me-2"></i>Export All as Excel' :
+                    '<i class="fas fa-file-csv me-2"></i>Export All as CSV');
+                this.disabled = false;
+            }
+        });
+    });
+    
+    // Add tooltips for export options
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Ensure export forms submit properly
+    const exportForm = document.getElementById('export-all-form');
+    if (exportForm) {
+        exportForm.addEventListener('submit', function(e) {
+            const submitButton = e.submitter;
+            if (submitButton && submitButton.name === 'operation' && submitButton.value.startsWith('export_')) {
+                // Show loading state
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+                submitButton.disabled = true;
+                
+                // Allow form to submit
+                return true;
+            }
+        });
+    }
+    
+    // View toggle functionality
+    const viewToggles = document.querySelectorAll('input[name="view_type"]');
+    const tableContainer = document.getElementById('table-view-container');
+    const cardContainer = document.getElementById('card-view-container');
+    
+    viewToggles.forEach(toggle => {
+        toggle.addEventListener('change', function() {
+            if (this.value === 'table') {
+                tableContainer.style.display = 'block';
+                cardContainer.style.display = 'none';
+                // Store preference
+                localStorage.setItem('nomination_view_type', 'table');
+            } else if (this.value === 'card') {
+                tableContainer.style.display = 'none';
+                cardContainer.style.display = 'block';
+                // Store preference
+                localStorage.setItem('nomination_view_type', 'card');
+            }
+        });
+    });
+    
+    // Restore view preference on page load
+    const savedViewType = localStorage.getItem('nomination_view_type');
+    if (savedViewType) {
+        const radioButton = document.querySelector(`input[name="view_type"][value="${savedViewType}"]`);
+        if (radioButton) {
+            radioButton.checked = true;
+            radioButton.dispatchEvent(new Event('change'));
+        }
+    }
+    
+    // Ensure checkboxes work in both views
+    const allCheckboxes = document.querySelectorAll('.nomination-checkbox');
+    allCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            // Update all checkboxes with the same value
+            const checkboxes = document.querySelectorAll(`.nomination-checkbox[value="${this.value}"]`);
+            checkboxes.forEach(cb => {
+                cb.checked = this.checked;
+            });
+            
+            // Update select all checkbox
+            const allCheckboxes = document.querySelectorAll('.nomination-checkbox');
+            const checkedCheckboxes = document.querySelectorAll('.nomination-checkbox:checked');
+            const selectAllCheckbox = document.getElementById('select-all');
+            if (selectAllCheckbox) {
+                selectAllCheckbox.checked = allCheckboxes.length === checkedCheckboxes.length;
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

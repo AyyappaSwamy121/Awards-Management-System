@@ -1,0 +1,795 @@
+{% extends 'base/judge_base_with_sidebar.html' %}
+
+{% block title %}Judge Analytics - Awards Ceremony{% endblock %}
+
+{% block page_title %}Judge Analytics{% endblock %}
+{% block page_subtitle %}Comprehensive insights into your evaluation performance and trends{% endblock %}
+
+{% block header_actions %}
+    <button class="btn btn-outline-secondary" onclick="exportAnalytics()">
+        <i class="fas fa-download me-2"></i>
+        Export Report
+    </button>
+{% endblock %}
+
+{% block judge_content %}
+<div class="container-fluid">
+    <!-- Key Performance Indicators -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card stat-card-primary">
+                <div class="stat-card-icon">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+                <div class="stat-card-content">
+                    <h3 class="stat-card-number">{{ total_completed|default:0 }}</h3>
+                    <p class="stat-card-label">Total Evaluations</p>
+                    <div class="stat-card-trend">
+                        <i class="fas fa-arrow-up text-success"></i>
+                        <span class="text-success">{{ completion_rate|default:0|floatformat:1 }}%</span>
+                        <span class="text-muted">completion rate</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card stat-card-success">
+                <div class="stat-card-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-card-content">
+                    <h3 class="stat-card-number">{{ average_score|default:0|floatformat:1 }}</h3>
+                    <p class="stat-card-label">Average Score</p>
+                    <div class="stat-card-trend">
+                        <i class="fas fa-arrow-up text-success"></i>
+                        <span class="text-success">{{ score_trend|default:0|floatformat:1 }}%</span>
+                        <span class="text-muted">vs last month</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card stat-card-info">
+                <div class="stat-card-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-card-content">
+                    <h3 class="stat-card-number">{{ avg_evaluation_time|default:0|floatformat:1 }}</h3>
+                    <p class="stat-card-label">Avg. Time (min)</p>
+                    <div class="stat-card-trend">
+                        <i class="fas fa-arrow-down text-success"></i>
+                        <span class="text-success">{{ time_trend|default:0|floatformat:1 }}%</span>
+                        <span class="text-muted">faster</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card stat-card-warning">
+                <div class="stat-card-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stat-card-content">
+                    <h3 class="stat-card-number">{{ active_ceremonies|default:0 }}</h3>
+                    <p class="stat-card-label">Active Ceremonies</p>
+                    <div class="stat-card-trend">
+                        <i class="fas fa-arrow-up text-success"></i>
+                        <span class="text-success">{{ ceremony_trend|default:0 }}%</span>
+                        <span class="text-muted">participation</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Insights -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Performance Insights
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="insight-card">
+                                <div class="insight-icon insight-positive">
+                                    <i class="fas fa-trending-up"></i>
+                                </div>
+                                <div class="insight-content">
+                                    <h6>Strong Performance</h6>
+                                    <p>Your average score of {{ average_score|default:0|floatformat:1 }} is above the system average, indicating consistent quality evaluations.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="insight-card">
+                                <div class="insight-icon insight-info">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="insight-content">
+                                    <h6>Efficient Evaluation</h6>
+                                    <p>Average evaluation time of {{ avg_evaluation_time|default:0|floatformat:1 }} minutes shows good time management.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="insight-card">
+                                <div class="insight-icon insight-success">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="insight-content">
+                                    <h6>High Completion Rate</h6>
+                                    <p>{{ completion_rate|default:0|floatformat:1 }}% completion rate demonstrates excellent reliability and commitment.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="insight-card">
+                                <div class="insight-icon insight-warning">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <div class="insight-content">
+                                    <h6>Active Participation</h6>
+                                    <p>Involvement in {{ active_ceremonies|default:0 }} ceremonies shows broad expertise and engagement.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Performance -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-layer-group me-2"></i>
+                        Category Performance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if category_stats %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Evaluations</th>
+                                        <th>Average Score</th>
+                                        <th>Performance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for category in category_stats %}
+                                    <tr>
+                                        <td>
+                                            <div class="category-info">
+                                                <h6 class="category-name">{{ category.name }}</h6>
+                                                <small class="text-muted">{{ category.ceremony_name }}</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="evaluation-count">{{ category.evaluation_count }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="score-display">
+                                                <span class="score-value">{{ category.avg_score|floatformat:1 }}</span>
+                                                <small class="text-muted">/ 100</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="performance-indicator">
+                                                <div class="progress" style="height: 8px;">
+                                                    <div class="progress-bar" role="progressbar" 
+                                                         style="width: {{ category.avg_score }}%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" 
+                                                         aria-valuenow="{{ category.avg_score }}" aria-valuemin="0" aria-valuemax="100">
+                                                    </div>
+                                                </div>
+                                                <small class="text-muted">{{ category.avg_score|floatformat:1 }}%</small>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                            <h5>No Category Data</h5>
+                            <p class="text-muted">Category performance data will appear here once you have evaluations.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-history me-2"></i>
+                        Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_activity %}
+                        <div class="activity-timeline">
+                            {% for activity in recent_activity %}
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-{{ activity.icon }}"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6 class="activity-title">{{ activity.title }}</h6>
+                                    <p class="activity-description">{{ activity.description }}</p>
+                                    <small class="activity-time">{{ activity.timestamp|timesince }} ago</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <h5>No Recent Activity</h5>
+                            <p class="text-muted">Your recent evaluation activities will appear here.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Score Distribution -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Score Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if score_distribution %}
+                        <div class="row">
+                            {% for range_name, count in score_distribution.items %}
+                            <div class="col-md-2 col-sm-4 col-6 mb-3">
+                                <div class="distribution-card">
+                                    <div class="distribution-header">
+                                        <h6 class="distribution-range">{{ range_name }}</h6>
+                                        <span class="distribution-count">{{ count }}</span>
+                                    </div>
+                                    <div class="distribution-bar">
+                                        <div class="distribution-fill" 
+                                             style="width: {% widthratio count total_scores 100 %}%; 
+                                                    background: {% if '90-100' in range_name %}linear-gradient(135deg, #11998e 0%, #38ef7d 100%){% elif '80-89' in range_name %}linear-gradient(135deg, #4facfe 0%, #00f2fe 100%){% elif '70-79' in range_name %}linear-gradient(135deg, #fa709a 0%, #fee140 100%){% elif '60-69' in range_name %}linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%){% else %}linear-gradient(135deg, #a8edea 0%, #fed6e3 100%){% endif %};">
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">{{ count }} evaluations</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-chart-pie fa-3x text-muted mb-3"></i>
+                            <h5>No Score Distribution</h5>
+                            <p class="text-muted">Score distribution data will appear here once you have evaluations.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Trends -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Monthly Trends
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if monthly_data %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Month</th>
+                                        <th>Evaluations</th>
+                                        <th>Average Score</th>
+                                        <th>Trend</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for month_data in monthly_data %}
+                                    <tr>
+                                        <td>
+                                            <div class="month-info">
+                                                <h6 class="month-name">{{ month_data.month }}</h6>
+                                                <small class="text-muted">{{ month_data.year }}</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="evaluation-count">{{ month_data.evaluation_count }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="score-display">
+                                                <span class="score-value">{{ month_data.avg_score|floatformat:1 }}</span>
+                                                <small class="text-muted">/ 100</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="trend-indicator">
+                                                {% if month_data.trend > 0 %}
+                                                    <i class="fas fa-arrow-up text-success"></i>
+                                                    <span class="text-success">+{{ month_data.trend|floatformat:1 }}%</span>
+                                                {% elif month_data.trend < 0 %}
+                                                    <i class="fas fa-arrow-down text-danger"></i>
+                                                    <span class="text-danger">{{ month_data.trend|floatformat:1 }}%</span>
+                                                {% else %}
+                                                    <i class="fas fa-minus text-muted"></i>
+                                                    <span class="text-muted">0%</span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-calendar-alt fa-3x text-muted mb-3"></i>
+                            <h5>No Monthly Data</h5>
+                            <p class="text-muted">Monthly trend data will appear here once you have evaluations.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Page Header */
+.page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 0;
+}
+
+.header-actions .btn {
+    border-color: rgba(255, 255, 255, 0.3);
+    color: white;
+}
+
+.header-actions .btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Statistics Cards */
+.stat-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    margin-right: 1rem;
+}
+
+.stat-card-primary .stat-card-icon {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-card-success .stat-card-icon {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.stat-card-info .stat-card-icon {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.stat-card-warning .stat-card-icon {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.stat-card-content {
+    flex: 1;
+}
+
+.stat-card-number {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    color: #2c3e50;
+}
+
+.stat-card-label {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.stat-card-trend {
+    font-size: 0.8rem;
+}
+
+/* Performance Insights */
+.insight-card {
+    display: flex;
+    align-items: flex-start;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+    transition: transform 0.3s ease;
+}
+
+.insight-card:hover {
+    transform: translateY(-2px);
+}
+
+.insight-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin-right: 1rem;
+    flex-shrink: 0;
+}
+
+.insight-positive {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.insight-info {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.insight-success {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.insight-warning {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.insight-content h6 {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+}
+
+.insight-content p {
+    color: #7f8c8d;
+    margin-bottom: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+/* Category Performance */
+.category-info {
+    max-width: 200px;
+}
+
+.category-name {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    color: #2c3e50;
+}
+
+.evaluation-count {
+    font-weight: 600;
+    color: #667eea;
+    font-size: 1.1rem;
+}
+
+.score-display {
+    text-align: center;
+}
+
+.score-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+.performance-indicator {
+    text-align: center;
+}
+
+.performance-indicator .progress {
+    margin-bottom: 0.25rem;
+    border-radius: 10px;
+}
+
+/* Activity Timeline */
+.activity-timeline {
+    position: relative;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+
+.activity-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 40px;
+    bottom: -1.5rem;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin-right: 1rem;
+    flex-shrink: 0;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-title {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    color: #2c3e50;
+}
+
+.activity-description {
+    color: #7f8c8d;
+    margin-bottom: 0.25rem;
+    font-size: 0.9rem;
+}
+
+.activity-time {
+    color: #95a5a6;
+    font-size: 0.8rem;
+}
+
+/* Score Distribution */
+.distribution-card {
+    text-align: center;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+    transition: transform 0.3s ease;
+}
+
+.distribution-card:hover {
+    transform: translateY(-2px);
+}
+
+.distribution-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.distribution-range {
+    font-weight: 600;
+    margin-bottom: 0;
+    color: #2c3e50;
+    font-size: 0.9rem;
+}
+
+.distribution-count {
+    font-weight: 700;
+    color: #667eea;
+    font-size: 1.1rem;
+}
+
+.distribution-bar {
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+    overflow: hidden;
+}
+
+.distribution-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+/* Monthly Trends */
+.month-info {
+    max-width: 150px;
+}
+
+.month-name {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    color: #2c3e50;
+}
+
+.trend-indicator {
+    text-align: center;
+}
+
+.trend-indicator i {
+    margin-right: 0.25rem;
+}
+
+/* Empty States */
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: #7f8c8d;
+}
+
+.empty-state h5 {
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+}
+
+/* Table Styles */
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    border-top: none;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    color: #2c3e50;
+    padding: 1rem;
+}
+
+.table td {
+    padding: 1rem;
+    vertical-align: middle;
+    border-top: 1px solid #f8f9fa;
+}
+
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .page-title {
+        font-size: 2rem;
+    }
+    
+    .stat-card {
+        margin-bottom: 1rem;
+    }
+    
+    .insight-card {
+        margin-bottom: 1rem;
+    }
+    
+    .distribution-card {
+        margin-bottom: 1rem;
+    }
+    
+    .activity-item {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .activity-icon {
+        margin: 0 auto 1rem;
+    }
+    
+    .category-info,
+    .month-info {
+        max-width: 120px;
+    }
+}
+</style>
+
+<script>
+function exportAnalytics() {
+    // Get current filter parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const exportUrl = `/auth/judge/analytics/export/?${urlParams.toString()}`;
+    
+    // Create temporary link and trigger download
+    const link = document.createElement('a');
+    link.href = exportUrl;
+    link.download = 'judge_analytics_report.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Animate progress bars on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach(bar => {
+        const width = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => {
+            bar.style.width = width;
+        }, 500);
+    });
+    
+    const distributionFills = document.querySelectorAll('.distribution-fill');
+    distributionFills.forEach(fill => {
+        const width = fill.style.width;
+        fill.style.width = '0%';
+        setTimeout(() => {
+            fill.style.width = width;
+        }, 800);
+    });
+});
+</script>
+{% endblock %} 

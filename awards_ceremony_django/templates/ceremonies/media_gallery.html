@@ -1,0 +1,281 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Media Gallery - CSC India Awards{% endblock %}
+{% block description %}Explore photos and images from CSC India Awards ceremonies and events.{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <!-- Header Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="text-center">
+                <h1 class="display-4 fw-bold text-primary mb-3">
+                    <i class="fas fa-photo-video me-3"></i>Media Gallery
+                </h1>
+                <p class="lead text-muted mb-4">
+                    Explore photos and images from our award ceremonies and events
+                </p>
+                
+                <!-- Statistics -->
+                <div class="row justify-content-center mb-4">
+                    <div class="col-md-4">
+                        <div class="card border-0 bg-primary text-white text-center">
+                            <div class="card-body">
+                                <h3 class="mb-0">{{ total_images }}</h3>
+                                <small>Gallery Images</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Upload Section -->
+    {% if user.is_authenticated and user.is_staff %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-upload me-2"></i>Upload New Image
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="uploadForm">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="title" class="form-label fw-bold">Image Title *</label>
+                                    <input type="text" class="form-control" id="title" name="title" required 
+                                           placeholder="Enter a title for the image">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="image" class="form-label fw-bold">Select Image *</label>
+                                    <input type="file" class="form-control" id="image" name="image" required 
+                                           accept="image/*" onchange="previewImage(this)">
+                                    <div class="form-text">Max file size: 5MB. Supported formats: JPEG, PNG, GIF</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="description" class="form-label fw-bold">Description (Optional)</label>
+                            <textarea class="form-control" id="description" name="description" rows="3" 
+                                      placeholder="Enter a description for the image"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div id="imagePreview" class="mb-3" style="display: none;">
+                                    <label class="form-label fw-bold">Preview:</label>
+                                    <div class="border rounded p-2">
+                                        <img id="previewImg" src="" alt="Preview" style="max-width: 100%; max-height: 200px; object-fit: cover;">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-upload me-2"></i>Upload Image
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Gallery Images -->
+    <div class="row g-4">
+        {% for image in gallery_images %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100 border-0 shadow-sm gallery-card">
+                <div class="gallery-image-container">
+                    <img src="{{ image.image.url }}" class="card-img-top" alt="{{ image.title }}" 
+                         style="height: 250px; object-fit: cover;">
+                    <div class="gallery-overlay">
+                        <span class="badge bg-primary">
+                            <i class="fas fa-image me-1"></i>Gallery Image
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <h5 class="card-title">{{ image.title }}</h5>
+                    {% if image.description %}
+                    <p class="card-text text-muted">{{ image.description }}</p>
+                    {% endif %}
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ image.uploaded_at|date:"M d, Y" }}
+                        </small>
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>
+                            {{ image.uploaded_at|date:"H:i" }}
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="card-footer bg-transparent border-0">
+                    <div class="row g-2">
+                        <div class="col-8">
+                            <button class="btn btn-outline-primary btn-sm w-100" onclick="openImageModal('{{ image.image.url }}', '{{ image.title|escapejs }}', '{{ image.description|default:""|escapejs }}')">
+                                <i class="fas fa-expand me-2"></i>View Full Size
+                            </button>
+                        </div>
+                        {% if user.is_authenticated and user.is_staff %}
+                        <div class="col-4">
+                            <button class="btn btn-outline-danger btn-sm w-100" onclick="confirmDelete({{ image.id }}, '{{ image.title|escapejs }}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-photo-video text-muted" style="font-size: 4rem;"></i>
+                <h3 class="text-muted mt-3">No gallery images available</h3>
+                <p class="text-muted">
+                    {% if user.is_authenticated and user.is_staff %}
+                    Use the upload form above to add images to the gallery.
+                    {% else %}
+                    Gallery images will be added by administrators. Check back soon!
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Image Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="imageModalImage" src="" class="img-fluid" alt="">
+                <p id="imageModalDescription" class="mt-3 text-muted"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the image "<span id="deleteImageTitle"></span>"?</p>
+                <p class="text-muted small">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" id="deleteForm" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Delete Image
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.gallery-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.gallery-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+}
+
+.gallery-image-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.gallery-overlay {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+.gallery-image-container img {
+    transition: transform 0.3s ease;
+}
+
+.gallery-card:hover .gallery-image-container img {
+    transform: scale(1.05);
+}
+
+#imagePreview {
+    transition: all 0.3s ease;
+}
+</style>
+
+<script>
+function openImageModal(imageUrl, title, description) {
+    document.getElementById('imageModalTitle').textContent = title;
+    document.getElementById('imageModalImage').src = imageUrl;
+    document.getElementById('imageModalDescription').textContent = description;
+    
+    const modal = new bootstrap.Modal(document.getElementById('imageModal'));
+    modal.show();
+}
+
+function previewImage(input) {
+    const preview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            preview.style.display = 'block';
+        }
+        
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        preview.style.display = 'none';
+    }
+}
+
+function confirmDelete(imageId, imageTitle) {
+    document.getElementById('deleteImageTitle').textContent = imageTitle;
+    document.getElementById('deleteForm').action = `/media/delete/${imageId}/`;
+    
+    const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    modal.show();
+}
+
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Rejected</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+        }
+        .payment-details {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #dc3545;
+        }
+        .status-badge {
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+        }
+        .button {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+            font-size: 14px;
+        }
+        .highlight {
+            background: #f8d7da;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #dc3545;
+            margin: 20px 0;
+        }
+        .info-box {
+            background: #d1ecf1;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #17a2b8;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚠️ Payment Rejected</h1>
+        <p>Your payment requires attention</p>
+    </div>
+    
+    <div class="content">
+        <p>Dear {{ user.first_name|default:user.username }},</p>
+        
+        <div class="highlight">
+            <p><strong>Important Notice:</strong> Your payment has been reviewed and could not be approved at this time. Please review the details below and take the necessary action.</p>
+        </div>
+        
+        <div class="payment-details">
+            <h3>Payment Details</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;"><strong>Transaction ID:</strong></td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;">{{ payment.transaction_id }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;"><strong>Amount:</strong></td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;">₹{{ payment.amount }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;"><strong>Payment Method:</strong></td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;">{{ payment.get_payment_method_display }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;"><strong>Payment Type:</strong></td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;">{{ payment.get_payment_type_display }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;"><strong>Status:</strong></td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;">
+                        <span class="status-badge">✗ Rejected</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;"><strong>Rejection Date:</strong></td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;">{{ rejection_date|date:"F j, Y, g:i a" }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div class="info-box">
+            <h4>📋 Reason for Rejection</h4>
+            <p><strong>Admin Notes:</strong> {{ admin_notes }}</p>
+        </div>
+        
+        <div class="highlight">
+            <h4>🔄 What you need to do:</h4>
+            <ol>
+                <li><strong>Review the rejection reason</strong> - Check the admin notes above</li>
+                <li><strong>Correct the issue</strong> - Make the necessary changes to your payment</li>
+                <li><strong>Resubmit your payment</strong> - Use the correct transaction details</li>
+                <li><strong>Upload a new screenshot</strong> - If required, provide a clear payment proof</li>
+            </ol>
+        </div>
+        
+        <div class="info-box">
+            <h4>💡 Common Issues & Solutions</h4>
+            <ul>
+                <li><strong>Incorrect Transaction ID:</strong> Double-check the UPI transaction ID</li>
+                <li><strong>Unclear Screenshot:</strong> Ensure the payment proof is clear and complete</li>
+                <li><strong>Wrong Amount:</strong> Verify the payment amount matches exactly</li>
+                <li><strong>Duplicate Payment:</strong> Check if you've already submitted this payment</li>
+                <li><strong>Missing Information:</strong> Ensure all required fields are filled</li>
+            </ul>
+        </div>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="{{ request.scheme }}://{{ request.get_host }}/payments/{{ payment.id }}/edit/" class="button">
+                Edit Payment Details
+            </a>
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h4>📞 Need Help?</h4>
+            <p>If you need assistance or have questions about the rejection, please contact our support team:</p>
+            <ul>
+                <li><strong>Email:</strong> support@awards.com</li>
+                <li><strong>Phone:</strong> +91-XXXXXXXXXX</li>
+                <li><strong>Support Hours:</strong> Monday - Friday, 9:00 AM - 6:00 PM IST</li>
+            </ul>
+            <p><strong>Please include your Transaction ID ({{ payment.transaction_id }}) when contacting support.</strong></p>
+        </div>
+        
+        <div class="info-box">
+            <h4>⏰ Important Reminder</h4>
+            <p>Please resubmit your payment as soon as possible to avoid any delays in processing your nomination or ticket purchase.</p>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>We're here to help you resolve this issue quickly!</p>
+        <p>© 2025 Awards Ceremony Platform. All rights reserved.</p>
+        <p>This is an automated email. Please do not reply to this message.</p>
+    </div>
+</body>
+</html> 

@@ -1,0 +1,156 @@
+{% extends "authentication/email/base_email_template.html" %}
+
+{% block content %}
+<div class="greeting">
+    Dear {{ nomination.nominee.get_full_name|default:nomination.nominee.username }},
+</div>
+
+<div class="message">
+    <p>Thank you for submitting your nomination for the <strong>{{ nomination.award_name }}</strong> under the Council for Skills and Competencies (CSC India).</p>
+    
+    <p>We are pleased to inform you that your nomination has been successfully recorded and is currently marked as <strong>"Pending Payment"</strong>.</p>
+    
+    <p>Please review your nomination summary below and follow the instructions to complete the payment, which is essential to initiate the formal evaluation process.</p>
+</div>
+
+<div class="highlight-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">📝 Nomination Summary</h3>
+    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 10px 0;">
+        <div class="detail-row">
+            <span class="detail-label"><strong>Award Name:</strong></span>
+            <span class="detail-value">{{ nomination.award_name }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label"><strong>Nominee Name:</strong></span>
+            <span class="detail-value">{{ nomination.nominee.get_full_name|default:nomination.nominee.username }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label"><strong>Nominated By:</strong></span>
+            <span class="detail-value">{{ nomination.nominee.get_full_name|default:nomination.nominee.username }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label"><strong>Email ID:</strong></span>
+            <span class="detail-value">{{ nomination.nominee.email }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label"><strong>Phone Number:</strong></span>
+            <span class="detail-value">{{ nomination.nominee.profile.phone|default:"Not provided" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label"><strong>Organization / Institution:</strong></span>
+            <span class="detail-value">{{ nomination.organization|default:"Not provided" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label"><strong>Designation / Role:</strong></span>
+            <span class="detail-value">{{ nomination.designation|default:"Not provided" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label"><strong>Field of Contribution:</strong></span>
+            <span class="detail-value">{{ nomination.award_name }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label"><strong>Years of Experience / Service:</strong></span>
+            <span class="detail-value">{{ nomination.years_of_experience|default:"Not specified" }} Years</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label"><strong>Key Achievements:</strong></span>
+            <span class="detail-value">{{ nomination.achievements_summary|default:"Not provided"|truncatewords:20 }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label"><strong>LinkedIn / Portfolio:</strong></span>
+            <span class="detail-value">{{ nomination.linkedin_profile|default:"Not provided" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label"><strong>Declaration Accepted:</strong></span>
+            <span class="detail-value">✅ Yes</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label"><strong>Date of Submission:</strong></span>
+            <span class="detail-value">{{ nomination.submitted_at|date:"d/m/Y" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label"><strong>Nomination ID / Reference Number:</strong></span>
+            <span class="detail-value">#{{ nomination.id }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="warning-box">
+    <h3 style="margin-top: 0; color: #dc3545;">💳 Payment Details – Required to Process Your Nomination</h3>
+    
+    <div style="background: #fff3cd; padding: 15px; border-radius: 5px; margin: 10px 0; border-left: 4px solid #ffc107;">
+        <p><strong>Amount Payable:</strong> ₹{{ nomination.award.fee|default:"TBD" }}</p>
+        <p><strong>Payment Due Date:</strong> {{ nomination.submitted_at|date:"d/m/Y"|add:"+7" }}</p>
+    </div>
+    
+    <p>To proceed with the evaluation of your nomination, please complete the payment by clicking the button below. You will be securely redirected to the payment page.</p>
+    
+    <div style="text-align: center; margin: 20px 0;">
+        <a href="{{ site_url }}{% url 'payments:payment_gateway' nomination.id %}" class="button" style="background-color: #28a745; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">
+            👉 Click Here to Pay Now
+        </a>
+    </div>
+    
+    <div style="background: #f8f9fa; padding: 12px; border-radius: 5px; margin: 15px 0; border-left: 3px solid #17a2b8;">
+        <p style="margin: 0; font-size: 14px; color: #495057;">
+            <strong>Note:</strong> This link will guide you to the secure payment gateway. Kindly ensure timely payment to avoid delays in processing your nomination.
+        </p>
+    </div>
+    
+    <p><strong>⚠️ Important:</strong> Nominations without payment will not be forwarded to the Selection Committee for review.</p>
+</div>
+
+<div class="info-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">📌 Next Steps</h3>
+    <ul style="margin: 10px 0; padding-left: 20px;">
+        <li>Once payment is received, your nomination status will be updated to "Under Review."</li>
+        <li>The Selection Committee will evaluate all eligible nominations based on predefined criteria.</li>
+        <li>Shortlisted nominees will be notified via email/SMS with further instructions.</li>
+        <li>Final awardees will be announced on the award ceremony date.</li>
+    </ul>
+</div>
+
+<div class="success-box">
+    <h3 style="margin-top: 0; color: #28a745;">🌟 Why This Nomination Matters</h3>
+    <p>By participating in this award process, you:</p>
+    <ul style="margin: 10px 0; padding-left: 20px;">
+        <li>Join a prestigious community of skilled professionals and change-makers</li>
+        <li>Enhance your visibility and credibility within your industry</li>
+        <li>Become eligible for CSC India recognition, certificates, and media coverage</li>
+    </ul>
+</div>
+
+<div class="info-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">❓ Need Help?</h3>
+    <p>If you have any questions or need support regarding the nomination or payment, please don't hesitate to reach out.</p>
+    
+    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 10px 0;">
+        <p><strong>📧 Email:</strong> awards@cscindia.org.in</p>
+        <p><strong>🌐 Website:</strong> www.cscindia.org.in</p>
+        <p><strong>📞 Helpline:</strong> +91-9666500222</p>
+        <p><strong>📬 Working Hours:</strong> Mon – Sat | 10:00 AM – 6:00 PM</p>
+    </div>
+</div>
+
+<div class="warning-box">
+    <h3 style="margin-top: 0; color: #dc3545;">📄 Important Notes</h3>
+    <ul style="margin: 10px 0; padding-left: 20px;">
+        <li>Ensure all your submitted details are accurate.</li>
+        <li>All nominations are confidential and reviewed by an expert panel.</li>
+        <li>Fees are non-refundable once evaluation begins.</li>
+        <li>Keep this email as a reference for your Nomination ID.</li>
+    </ul>
+</div>
+
+<div class="message">
+    <p>Warm regards,<br>
+    <strong>The Award Committee</strong><br>
+    Council for Skills and Competencies (CSC India)</p>
+</div>
+
+<div style="text-align: center; margin: 30px 0;">
+    <a href="{{ site_url }}{% url 'nominations:nomination_detail' nomination.id %}" class="button">
+        View My Application
+    </a>
+</div>
+{% endblock %} 

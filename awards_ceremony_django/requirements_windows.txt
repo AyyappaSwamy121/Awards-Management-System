@@ -1,0 +1,65 @@
+# Core Django Framework
+Django==5.2.4
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+
+# Database and Caching (Windows compatible)
+redis==5.0.1
+
+# Image Processing
+Pillow==10.0.1
+qrcode[pil]==7.4.2
+
+# PDF Generation
+reportlab==4.0.4
+
+# Payment Processing
+stripe==7.4.0
+
+# Email and Notifications
+celery==5.3.4
+
+# Environment and Configuration
+python-dotenv==1.0.0
+
+# Development and Testing
+pytest==7.4.3
+pytest-django==4.7.0
+
+# Security
+cryptography==41.0.7
+
+# Date and Time
+python-dateutil==2.8.2
+
+# HTTP Requests
+requests==2.31.0
+
+# Data Processing
+pandas==2.1.3
+numpy==1.25.2
+
+# Charts and Visualization
+matplotlib==3.8.0
+
+# File Upload
+django-cleanup==8.1.0
+
+# Admin Interface Enhancement
+django-admin-interface==0.26.0
+colorfield==0.10.0
+
+# API Documentation
+drf-yasg==1.21.7
+
+# Performance and Monitoring
+django-debug-toolbar==4.2.0
+
+# Production Dependencies
+gunicorn==21.2.0
+whitenoise==6.6.0
+
+# Development Tools
+black==23.11.0
+flake8==6.1.0
+isort==5.12.0 

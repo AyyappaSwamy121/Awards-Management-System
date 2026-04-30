@@ -1,0 +1,604 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% load admin_filters %}
+
+{% block title %}Score Nomination - Admin Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .scoring-container {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+    
+    .scoring-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        margin-bottom: 30px;
+    }
+    
+    .nomination-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 25px;
+        border-radius: 15px 15px 0 0;
+    }
+    
+    .nomination-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .nomination-subtitle {
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+    
+    .scoring-form {
+        padding: 30px;
+    }
+    
+    .criteria-section {
+        margin-bottom: 30px;
+    }
+    
+    .criteria-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 10px;
+    }
+    
+    .criteria-item {
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+    
+    .criteria-item:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+    }
+    
+    .criteria-name {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 10px;
+    }
+    
+    .criteria-description {
+        color: #718096;
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+    }
+    
+    .score-input {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .score-slider {
+        flex: 1;
+        height: 8px;
+        border-radius: 4px;
+        background: #e2e8f0;
+        outline: none;
+        -webkit-appearance: none;
+    }
+    
+    .score-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    
+    .score-slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    
+    .score-value {
+        font-weight: 600;
+        color: #667eea;
+        min-width: 30px;
+        text-align: center;
+    }
+    
+    .score-number {
+        width: 60px;
+        text-align: center;
+        border: 1px solid #e2e8f0;
+        border-radius: 5px;
+        padding: 5px;
+        font-weight: 600;
+    }
+    
+    .comments-section {
+        margin-top: 30px;
+    }
+    
+    .comments-textarea {
+        width: 100%;
+        min-height: 120px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 15px;
+        font-family: inherit;
+        resize: vertical;
+    }
+    
+    .scoring-actions {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .total-score-display {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    .total-score-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    
+    .total-score-label {
+        font-size: 1rem;
+        opacity: 0.9;
+        margin-bottom: 15px;
+    }
+    
+    .average-score-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .average-score-label {
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+    
+    .finalization-section {
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+    }
+    
+    .form-check-label {
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .existing-score {
+        background: #f0fff4;
+        border: 1px solid #68d391;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .existing-score-title {
+        font-weight: 600;
+        color: #22543d;
+        margin-bottom: 10px;
+    }
+    
+    .criteria-scores {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .criteria-score-item {
+        background: white;
+        padding: 8px 12px;
+        border-radius: 5px;
+        border: 1px solid #c6f6d5;
+    }
+    
+    .criteria-score-label {
+        font-size: 0.8rem;
+        color: #22543d;
+        margin-bottom: 2px;
+    }
+    
+    .criteria-score-value {
+        font-weight: 600;
+        color: #22543d;
+    }
+    
+    @media (max-width: 768px) {
+        .scoring-form {
+            padding: 20px;
+        }
+        
+        .nomination-header {
+            padding: 20px;
+        }
+        
+        .nomination-title {
+            font-size: 1.3rem;
+        }
+        
+        .score-input {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .score-number {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="scoring-container">
+    <div class="container">
+        <div class="scoring-card">
+            <div class="nomination-header">
+                <h1 class="nomination-title">
+                    <i class="fas fa-star me-3"></i>Score Nomination
+                </h1>
+                <p class="nomination-subtitle">
+                    Evaluate and score the nomination based on comprehensive criteria
+                </p>
+            </div>
+            
+            <div class="scoring-form">
+                <!-- Nomination Details -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-user me-2"></i>Nominee Information</h5>
+                        <p><strong>Name:</strong> {{ nomination.nominee_full_name|default:nomination.nominee.get_full_name|default:nomination.nominee.username }}</p>
+                        <p><strong>Institution:</strong> {{ nomination.nominee_institution|default:'N/A' }}</p>
+                        <p><strong>Email:</strong> {{ nomination.nominee_email|default:nomination.nominee.email }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-trophy me-2"></i>Award Details</h5>
+                        <p><strong>Award:</strong> {{ nomination.award_name|default:'N/A' }}</p>
+                        <p><strong>Category:</strong> {{ nomination.category.name }}</p>
+                        <p><strong>Ceremony:</strong> {{ nomination.ceremony.name }}</p>
+                    </div>
+                </div>
+                
+                <!-- Existing Score Display -->
+                {% if existing_score %}
+                <div class="existing-score">
+                    <div class="existing-score-title">
+                        <i class="fas fa-info-circle me-2"></i>Previous Score
+                    </div>
+                    <p><strong>Total Score:</strong> {{ existing_score.total_score|floatformat:1 }}/10</p>
+                    <p><strong>Comments:</strong> {{ existing_score.comments|default:'No comments' }}</p>
+                    
+                    {% if existing_score.criteria_scores %}
+                    <div class="criteria-scores">
+                        {% for criterion, score in existing_score.criteria_scores.items %}
+                        <div class="criteria-score-item">
+                            <div class="criteria-score-label">{{ criterion|title }}</div>
+                            <div class="criteria-score-value">{{ score }}/10</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <!-- Scoring Form -->
+                <form method="post" id="scoringForm">
+                    {% csrf_token %}
+                    
+                    <div class="criteria-section">
+                        <h3 class="criteria-title">
+                            <i class="fas fa-list-check me-2"></i>Scoring Criteria
+                        </h3>
+                        
+                        <!-- Impact Score -->
+                        <div class="criteria-item">
+                            <div class="criteria-name">
+                                <i class="fas fa-bullseye me-2"></i>Impact Score
+                            </div>
+                            <div class="criteria-description">
+                                Evaluate the measurable impact and results achieved by the nominee in their field or community.
+                            </div>
+                            <div class="score-input">
+                                <input type="range" 
+                                       class="score-slider" 
+                                       name="impact_score" 
+                                       id="impact_score"
+                                       min="0" 
+                                       max="10" 
+                                       value="{% if existing_score and existing_score.criteria_scores %}{{ existing_score.criteria_scores|get_item:'impact'|default:5 }}{% else %}5{% endif %}"
+                                       oninput="updateScoreValue(this)">
+                                <input type="number" 
+                                       class="score-number" 
+                                       id="impact_score_number"
+                                       min="0" 
+                                       max="10" 
+                                       value="{% if existing_score and existing_score.criteria_scores %}{{ existing_score.criteria_scores|get_item:'impact'|default:5 }}{% else %}5{% endif %}"
+                                       oninput="updateScoreSlider(this)">
+                                <span class="score-value">/10</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Innovation Score -->
+                        <div class="criteria-item">
+                            <div class="criteria-name">
+                                <i class="fas fa-lightbulb me-2"></i>Innovation Score
+                            </div>
+                            <div class="criteria-description">
+                                Assess the level of innovation, creativity, and originality in the nominee's work or achievements.
+                            </div>
+                            <div class="score-input">
+                                <input type="range" 
+                                       class="score-slider" 
+                                       name="innovation_score" 
+                                       id="innovation_score"
+                                       min="0" 
+                                       max="10" 
+                                       value="{% if existing_score and existing_score.criteria_scores %}{{ existing_score.criteria_scores|get_item:'innovation'|default:5 }}{% else %}5{% endif %}"
+                                       oninput="updateScoreValue(this)">
+                                <input type="number" 
+                                       class="score-number" 
+                                       id="innovation_score_number"
+                                       min="0" 
+                                       max="10" 
+                                       value="{% if existing_score and existing_score.criteria_scores %}{{ existing_score.criteria_scores|get_item:'innovation'|default:5 }}{% else %}5{% endif %}"
+                                       oninput="updateScoreSlider(this)">
+                                <span class="score-value">/10</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Feasibility Score -->
+                        <div class="criteria-item">
+                            <div class="criteria-name">
+                                <i class="fas fa-cogs me-2"></i>Feasibility Score
+                            </div>
+                            <div class="criteria-description">
+                                Evaluate the practicality, feasibility, and implementation potential of the nominee's work or ideas.
+                            </div>
+                            <div class="score-input">
+                                <input type="range" 
+                                       class="score-slider" 
+                                       name="feasibility_score" 
+                                       id="feasibility_score"
+                                       min="0" 
+                                       max="10" 
+                                       value="{% if existing_score and existing_score.criteria_scores %}{{ existing_score.criteria_scores|get_item:'feasibility'|default:5 }}{% else %}5{% endif %}"
+                                       oninput="updateScoreValue(this)">
+                                <input type="number" 
+                                       class="score-number" 
+                                       id="feasibility_score_number"
+                                       min="0" 
+                                       max="10" 
+                                       value="{% if existing_score and existing_score.criteria_scores %}{{ existing_score.criteria_scores|get_item:'feasibility'|default:5 }}{% else %}5{% endif %}"
+                                       oninput="updateScoreSlider(this)">
+                                <span class="score-value">/10</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Documentation Score -->
+                        <div class="criteria-item">
+                            <div class="criteria-name">
+                                <i class="fas fa-file-alt me-2"></i>Documentation Score
+                            </div>
+                            <div class="criteria-description">
+                                Assess the quality, completeness, and clarity of documentation and supporting materials provided.
+                            </div>
+                            <div class="score-input">
+                                <input type="range" 
+                                       class="score-slider" 
+                                       name="documentation_score" 
+                                       id="documentation_score"
+                                       min="0" 
+                                       max="10" 
+                                       value="{% if existing_score and existing_score.criteria_scores %}{{ existing_score.criteria_scores|get_item:'documentation'|default:5 }}{% else %}5{% endif %}"
+                                       oninput="updateScoreValue(this)">
+                                <input type="number" 
+                                       class="score-number" 
+                                       id="documentation_score_number"
+                                       min="0" 
+                                       max="10" 
+                                       value="{% if existing_score and existing_score.criteria_scores %}{{ existing_score.criteria_scores|get_item:'documentation'|default:5 }}{% else %}5{% endif %}"
+                                       oninput="updateScoreSlider(this)">
+                                <span class="score-value">/10</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Total Score Display -->
+                    <div class="total-score-display">
+                        <div class="total-score-value" id="totalScore">0/40</div>
+                        <div class="total-score-label">Total Score</div>
+                        <div class="average-score-value" id="averageScore">0.0</div>
+                        <div class="average-score-label">Average Score</div>
+                    </div>
+                    
+                    <!-- Comments Section -->
+                    <div class="comments-section">
+                        <h4><i class="fas fa-comment me-2"></i>Additional Comments</h4>
+                        <textarea name="comments" 
+                                  class="comments-textarea" 
+                                  placeholder="Provide detailed feedback and comments about the nomination...">{% if existing_score %}{{ existing_score.comments }}{% endif %}</textarea>
+                    </div>
+                    
+                    <!-- Finalization Checkbox -->
+                    <div class="finalization-section">
+                        <div class="form-check">
+                            <input type="checkbox" 
+                                   class="form-check-input" 
+                                   id="is_final" 
+                                   name="is_final" 
+                                   value="1"
+                                   {% if existing_score and existing_score.is_final %}checked{% endif %}>
+                            <label class="form-check-label" for="is_final">
+                                <i class="fas fa-lock me-2"></i>Finalize this score (cannot be changed after finalization)
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="scoring-actions">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <a href="{% url 'authentication:admin_nomination_management' %}" class="btn btn-secondary btn-lg w-100">
+                                    <i class="fas fa-arrow-left me-2"></i>Back
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-primary btn-lg w-100" id="saveButton">
+                                    <i class="fas fa-save me-2"></i>Save Draft
+                                </button>
+                                <button type="submit" class="btn btn-success btn-lg w-100" id="finalizeButton" style="display: none;">
+                                    <i class="fas fa-lock me-2"></i>Finalize Score
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{% url 'nominations:nomination_detail' nomination.id %}" class="btn btn-info btn-lg w-100">
+                                    <i class="fas fa-eye me-2"></i>View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update score value when slider changes
+function updateScoreValue(slider) {
+    const numberInput = document.getElementById(slider.id + '_number');
+    numberInput.value = slider.value;
+    calculateTotalScore();
+}
+
+// Update slider when number input changes
+function updateScoreSlider(numberInput) {
+    const slider = document.getElementById(numberInput.id.replace('_number', ''));
+    slider.value = numberInput.value;
+    calculateTotalScore();
+}
+
+// Calculate and display total score
+function calculateTotalScore() {
+    const sliders = document.querySelectorAll('.score-slider');
+    let total = 0;
+    let count = 0;
+    
+    sliders.forEach(slider => {
+        const value = parseInt(slider.value);
+        if (!isNaN(value)) {
+            total += value;
+            count++;
+        }
+    });
+    
+    const average = count > 0 ? (total / count).toFixed(1) : 0;
+    document.getElementById('totalScore').textContent = total + '/40';
+    document.getElementById('averageScore').textContent = average;
+    
+    // Update button text based on finalization checkbox
+    updateButtonText();
+}
+
+// Update button text based on finalization checkbox
+function updateButtonText() {
+    const isFinalCheckbox = document.getElementById('is_final');
+    const saveButton = document.getElementById('saveButton');
+    const finalizeButton = document.getElementById('finalizeButton');
+    
+    if (isFinalCheckbox && isFinalCheckbox.checked) {
+        saveButton.style.display = 'none';
+        finalizeButton.style.display = 'block';
+    } else {
+        saveButton.style.display = 'block';
+        finalizeButton.style.display = 'none';
+    }
+}
+
+// Initialize total score calculation
+document.addEventListener('DOMContentLoaded', function() {
+    calculateTotalScore();
+    
+    // Add event listeners to all sliders and number inputs
+    document.querySelectorAll('.score-slider').forEach(slider => {
+        slider.addEventListener('input', function() {
+            updateScoreValue(this);
+        });
+    });
+    
+    document.querySelectorAll('.score-number').forEach(numberInput => {
+        numberInput.addEventListener('input', function() {
+            updateScoreSlider(this);
+        });
+    });
+    
+    // Add event listener for finalization checkbox
+    const isFinalCheckbox = document.getElementById('is_final');
+    if (isFinalCheckbox) {
+        isFinalCheckbox.addEventListener('change', updateButtonText);
+    }
+});
+
+// Form validation
+document.getElementById('scoringForm').addEventListener('submit', function(e) {
+    const sliders = document.querySelectorAll('.score-slider');
+    let hasScores = false;
+    
+    sliders.forEach(slider => {
+        if (parseInt(slider.value) > 0) {
+            hasScores = true;
+        }
+    });
+    
+    if (!hasScores) {
+        e.preventDefault();
+        alert('Please provide scores for at least one criterion before submitting.');
+        return false;
+    }
+    
+    // Check if finalization is selected
+    const isFinalCheckbox = document.getElementById('is_final');
+    if (isFinalCheckbox && isFinalCheckbox.checked) {
+        if (!confirm('Are you sure you want to finalize this score? It cannot be changed after finalization.')) {
+            e.preventDefault();
+            return false;
+        }
+    }
+    
+    return true;
+});
+</script>
+{% endblock %} 

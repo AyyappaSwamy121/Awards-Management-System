@@ -1,0 +1,116 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Ceremonies - Awards Ceremony Management System{% endblock %}
+
+{% block description %}Browse all award ceremonies and events.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold mb-3">
+            <i class="fas fa-trophy text-primary me-3"></i>
+            Award Ceremonies
+        </h1>
+        <p class="lead text-muted">
+            Discover our prestigious award ceremonies celebrating excellence across various fields.
+        </p>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <form method="get" class="d-flex">
+                <input type="text" name="search" class="form-control me-2" 
+                       placeholder="Search ceremonies..." value="{{ request.GET.search }}">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                </button>
+            </form>
+        </div>
+        <div class="col-md-4">
+            <form method="get">
+                <select name="active" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Ceremonies</option>
+                    <option value="true" {% if request.GET.active == 'true' %}selected{% endif %}>Active Only</option>
+                    <option value="false" {% if request.GET.active == 'false' %}selected{% endif %}>Inactive Only</option>
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for ceremony in ceremonies %}
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0">
+                {% if ceremony.image %}
+                <div class="card-img-top" style="height: 200px; overflow: hidden; display: flex; align-items: center; justify-content: center; background-color: #f8f9fa;">
+                    <img src="{{ ceremony.image.url }}" class="img-fluid" alt="{{ ceremony.name }}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                </div>
+                {% else %}
+                <div class="card-img-top bg-primary d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="fas fa-trophy text-white" style="font-size: 2.5rem;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold text-primary">{{ ceremony.name }}</h5>
+                    <p class="card-text text-muted">{{ ceremony.description|truncatechars:100 }}</p>
+                    <ul class="list-unstyled mb-3">
+                        <li><i class="fas fa-calendar me-2"></i>Date: <span class="fw-bold">{{ ceremony.event_date|date:"M d, Y" }}</span></li>
+                        <li><i class="fas fa-map-marker-alt me-2"></i>Venue: <span class="fw-bold">{{ ceremony.venue|default:"TBA" }}</span></li>
+                        <li><i class="fas fa-check-circle me-2"></i>Status: <span class="badge bg-{% if ceremony.is_active %}success{% else %}danger{% endif %}">{% if ceremony.is_active %}Active{% else %}Inactive{% endif %}</span></li>
+                    </ul>
+                    <a href="{% url 'ceremonies:ceremony_detail' ceremony.id %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-info-circle me-2"></i>View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center" role="alert">
+                <i class="fas fa-info-circle me-2"></i>No ceremonies found.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Ceremonies pagination" class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.active %}&active={{ request.GET.active }}{% endif %}">Previous</a>
+                </li>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.active %}&active={{ request.GET.active }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.active %}&active={{ request.GET.active }}{% endif %}">Next</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    <div class="text-center mt-5">
+        <a href="{% url 'ceremonies:home' %}" class="btn btn-outline-primary btn-lg">
+            <i class="fas fa-arrow-left me-2"></i>Back to Homepage
+        </a>
+    </div>
+</div>
+{% endblock %}
+

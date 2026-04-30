@@ -1,0 +1,16 @@
+{% extends 'authentication/email/base_email_template.html' %}
+
+{% block email_title %}✅ Account Activated{% endblock %}
+
+{% block email_subtitle %}CSC India Awards{% endblock %}
+
+{% block content %}
+<p>Hello {{ user.get_full_name|default:user.username }},</p>
+            
+            <p>Thank you for registering with the Awards Ceremony platform! To complete your registration and start using our services, please activate your account by clicking the button below:</p>
+            
+            <div style="text-align: center;">
+                <a href="http://{{ domain }}{% url 'authentication:activate_account' uidb64=uid token=token %}" class="button">
+                    Activate My Account
+                </a>
+{% endblock %}

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Ticket Dropdown Highlighting Test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #1a1a1a;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 20px;
+        }
+        
+        .test-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #444444;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #ffffff;
+            margin-bottom: 30px;
+        }
+        
+        /* Dropdown container */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Dropdown toggle button */
+        .dropdown-toggle {
+            background: #2a2a2a;
+            border: 1px solid #555555;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dropdown-toggle:hover {
+            background: #333333;
+            border-color: #777777;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        /* Dropdown menu */
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            z-index: 1000;
+            background: #2a2a2a;
+            border: 1px solid #555555;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            padding: 8px 0;
+            margin: 4px 0 0 0;
+            min-width: 200px;
+            display: none;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        /* Dropdown items */
+        .dropdown-item {
+            display: block;
+            width: 100%;
+            padding: 8px 16px;
+            color: #ffffff;
+            text-decoration: none;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Enhanced hover effects for dropdown items */
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, #333333, #444444);
+            color: #ffffff;
+            text-decoration: none;
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Enhanced Action-specific styles with highlighting */
+        /* View Ticket - Blue highlight */
+        .dropdown-item.action-view {
+            border-left: 3px solid #007bff;
+            background: linear-gradient(90deg, rgba(0, 123, 255, 0.1), transparent);
+        }
+
+        .dropdown-item.action-view:hover {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: #ffffff;
+            border-left-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+
+        /* Reply - Cyan highlight */
+        .dropdown-item.action-reply {
+            border-left: 3px solid #17a2b8;
+            background: linear-gradient(90deg, rgba(23, 162, 184, 0.1), transparent);
+        }
+
+        .dropdown-item.action-reply:hover {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: #ffffff;
+            border-left-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+        }
+
+        /* Mark as Resolved - Green highlight */
+        .dropdown-item.action-resolve {
+            border-left: 3px solid #28a745;
+            background: linear-gradient(90deg, rgba(40, 167, 69, 0.1), transparent);
+        }
+
+        .dropdown-item.action-resolve:hover {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: #ffffff;
+            border-left-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        /* Delete - Red highlight */
+        .dropdown-item.action-delete {
+            border-left: 3px solid #dc3545;
+            background: linear-gradient(90deg, rgba(220, 53, 69, 0.1), transparent);
+        }
+
+        .dropdown-item.action-delete:hover {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: #ffffff;
+            border-left-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+
+        /* Icon styling with enhanced effects */
+        .dropdown-item i {
+            margin-right: 8px;
+            width: 16px;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-item:hover i {
+            transform: scale(1.2);
+            filter: brightness(1.2);
+        }
+
+        /* Specific icon colors */
+        .dropdown-item .fa-eye {
+            color: #007bff;
+        }
+
+        .dropdown-item .fa-reply {
+            color: #17a2b8;
+        }
+
+        .dropdown-item .fa-check {
+            color: #28a745;
+        }
+
+        .dropdown-item .fa-trash {
+            color: #dc3545;
+        }
+
+        /* Dropdown dividers */
+        .dropdown-divider {
+            height: 1px;
+            background: #555555;
+            margin: 4px 0;
+            border: none;
+        }
+
+        /* Enhanced text styling */
+        .dropdown-item {
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .dropdown-item:hover {
+            font-weight: 600;
+        }
+
+        /* Glow effect on hover */
+        .dropdown-item:hover {
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🎯 Support Ticket Dropdown Highlighting Test</h1>
+        
+        <p>This demonstrates the enhanced highlighting for each dropdown action:</p>
+        
+        <div class="dropdown">
+            <button class="dropdown-toggle" type="button" onclick="toggleDropdown()">
+                <i class="fas fa-cog"></i> Actions
+            </button>
+            <ul class="dropdown-menu" id="testDropdown">
+                <li>
+                    <a class="dropdown-item action-view" href="#">
+                        <i class="fas fa-eye text-primary"></i> 📄 View Ticket
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item action-reply" href="#">
+                        <i class="fas fa-reply text-info"></i> ✉️ Reply
+                    </a>
+                </li>
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+                <li>
+                    <a class="dropdown-item action-resolve" href="#">
+                        <i class="fas fa-check text-success"></i> ✅ Mark as Resolved
+                    </a>
+                </li>
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+                <li>
+                    <a class="dropdown-item action-delete" href="#">
+                        <i class="fas fa-trash"></i> 🗑️ Delete
+                    </a>
+                </li>
+            </ul>
+        </div>
+        
+        <div style="margin-top: 30px; padding: 15px; background: #333; border-radius: 5px;">
+            <h3>🎨 Highlighting Features:</h3>
+            <ul>
+                <li><strong style="color: #007bff;">🔵 View Ticket:</strong> Blue border and gradient</li>
+                <li><strong style="color: #17a2b8;">🔵 Reply:</strong> Cyan border and gradient</li>
+                <li><strong style="color: #28a745;">🟢 Mark as Resolved:</strong> Green border and gradient</li>
+                <li><strong style="color: #dc3545;">🔴 Delete:</strong> Red border and gradient</li>
+            </ul>
+            <p><strong>✨ Effects:</strong> Hover animations, icon scaling, glow effects, and smooth transitions</p>
+        </div>
+    </div>
+
+    <script>
+        function toggleDropdown() {
+            const dropdown = document.getElementById('testDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.dropdown')) {
+                document.getElementById('testDropdown').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html> 

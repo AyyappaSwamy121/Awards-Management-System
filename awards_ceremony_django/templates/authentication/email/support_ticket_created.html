@@ -1,0 +1,114 @@
+{% extends "authentication/email/base_email_template.html" %}
+
+{% block content %}
+<div class="greeting">
+    Dear {{ ticket.user.get_full_name|default:ticket.user.username }},
+</div>
+
+<div class="message">
+    <p>Thank you for contacting the Council for Skills and Competencies (CSC India) support team. We have received your support request and will address it as soon as possible.</p>
+</div>
+
+<div class="success-box">
+    <p><strong>✅ Support Ticket Created Successfully</strong></p>
+    <p>Your ticket has been logged and assigned to our support team. We typically respond within 24-48 hours.</p>
+</div>
+
+<div class="highlight-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">📋 Ticket Details</h3>
+    <div class="nomination-details">
+        <div class="detail-row">
+            <span class="detail-label">Ticket ID:</span>
+            <span class="detail-value">#{{ ticket.id }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Subject:</span>
+            <span class="detail-value">{{ ticket.subject }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Category:</span>
+            <span class="detail-value">{{ ticket.get_category_display }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Priority:</span>
+            <span class="detail-value">
+                {% if ticket.priority == 'high' %}
+                    <span style="color: #dc3545;">🔴 High</span>
+                {% elif ticket.priority == 'medium' %}
+                    <span style="color: #ffc107;">🟡 Medium</span>
+                {% else %}
+                    <span style="color: #28a745;">🟢 Low</span>
+                {% endif %}
+            </span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Created:</span>
+            <span class="detail-value">{{ ticket.created_at|date:"F j, Y" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Status:</span>
+            <span class="detail-value">
+                <span style="color: #ffc107;">⏳ Open</span>
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="highlight-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">📝 Your Message</h3>
+    <div style="background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 5px; padding: 15px; margin: 15px 0;">
+        <p style="margin: 0; white-space: pre-wrap;">{{ ticket.message }}</p>
+    </div>
+</div>
+
+<div class="info-box">
+    <h4 style="margin-top: 0;">📋 What Happens Next?</h4>
+    <div class="timeline">
+        <div class="timeline-item">
+            <div class="timeline-icon">1</div>
+            <div class="timeline-content">
+                <div class="timeline-title">Ticket Review</div>
+                <div class="timeline-description">Our support team will review your request</div>
+            </div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-icon">2</div>
+            <div class="timeline-content">
+                <div class="timeline-title">Response</div>
+                <div class="timeline-description">You'll receive a detailed response within 24-48 hours</div>
+            </div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-icon">3</div>
+            <div class="timeline-content">
+                <div class="timeline-title">Resolution</div>
+                <div class="timeline-description">We'll work with you until your issue is resolved</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="warning-box">
+    <p><strong>📞 Urgent Issues?</strong></p>
+    <p>If your issue is urgent or time-sensitive, please contact us directly at <strong>awards@cscindia.org.in</strong> or call our support line.</p>
+</div>
+
+<div class="success-box">
+    <p><strong>🔗 Track Your Ticket</strong></p>
+    <p>You can track the status of your ticket and add additional information through your account dashboard.</p>
+</div>
+
+<div class="message">
+    <p>Thank you for your patience. We're committed to providing you with the best possible support.</p>
+    
+    <p>Best regards,<br>
+    <strong>The CSC India Support Team</strong><br>
+    Council for Skills and Competencies (CSC India)</p>
+</div>
+
+<div style="text-align: center; margin: 30px 0;">
+    <a href="{{ site_url }}{% url 'authentication:support_ticket_detail' ticket.id %}" class="button">
+        View My Ticket
+    </a>
+</div>
+{% endblock %} 

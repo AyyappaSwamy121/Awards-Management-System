@@ -1,0 +1,593 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Home - Awards Ceremony Management System{% endblock %}
+
+{% block description %}
+*Council for Skills and Competencies (CSC India)*
+Council for Skills and Competencies (CSC India) is a non-profit industry body registered with *DARPAN - NITI Aayog, Government of India*, and certified under ISO 9001:2015. CSC India has established collaborations and partnerships, registrations with prominent organizations such as *Futureskills* Prime (a Joint Initiative of Ministry of Electronics and Information Technology (MEITy) and NASSCOM), *National Entrepreneurship Network (NEN)*, and *National Institute of Electronics and Information Technology(NIELIT), Andhra Pradesh MedTech Zone (AMTZ), MSME, Wadhwani Foundation*, and *All India Council for Technical Education (AICTE*) and *Andhra Pradesh State Council of Higher Education (APSCHE)* for virtual internships and, among others. to promote skill-based education, training, and entrepreneurship in India. We have successfully implemented various digital literacy, skill development, and internship programs through these collaborations.
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        min-height: 80vh;
+        background: linear-gradient(rgba(13,110,253,0.7), rgba(13,202,240,0.7)), url('{% static "images/hero-bg.jpg" %}') center/cover no-repeat;
+        color: white;
+        display: flex;
+        align-items: center;
+        position: relative;
+    }
+    .hero-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.3);
+        z-index: 0;
+    }
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+    /* Countdown timer right-side styling */
+    .countdown-container {
+        background: rgba(255,255,255,0.10);
+        border-radius: 18px;
+        box-shadow: 0 4px 24px rgba(13,110,253,0.10);
+        padding: 2.5rem 2rem 2rem 2rem;
+        margin-left: auto;
+        margin-right: 0;
+        max-width: 400px;
+        min-width: 300px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+    }
+    .countdown-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        text-align: center;
+        color: #fff;
+        letter-spacing: 0.5px;
+    }
+    .countdown-row {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+        width: 100%;
+    }
+    .countdown-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 60px;
+    }
+    .countdown-number {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #fff;
+        background: rgba(13,110,253,0.25);
+        border-radius: 10px;
+        padding: 0.5rem 1rem;
+        margin-bottom: 0.3rem;
+        min-width: 55px;
+        text-align: center;
+    }
+    .countdown-label {
+        font-size: 1rem;
+        color: #e9ecef;
+        letter-spacing: 0.5px;
+    }
+    .countdown-details {
+        text-align: center;
+        margin-top: 1.2rem;
+        color: #fff;
+    }
+    .countdown-details p {
+        margin-bottom: 0.2rem;
+        font-size: 1.05rem;
+        color: #fff;
+    }
+    .countdown-details small {
+        color: #e9ecef;
+        font-size: 0.98rem;
+    }
+    @media (max-width: 991.98px) {
+        .countdown-container {
+            margin: 2rem auto 0 auto;
+            max-width: 100%;
+        }
+    }
+    /* Statistics section spacing fix */
+    .stats-card {
+        min-height: 170px;
+        border-radius: 18px;
+        box-shadow: 0 2px 12px rgba(13,110,253,0.07);
+        padding: 2.5rem 1.5rem 1.5rem 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        background-clip: padding-box;
+    }
+    .stats-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        opacity: 0.85;
+        z-index: 2;
+    }
+    .stats-number {
+        font-size: 2.1rem;
+        font-weight: 700;
+        margin-top: 2.2rem;
+        margin-bottom: 0.5rem;
+        z-index: 2;
+    }
+    .stats-label {
+        font-size: 1.1rem;
+        color: #f8f9fa;
+        z-index: 2;
+    }
+    @media (max-width: 991.98px) {
+        .stats-card {
+            margin-bottom: 2.5rem;
+        }
+    }
+ 
+    .card:hover .card-hover-overlay {
+        opacity: 1;
+    }
+    .testimonials-section {
+        background: linear-gradient(135deg, #f8f9fa 60%, #e9ecef 100%);
+        padding: 4rem 0 3rem 0;
+    }
+    .testimonial {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        padding: 2rem;
+        margin: 1rem;
+        text-align: center;
+    }
+    .testimonial-quote {
+        font-size: 1.1rem;
+        font-style: italic;
+        color: #555;
+    }
+    .testimonial-author {
+        margin-top: 1rem;
+        font-weight: bold;
+        color: var(--primary-color);
+    }
+    .cta-section {
+        background: linear-gradient(135deg, var(--primary-color), var(--info-color));
+        color: white;
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(13,110,253,0.15);
+        margin-top: 3rem;
+        margin-bottom: 2rem;
+    }
+    
+.scroll-row {
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+}
+.scroll-content {
+    display: inline-flex;
+    gap: 15px;
+    animation: scroll-left 20s linear infinite;
+}
+.scroll-backward .scroll-content {
+    animation: scroll-right 20s linear infinite;
+}
+.archive-card {
+    width: 220px;
+    flex-shrink: 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.archive-card img {
+    height: 150px;
+    object-fit: cover;
+}
+
+/* Animations */
+@keyframes scroll-left {
+    from { transform: translateX(100%); }
+    to { transform: translateX(-100%); }
+}
+@keyframes scroll-right {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section position-relative">
+    <div class="hero-overlay"></div>
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="hero-content fade-in">
+                    <h1 class="hero-title display-3 fw-bold mb-3">Celebrating Excellence in Every Achievement</h1>
+                    <p class="hero-subtitle lead mb-4">
+                        Join a vibrant community recognizing innovation and outstanding contributions. Manage, nominate, and celebrate with our all-in-one awards platform.
+                    </p>
+                    {% if not user.profile.is_judge %}
+                    <div class="d-flex gap-3 mb-4">
+                        <a href="{% url 'nominations:nomination_create' %}" class="btn btn-warning btn-lg shadow">
+                            <i class="fas fa-star me-2"></i>Submit Nomination
+                        </a>
+                        {% if not user.is_superuser and not user.profile.is_admin %}
+                            <a href="{% url 'authentication:task_status' %}" class="btn btn-outline-light btn-lg shadow">
+                                <i class="fas fa-tasks me-2"></i>Track Status
+                            </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 d-flex justify-content-lg-end justify-content-center">
+                {% if upcoming_ceremony %}
+                <div class="countdown-container slide-in-right" id="countdown-timer" data-target-date="{{ upcoming_ceremony.event_date|date:'c' }}">
+                    <div class="countdown-title">
+                        <i class="fas fa-clock me-2"></i>{{ upcoming_ceremony.name }}
+                    </div>
+                    <div class="countdown-row">
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="countdown-days">00</span>
+                            <span class="countdown-label">Days</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="countdown-hours">00</span>
+                            <span class="countdown-label">Hours</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="countdown-minutes">00</span>
+                            <span class="countdown-label">Minutes</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="countdown-seconds">00</span>
+                            <span class="countdown-label">Seconds</span>
+                        </div>
+                    </div>
+                    <div class="countdown-details">
+                        <p class="mb-0">{{ upcoming_ceremony.venue }}</p>
+                        <small>{{ upcoming_ceremony.event_date|date:"F d, Y" }}</small>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center">
+                    <i class="fas fa-trophy text-gold" style="font-size: 8rem; opacity: 0.3;"></i>
+                    <h3 class="mt-3">No Upcoming Ceremonies</h3>
+                    <p class="text-muted">Check back soon for new award ceremonies!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row gy-4 gx-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card bg-primary position-relative">
+                    <div class="stats-icon position-absolute top-0 start-50 translate-middle-x" style="top: -1.5rem;">
+                        <i class="fas fa-award"></i>
+                    </div>
+                    <div class="stats-number" id="stat-ceremonies">{{ stats.total_ceremonies }}</div>
+                    <div class="stats-label">Total Ceremonies</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card bg-success position-relative">
+                    <div class="stats-icon position-absolute top-0 start-50 translate-middle-x" style="top: -1.5rem;">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="stats-number" id="stat-nominations">{{ stats.total_nominations }}</div>
+                    <div class="stats-label">Nominations Received</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card bg-warning position-relative">
+                    <div class="stats-icon position-absolute top-0 start-50 translate-middle-x" style="top: -1.5rem;">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stats-number" id="stat-certificates">{{ stats.total_certificates }}</div>
+                    <div class="stats-label">Awards Issued</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card bg-info position-relative">
+                    <div class="stats-icon position-absolute top-0 start-50 translate-middle-x" style="top: -1.5rem;">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <div class="stats-number" id="stat-categories">{{ stats.active_categories }}</div>
+                    <div class="stats-label">Active Categories</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Active Ceremonies Section -->
+{% if active_ceremonies %}
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="display-5 fw-bold mb-3">Active Ceremonies</h2>
+                <p class="lead text-muted">Participate in our ongoing award ceremonies</p>
+            </div>
+        </div>
+        <div class="row">
+            {% for ceremony in active_ceremonies %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <a href="{% url 'ceremonies:ceremony_detail' ceremony.pk %}" class="card-link-wrapper text-decoration-none text-reset">
+                    <div class="card ceremony-card h-100 position-relative">
+                        {% if ceremony.image %}
+                        <div class="card-img-top" style="height: 250px; overflow: hidden; display: flex; align-items: center; justify-content: center; background-color: #f8f9fa;">
+                            <img src="{{ ceremony.image.url }}" class="img-fluid" alt="{{ ceremony.name }}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                        </div>
+                        {% else %}
+                        <div class="card-img-top bg-primary d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <i class="fas fa-trophy text-white" style="font-size: 3rem;"></i>
+                        </div>
+                        {% endif %}
+                        <div class="ceremony-status active">Active</div>
+                        <div class="card-body">
+                            <h5 class="card-title">{{ ceremony.name }}</h5>
+                            <p class="card-text">{{ ceremony.description|truncatewords:20 }}</p>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {{ ceremony.event_date|date:"M d, Y" }}
+                                </small>
+                                <small class="text-muted">
+                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                    {{ ceremony.venue|truncatewords:3 }}
+                                </small>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-{{ ceremony.nomination_status|yesno:'success,warning,secondary' }}">
+                                    {% if ceremony.nomination_status == 'open' %}
+                                        Nominations Open
+                                    {% elif ceremony.nomination_status == 'closed' %}
+                                        Nominations Closed
+                                    {% else %}
+                                        Coming Soon
+                                    {% endif %}
+                                </span>
+                                <span class="btn btn-primary btn-xs">View Details</span>
+                            </div>
+                        </div>
+                        <div class="card-hover-overlay">
+                            <!-- <div class="mb-2"><i class="fas fa-info-circle fa-2x"></i></div> -->
+                            <!-- <div>Click to view ceremony details and participate!</div> -->
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center">
+            <a href="{% url 'ceremonies:ceremony_list' %}" class="btn btn-outline-primary btn-lg">
+                View All Ceremonies
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+<!-- Recent Archives Section -->
+{% if recent_archives %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="display-5 fw-bold mb-3">Recent Archives</h2>
+                <p class="lead text-muted">Explore highlights from our past ceremonies</p>
+            </div>
+        </div>
+
+        <!-- First Row (scrolls forward) -->
+        <div class="scroll-row scroll-forward mb-4">
+            <div class="scroll-content">
+                {% for i in "12345" %}
+                    {% for archive in recent_archives %}
+                    <div class="card archive-card">
+                        {% if archive.featured_image %}
+                        <img src="{{ archive.featured_image.url }}" class="card-img-top" alt="{{ archive.title }}">
+                        {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 150px;">
+                            <i class="fas fa-archive text-white" style="font-size: 2rem;"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h6 class="card-title">{{ archive.title }}</h6>
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>
+                                {{ archive.ceremony.event_date|date:"M d, Y" }}
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Second Row (scrolls backward) -->
+        <div class="scroll-row scroll-backward">
+            <div class="scroll-content">
+                {% for i in "12345" %}
+                    {% for archive in recent_archives %}
+                    <div class="card archive-card">
+                        {% if archive.featured_image %}
+                        <img src="{{ archive.featured_image.url }}" class="card-img-top" alt="{{ archive.title }}">
+                        {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 150px;">
+                            <i class="fas fa-archive text-white" style="font-size: 2rem;"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h6 class="card-title">{{ archive.title }}</h6>
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>
+                                {{ archive.ceremony.event_date|date:"M d, Y" }}
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{% url 'ceremonies:archive_list' %}" class="btn btn-outline-primary btn-lg">
+                View All Archives
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 
+
+<section class="testimonials-section">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="display-5 fw-bold mb-3">What Our Users Say</h2>
+                <p class="lead text-muted">Trusted by professionals and organizations worldwide</p>
+            </div>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-md-4">
+                <div class="testimonial">
+                    <div class="testimonial-quote">“The Awards Ceremony platform streamlined our entire event process. From nominations to final awards, everything was smooth and professional. Our participants loved the experience!”</div>
+                    <div class="testimonial-author">— Priya Sharma, Corporate HR Manager</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial">
+                    <div class="testimonial-quote">“As a first-time nominee, I found the platform intuitive and supportive. The transparent process and timely updates made me feel valued throughout.”</div>
+                    <div class="testimonial-author">— Arjun Patel, Award Nominee</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial">
+                    <div class="testimonial-quote">“Our organization has used several platforms, but none match the reliability and engagement of this one. The feedback from our jury and guests has been overwhelmingly positive.”</div>
+                    <div class="testimonial-author">— Dr. Meera Nair, Event Chairperson</div>
+                </div>
+            </div>
+        </div>
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-4">
+                <div class="testimonial">
+                    <div class="testimonial-quote">“The support team was incredibly responsive and helpful at every step. We felt confident and well-guided throughout the awards process.”</div>
+                    <div class="testimonial-author">— Suresh Kumar, Awards Coordinator</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial">
+                    <div class="testimonial-quote">“The ceremony’s digital experience was top-notch. The live updates and interactive features kept our audience engaged and excited.”</div>
+                    <div class="testimonial-author">— Ananya Rao, Event Attendee</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial">
+                    <div class="testimonial-quote">“I appreciated the clear instructions and user-friendly interface. Submitting my nomination was quick and hassle-free!”</div>
+                    <div class="testimonial-author">— Ravi Desai, Nominee</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section> -->
+
+<!-- Call to Action Section -->
+<!-- <section class="py-5 cta-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h2 class="display-6 fw-bold mb-3">Ready to Get Started?</h2>
+                <p class="lead mb-0">
+                    Join thousands of professionals who trust our platform for their award ceremonies. 
+                    Submit your nomination today and be part of excellence.
+                </p>
+            </div>
+            <div class="col-lg-4 d-flex flex-lg-column align-items-lg-end justify-content-lg-center text-lg-end mt-4 mt-lg-0" style="gap: 1rem; padding-right: 2rem;">
+                {% if not user.profile.is_judge %}
+                <a href="{% url 'nominations:nomination_create' %}" class="btn btn-warning btn-lg me-lg-3 mb-2 mb-lg-3">
+                    <i class="fas fa-star me-2"></i>Submit Nomination
+                </a>
+                {% endif %}
+                <a href="{% url 'ceremonies:about' %}" class="btn btn-outline-light btn-lg">
+                    Learn More
+                </a>
+            </div>
+        </div>
+    </div>
+</section> -->
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animate statistics on scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        const statsCards = document.querySelectorAll('.stats-card');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in');
+                }
+            });
+        });
+        statsCards.forEach(card => observer.observe(card));
+
+        // Animated counters for stats
+        function animateCounter(id, end) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            let start = 0;
+            const duration = 1200;
+            const step = Math.ceil(end / (duration / 16));
+            function update() {
+                start += step;
+                if (start >= end) {
+                    el.textContent = end;
+                } else {
+                    el.textContent = start;
+                    requestAnimationFrame(update);
+                }
+            }
+            update();
+        }
+        animateCounter('stat-ceremonies', parseInt(document.getElementById('stat-ceremonies').textContent));
+        animateCounter('stat-nominations', parseInt(document.getElementById('stat-nominations').textContent));
+        animateCounter('stat-certificates', parseInt(document.getElementById('stat-certificates').textContent));
+        animateCounter('stat-categories', parseInt(document.getElementById('stat-categories').textContent));
+    });
+</script>
+{% endblock %}
+
+.card-link-wrapper {
+    display: block;
+    height: 100%;
+}
+.card-link-wrapper:hover .card {
+    box-shadow: 0 10px 25px rgba(13,110,253,0.15), 0 5px 15px rgba(0,0,0,0.1);
+    transform: translateY(-5px) scale(1.02);
+    transition: box-shadow 0.3s, transform 0.3s;
+}
+.card-link-wrapper:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--primary-color);
+}

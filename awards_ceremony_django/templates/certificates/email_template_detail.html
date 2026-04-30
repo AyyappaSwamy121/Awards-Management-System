@@ -1,0 +1,58 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ email_template.name }} - Email Template Details{% endblock %}
+
+{% block description %}Details of the email template: {{ email_template.name }}.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold mb-3">{{ email_template.name }}</h1>
+                <p class="lead text-muted">Email Template Details</p>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Template Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Subject:</strong> {{ email_template.subject }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Created At:</strong> {{ email_template.created_at|date:"F d, Y H:i" }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Is Active:</strong> 
+                            {% if email_template.is_active %}
+                                <span class="badge bg-success">Yes</span>
+                            {% else %}
+                                <span class="badge bg-danger">No</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <hr>
+                    <p><strong>HTML Content:</strong></p>
+                    <pre class="bg-light p-3 rounded"><code>{{ email_template.html_content|escape }}</code></pre>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{% url 'certificates:email_template_list' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Email Templates
+                </a>
+                <a href="{% url 'certificates:email_template_update' email_template.id %}" class="btn btn-warning">
+                    <i class="fas fa-edit me-2"></i>Edit Template
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

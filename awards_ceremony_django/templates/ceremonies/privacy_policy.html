@@ -1,0 +1,402 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Privacy Policy - CSC India Award System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .privacy-header {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        padding: 4rem 0;
+        margin-bottom: 3rem;
+    }
+    
+    .privacy-content {
+        line-height: 1.8;
+        color: #495057;
+    }
+    
+    .privacy-section {
+        margin-bottom: 3rem;
+        padding: 2rem;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .privacy-section h3 {
+        color: #2c3e50;
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .privacy-section h4 {
+        color: #34495e;
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+    
+    .privacy-nav {
+        position: sticky;
+        top: 2rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+        border: 1px solid #e9ecef;
+    }
+    
+    .privacy-nav h5 {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+    
+    .privacy-nav-item {
+        display: block;
+        padding: 0.5rem 1rem;
+        color: #6c757d;
+        text-decoration: none;
+        border-radius: 5px;
+        margin-bottom: 0.25rem;
+        transition: all 0.3s ease;
+        border-left: 3px solid transparent;
+    }
+    
+    .privacy-nav-item:hover {
+        background-color: #e9ecef;
+        color: #495057;
+        text-decoration: none;
+        border-left-color: #3498db;
+    }
+    
+    .privacy-nav-item.active {
+        background-color: #3498db;
+        color: white;
+        border-left-color: #2980b9;
+    }
+    
+    .last-updated {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        color: white;
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    
+    .contact-info {
+        background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-top: 2rem;
+        text-align: center;
+    }
+    
+    .subsection {
+        margin-bottom: 1.5rem;
+        padding-left: 1rem;
+        border-left: 3px solid #e9ecef;
+    }
+    
+    .subsection h5 {
+        color: #495057;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+    
+    .highlight-box {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-left: 4px solid #3498db;
+    }
+    
+    .table-of-contents {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid #e9ecef;
+    }
+    
+    .table-of-contents h4 {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+    }
+    
+    .toc-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .toc-list li {
+        margin-bottom: 0.5rem;
+    }
+    
+    .toc-list a {
+        color: #6c757d;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+    
+    .toc-list a:hover {
+        color: #3498db;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Privacy Policy Header -->
+<section class="privacy-header">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h1 class="text-white mb-3">
+                    <i class="fas fa-shield-alt me-3"></i>
+                    Privacy Policy
+                </h1>
+                <p class="text-white-50 mb-0">
+                    Your privacy is important to us. This policy explains how we collect, use, and protect your information.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Privacy Policy Content -->
+<div class="container">
+    <div class="row">
+        <!-- Sidebar Navigation -->
+        <div class="col-lg-3">
+            <div class="privacy-nav">
+                <h5><i class="fas fa-list me-2"></i>Quick Navigation</h5>
+                <a href="#introduction" class="privacy-nav-item active" data-section="introduction">
+                    <i class="fas fa-info-circle me-2"></i>Introduction
+                </a>
+                <a href="#information_collection" class="privacy-nav-item" data-section="information_collection">
+                    <i class="fas fa-database me-2"></i>Information Collection
+                </a>
+                <a href="#information_use" class="privacy-nav-item" data-section="information_use">
+                    <i class="fas fa-cogs me-2"></i>How We Use Information
+                </a>
+                <a href="#information_sharing" class="privacy-nav-item" data-section="information_sharing">
+                    <i class="fas fa-share-alt me-2"></i>Information Sharing
+                </a>
+                <a href="#data_security" class="privacy-nav-item" data-section="data_security">
+                    <i class="fas fa-lock me-2"></i>Data Security
+                </a>
+                <a href="#data_retention" class="privacy-nav-item" data-section="data_retention">
+                    <i class="fas fa-clock me-2"></i>Data Retention
+                </a>
+                <a href="#your_rights" class="privacy-nav-item" data-section="your_rights">
+                    <i class="fas fa-user-check me-2"></i>Your Rights
+                </a>
+                <a href="#cookies" class="privacy-nav-item" data-section="cookies">
+                    <i class="fas fa-cookie-bite me-2"></i>Cookies & Tracking
+                </a>
+                <a href="#third_party_links" class="privacy-nav-item" data-section="third_party_links">
+                    <i class="fas fa-external-link-alt me-2"></i>Third-Party Links
+                </a>
+                <a href="#children_privacy" class="privacy-nav-item" data-section="children_privacy">
+                    <i class="fas fa-child me-2"></i>Children's Privacy
+                </a>
+                <a href="#international_transfers" class="privacy-nav-item" data-section="international_transfers">
+                    <i class="fas fa-globe me-2"></i>International Transfers
+                </a>
+                <a href="#changes" class="privacy-nav-item" data-section="changes">
+                    <i class="fas fa-edit me-2"></i>Changes to Policy
+                </a>
+                <a href="#contact" class="privacy-nav-item" data-section="contact">
+                    <i class="fas fa-envelope me-2"></i>Contact Us
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <!-- Last Updated Notice -->
+            <div class="last-updated">
+                <i class="fas fa-calendar-alt me-2"></i>
+                <strong>Last Updated:</strong> December 2024
+            </div>
+            
+            <!-- Table of Contents -->
+            <div class="table-of-contents">
+                <h4><i class="fas fa-list-ol me-2"></i>Table of Contents</h4>
+                <ul class="toc-list">
+                    <li><a href="#introduction">1. Introduction</a></li>
+                    <li><a href="#information_collection">2. Information We Collect</a></li>
+                    <li><a href="#information_use">3. How We Use Your Information</a></li>
+                    <li><a href="#information_sharing">4. Information Sharing</a></li>
+                    <li><a href="#data_security">5. Data Security</a></li>
+                    <li><a href="#data_retention">6. Data Retention</a></li>
+                    <li><a href="#your_rights">7. Your Rights</a></li>
+                    <li><a href="#cookies">8. Cookies and Tracking</a></li>
+                    <li><a href="#third_party_links">9. Third-Party Links</a></li>
+                    <li><a href="#children_privacy">10. Children's Privacy</a></li>
+                    <li><a href="#international_transfers">11. International Data Transfers</a></li>
+                    <li><a href="#changes">12. Changes to This Policy</a></li>
+                    <li><a href="#contact">13. Contact Us</a></li>
+                </ul>
+            </div>
+            
+            <!-- Privacy Policy Sections -->
+            {% for section_key, section in privacy_sections.items %}
+            <div class="privacy-section" id="{{ section_key }}">
+                <h3>
+                    {% if section_key == 'introduction' %}
+                        <i class="fas fa-info-circle me-2"></i>
+                    {% elif section_key == 'information_collection' %}
+                        <i class="fas fa-database me-2"></i>
+                    {% elif section_key == 'information_use' %}
+                        <i class="fas fa-cogs me-2"></i>
+                    {% elif section_key == 'information_sharing' %}
+                        <i class="fas fa-share-alt me-2"></i>
+                    {% elif section_key == 'data_security' %}
+                        <i class="fas fa-lock me-2"></i>
+                    {% elif section_key == 'data_retention' %}
+                        <i class="fas fa-clock me-2"></i>
+                    {% elif section_key == 'your_rights' %}
+                        <i class="fas fa-user-check me-2"></i>
+                    {% elif section_key == 'cookies' %}
+                        <i class="fas fa-cookie-bite me-2"></i>
+                    {% elif section_key == 'third_party_links' %}
+                        <i class="fas fa-external-link-alt me-2"></i>
+                    {% elif section_key == 'children_privacy' %}
+                        <i class="fas fa-child me-2"></i>
+                    {% elif section_key == 'international_transfers' %}
+                        <i class="fas fa-globe me-2"></i>
+                    {% elif section_key == 'changes' %}
+                        <i class="fas fa-edit me-2"></i>
+                    {% elif section_key == 'contact' %}
+                        <i class="fas fa-envelope me-2"></i>
+                    {% endif %}
+                    {{ section.title }}
+                </h3>
+                
+                {% if section.content %}
+                    <div class="privacy-content">
+                        {{ section.content }}
+                    </div>
+                {% endif %}
+                
+                {% if section.subsections %}
+                    {% for subsection in section.subsections %}
+                    <div class="subsection">
+                        <h5>{{ subsection.title }}</h5>
+                        <p>{{ subsection.content }}</p>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            <!-- Contact Information -->
+            <div class="contact-info">
+                <h4><i class="fas fa-headset me-2"></i>Questions About This Policy?</h4>
+                <p class="mb-3">If you have any questions about this Privacy Policy or our privacy practices, please don't hesitate to contact us.</p>
+                <div class="row">
+                    <div class="col-md-4">
+                        <i class="fas fa-envelope fa-2x mb-2"></i>
+                        <p>Email us at<br><strong>privacy@awards.com</strong></p>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fas fa-phone fa-2x mb-2"></i>
+                        <p>Call us at<br><strong>+1 (555) 123-4567</strong></p>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fas fa-comments fa-2x mb-2"></i>
+                        <p>Use our<br><strong><a href="{% url 'ceremonies:contact' %}" class="text-white">Contact Form</a></strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize privacy policy navigation
+    initializePrivacyNavigation();
+    
+    // Smooth scrolling for anchor links
+    initializeSmoothScrolling();
+});
+
+function initializePrivacyNavigation() {
+    const navItems = document.querySelectorAll('.privacy-nav-item');
+    const sections = document.querySelectorAll('.privacy-section');
+    
+    // Handle navigation clicks
+    navItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Update active nav item
+            navItems.forEach(nav => nav.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Scroll to section
+            const targetId = this.getAttribute('href').substring(1);
+            const targetSection = document.getElementById(targetId);
+            if (targetSection) {
+                targetSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    });
+    
+    // Update active nav item on scroll
+    window.addEventListener('scroll', function() {
+        const scrollPosition = window.scrollY + 100;
+        
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            const sectionHeight = section.offsetHeight;
+            const sectionId = section.getAttribute('id');
+            
+            if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                navItems.forEach(nav => nav.classList.remove('active'));
+                const activeNav = document.querySelector(`[href="#${sectionId}"]`);
+                if (activeNav) {
+                    activeNav.classList.add('active');
+                }
+            }
+        });
+    });
+}
+
+function initializeSmoothScrolling() {
+    // Handle table of contents links
+    const tocLinks = document.querySelectorAll('.toc-list a');
+    tocLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const targetId = this.getAttribute('href').substring(1);
+            const targetSection = document.getElementById(targetId);
+            
+            if (targetSection) {
+                targetSection.scrollIntoView({ behavior: 'smooth' });
+                
+                // Update active nav item
+                const navItems = document.querySelectorAll('.privacy-nav-item');
+                navItems.forEach(nav => nav.classList.remove('active'));
+                const activeNav = document.querySelector(`[href="#${targetId}"]`);
+                if (activeNav) {
+                    activeNav.classList.add('active');
+                }
+            }
+        });
+    });
+}
+</script>
+{% endblock %} 

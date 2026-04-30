@@ -1,0 +1,972 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ ceremony.name }} - Awards Ceremony Management System{% endblock %}
+
+{% block description %}{{ ceremony.description }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Ceremony Header with Enhanced Styling -->
+    <div class="row mb-5">
+        {% if ceremony.image %}
+        <div class="col-12 mb-4">
+            <div class="text-center position-relative">
+                <img src="{{ ceremony.image.url }}" class="img-fluid rounded shadow-lg" alt="{{ ceremony.name }}" id="ceremony-image" style="max-height: 500px; object-fit: contain; width: 100%; background-color: #f8f9fa;">
+                {% if user.is_authenticated %}
+                <div class="position-absolute top-0 end-0 p-3">
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ceremonyImageEditModal">
+                        <i class="fas fa-camera me-2"></i>Update Image
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+            <!-- Content below the image -->
+            <div class="text-center mt-4">
+                <h1 class="display-4 fw-bold mb-3 text-primary">{{ ceremony.name }}</h1>
+                <p class="lead text-muted">{{ ceremony.description|truncatechars:300 }}</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 mb-4">
+            <div class="text-center">
+                <div class="bg-light rounded shadow-lg d-flex align-items-center justify-content-center" style="height: 400px; background-color: #f8f9fa;">
+                    <div>
+                        <i class="fas fa-image text-muted" style="font-size: 4rem;"></i>
+                        {% if user.is_authenticated %}
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ceremonyImageEditModal">
+                                <i class="fas fa-plus me-2"></i>Add Ceremony Image
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <!-- Content below the placeholder -->
+            <div class="text-center mt-4">
+                <h1 class="display-4 fw-bold mb-3 text-primary">{{ ceremony.name }}</h1>
+                <p class="lead text-muted">{{ ceremony.description|truncatechars:300 }}</p>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="col-lg-8">  
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="fw-bold text-primary mb-0">Event Details</h2>
+                        <!-- Social Sharing Buttons -->
+                        <div class="social-sharing">
+                            <button class="btn btn-outline-primary btn-sm me-2" onclick="shareOnFacebook()">
+                                <i class="fab fa-facebook-f"></i>
+                            </button>
+                            <button class="btn btn-outline-info btn-sm me-2" onclick="shareOnTwitter()">
+                                <i class="fab fa-twitter"></i>
+                            </button>
+                            <button class="btn btn-outline-success btn-sm" onclick="shareOnWhatsApp()">
+                                <i class="fab fa-whatsapp"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 bg-light rounded hover-card">
+                                <i class="fas fa-calendar text-primary me-3 fs-3"></i>
+                                <div>
+                                    <h6 class="mb-1 fw-bold">Event Date & Time</h6>
+                                    <span class="text-muted">{{ ceremony.event_date|date:"F d, Y g:i A" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 bg-light rounded hover-card">
+                                <i class="fas fa-map-marker-alt text-primary me-3 fs-3"></i>
+                                <div>
+                                    <h6 class="mb-1 fw-bold">Venue</h6>
+                                    <span class="text-muted">{{ ceremony.venue|default:"To be announced" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 bg-light rounded hover-card">
+                                <i class="fas fa-clock text-primary me-3 fs-3"></i>
+                                <div>
+                                    <h6 class="mb-1 fw-bold">Nomination Period</h6>
+                                    <span class="text-muted">{{ ceremony.nomination_start_date|date:"M d" }} - {{ ceremony.nomination_end_date|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 bg-light rounded hover-card">
+                                <i class="fas fa-gavel text-primary me-3 fs-3"></i>
+                                <div>
+                                    <h6 class="mb-1 fw-bold">Jury Evaluation Period</h6>
+                                    <span class="text-muted">{{ ceremony.jury_start_date|date:"M d" }} - {{ ceremony.jury_end_date|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="mb-4">
+                        <i class="fas fa-award text-warning fs-1 mb-3"></i>
+                        <h5 class="card-title fw-bold">Nomination Status</h5>
+                        <span class="badge bg-{% if nomination_status == 'open' %}success{% elif nomination_status == 'closed' %}danger{% else %}warning{% endif %} fs-6 mb-3 px-4 py-2">
+                            {{ nomination_status|title }}
+                        </span>
+                    </div>
+                    
+                    {% if nomination_status == 'open' %}
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'nominations:nomination_create' %}?ceremony={{ ceremony.id }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-file-alt me-2"></i>Submit Nomination
+                        </a>
+                        <a href="{% url 'ceremonies:category_list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-list me-2"></i>View All Categories
+                        </a>
+                    </div>
+                    {% elif nomination_status == 'upcoming' %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Nominations will open soon!
+                    </div>
+                    <div class="d-grid">
+                        <a href="{% url 'ceremonies:category_list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-2"></i>Preview Categories
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-clock me-2"></i>
+                        Nomination period has ended.
+                    </div>
+                    <div class="d-grid">
+                        <a href="{% url 'ceremonies:archive_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-archive me-2"></i>View Results
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Statistics Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold text-center mb-0">Ceremony Statistics</h2>
+                <div class="d-flex align-items-center">
+                    <small class="text-muted me-3">
+                        <i class="fas fa-clock me-1"></i>
+                        Last updated: <span id="last-updated">Loading...</span>
+                    </small>
+                    <button class="btn btn-sm btn-outline-primary me-2" onclick="refreshStatistics()">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                    {% if user.is_staff %}
+                    <a href="{% url 'ceremonies:ceremony_statistics_csv' ceremony.id %}" class="btn btn-sm btn-outline-success">
+                        <i class="fas fa-download me-1"></i>Export CSV
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Basic Statistics Cards -->
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm text-center h-100 stat-card">
+                <div class="card-body p-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-file-alt text-primary fs-2"></i>
+                    </div>
+                    <h3 class="fw-bold text-primary counter" id="total-nominations" data-target="{{ nominations_stats.total|default:0 }}">{{ nominations_stats.total|default:0 }}</h3>
+                    <p class="text-muted mb-0 fw-semibold">Total Nominations</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm text-center h-100 stat-card">
+                <div class="card-body p-4">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-check-circle text-success fs-2"></i>
+                    </div>
+                    <h3 class="fw-bold text-success counter" id="approved-nominations" data-target="{{ nominations_stats.approved|default:0 }}">{{ nominations_stats.approved|default:0 }}</h3>
+                    <p class="text-muted mb-0 fw-semibold">Approved</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm text-center h-100 stat-card">
+                <div class="card-body p-4">
+                    <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-crown text-warning fs-2"></i>
+                    </div>
+                    <h3 class="fw-bold text-warning counter" id="winners" data-target="{{ nominations_stats.winners|default:0 }}">{{ nominations_stats.winners|default:0 }}</h3>
+                    <p class="text-muted mb-0 fw-semibold">Winners</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm text-center h-100 stat-card">
+                <div class="card-body p-4">
+                    <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-hourglass-half text-info fs-2"></i>
+                    </div>
+                    <h3 class="fw-bold text-info counter" id="pending-nominations" data-target="{{ nominations_stats.pending|default:0 }}">{{ nominations_stats.pending|default:0 }}</h3>
+                    <p class="text-muted mb-0 fw-semibold">Pending</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Statistics Grid -->
+    <div class="row mb-5">
+        <!-- Additional Statistics -->
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm text-center h-100 stat-card">
+                <div class="card-body p-4">
+                    <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-times-circle text-danger fs-2"></i>
+                    </div>
+                    <h3 class="fw-bold text-danger counter" id="rejected-nominations" data-target="{{ nominations_stats.rejected|default:0 }}">{{ nominations_stats.rejected|default:0 }}</h3>
+                    <p class="text-muted mb-0 fw-semibold">Rejected</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm text-center h-100 stat-card">
+                <div class="card-body p-4">
+                    <div class="bg-secondary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-tags text-secondary fs-2"></i>
+                    </div>
+                    <h3 class="fw-bold text-secondary counter" id="total-categories" data-target="{{ enhanced_stats.total_categories|default:0 }}">{{ enhanced_stats.total_categories|default:0 }}</h3>
+                    <p class="text-muted mb-0 fw-semibold">Categories</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm text-center h-100 stat-card">
+                <div class="card-body p-4">
+                    <div class="bg-dark bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-map-marker-alt text-dark fs-2"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark counter" id="total-states" data-target="{{ enhanced_stats.total_states|default:0 }}">{{ enhanced_stats.total_states|default:0 }}</h3>
+                    <p class="text-muted mb-0 fw-semibold">States</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card border-0 shadow-sm text-center h-100 stat-card">
+                <div class="card-body p-4">
+                    <div class="bg-purple bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-gavel text-purple fs-2"></i>
+                    </div>
+                    <h3 class="fw-bold text-purple counter" id="total-judges" data-target="{{ enhanced_stats.total_judges|default:0 }}">{{ enhanced_stats.total_judges|default:0 }}</h3>
+                    <p class="text-muted mb-0 fw-semibold">Judges</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Detailed Breakdowns -->
+    <div class="row mb-5">
+        <!-- Gender Distribution -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2 text-info"></i>
+                        Gender Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="gender-breakdown">
+                        {% for gender in gender_stats %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-capitalize">{{ gender.nominee_gender }}</span>
+                            <span class="badge bg-primary">{{ gender.count }}</span>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">No gender data available</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top States -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-map me-2 text-warning"></i>
+                        Top States
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="states-breakdown">
+                        {% for state in top_states %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>{{ state.nominee_state|title }}</span>
+                            <span class="badge bg-success">{{ state.count }}</span>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">No state data available</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Activity -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2 text-danger"></i>
+                        Recent Activity (7 days)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="recent-activity">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>New Nominations</span>
+                            <span class="badge bg-primary">{{ recent_activity.new_nominations }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>Approved</span>
+                            <span class="badge bg-success">{{ recent_activity.approved_nominations }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>Rejected</span>
+                            <span class="badge bg-danger">{{ recent_activity.rejected_nominations }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Categories Section -->
+    <div class="mb-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Award Categories</h2>
+            <p class="text-muted lead">Recognizing excellence across various educational domains</p>
+        </div>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for category in categories %}
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm hover-lift category-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <i class="fas fa-star text-primary"></i>
+                            </div>
+                            <h5 class="card-title text-primary mb-0">{{ category.name }}</h5>
+                        </div>
+                        <p class="card-text text-muted mb-3">{{ category.description|truncatechars:100 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-success fw-bold fs-5">₹{{ category.nomination_fee|floatformat:2 }}</span>
+                            <a href="{% url 'ceremonies:category_detail' category.id %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye me-1"></i>View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>No categories available for this ceremony yet.
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Enhanced Tickets Section -->
+    {% if tickets %}
+    <div class="mb-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Event Tickets</h2>
+            <p class="text-muted lead">Secure your spot at this prestigious ceremony</p>
+        </div>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for ticket in tickets %}
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm hover-lift ticket-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <i class="fas fa-ticket-alt text-success"></i>
+                            </div>
+                            <h5 class="card-title mb-0">{{ ticket.ticket_type }}</h5>
+                        </div>
+                        <p class="card-text text-muted mb-3">{{ ticket.description|truncatechars:80 }}</p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="h4 text-success mb-0">₹{{ ticket.price|floatformat:2 }}</span>
+                            <span class="text-muted badge bg-light text-dark">{{ ticket.remaining_quantity }} left</span>
+                        </div>
+                        {% if ticket.is_available %}
+                        <a href="{% url 'ceremonies:ticket_purchase' ticket.id %}" class="btn btn-success w-100">
+                            <i class="fas fa-shopping-cart me-2"></i>Purchase Ticket
+                        </a>
+                        {% else %}
+                        <button class="btn btn-secondary w-100" disabled>
+                            <i class="fas fa-times me-2"></i>Sold Out
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Navigation Buttons -->
+    <div class="text-center">
+        <a href="{% url 'ceremonies:ceremony_list' %}" class="btn btn-outline-primary btn-lg me-3">
+            <i class="fas fa-arrow-left me-2"></i>Back to Ceremonies
+        </a>
+        <a href="{% url 'ceremonies:home' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="fas fa-home me-2"></i>Homepage
+        </a>
+    </div>
+</div>
+
+<style>
+.text-shadow {
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+}
+
+.hover-lift {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+}
+
+.hover-card {
+    transition: all 0.3s ease;
+}
+
+.hover-card:hover {
+    background-color: #e9ecef !important;
+    transform: translateX(5px);
+}
+
+.stat-card {
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: scale(1.05);
+}
+
+.category-card, .ticket-card {
+    transition: all 0.3s ease;
+}
+
+.category-card:hover, .ticket-card:hover {
+    border-left: 4px solid var(--bs-primary) !important;
+}
+
+.bg-opacity-10 {
+    background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
+}
+
+.bg-success.bg-opacity-10 {
+    background-color: rgba(var(--bs-success-rgb), 0.1) !important;
+}
+
+.bg-warning.bg-opacity-10 {
+    background-color: rgba(var(--bs-warning-rgb), 0.1) !important;
+}
+
+.bg-info.bg-opacity-10 {
+    background-color: rgba(var(--bs-info-rgb), 0.1) !important;
+}
+
+.bg-purple {
+    background-color: #6f42c1 !important;
+}
+
+.text-purple {
+    color: #6f42c1 !important;
+}
+
+.bg-purple.bg-opacity-10 {
+    background-color: rgba(111, 66, 193, 0.1) !important;
+}
+
+.stat-card {
+    transition: all 0.3s ease;
+    border-radius: 15px;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+.notification-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    min-width: 300px;
+}
+
+.countdown-timer {
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+}
+
+.countdown-item {
+    text-align: center;
+    margin: 0 10px;
+}
+
+.countdown-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.countdown-label {
+    display: block;
+    font-size: 0.9rem;
+    color: #fff;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+.social-sharing .btn {
+    transition: all 0.3s ease;
+}
+
+.social-sharing .btn:hover {
+    transform: scale(1.1);
+}
+
+@media (max-width: 768px) {
+    .countdown-timer {
+        padding: 15px;
+    }
+    
+    .countdown-number {
+        font-size: 1.5rem;
+    }
+    
+    .countdown-label {
+        font-size: 0.8rem;
+    }
+    
+    .display-4 {
+        font-size: 2rem;
+    }
+}
+</style>
+
+<script>
+// Countdown Timer
+function updateCountdown() {
+    const eventDate = new Date("{{ ceremony.event_date|date:'Y-m-d H:i:s' }}").getTime();
+    const now = new Date().getTime();
+    const distance = eventDate - now;
+
+    if (distance > 0) {
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        document.getElementById("days").textContent = days.toString().padStart(2, '0');
+        document.getElementById("hours").textContent = hours.toString().padStart(2, '0');
+        document.getElementById("minutes").textContent = minutes.toString().padStart(2, '0');
+        document.getElementById("seconds").textContent = seconds.toString().padStart(2, '0');
+    } else {
+        document.querySelector(".countdown-timer").innerHTML = "<h3 class='text-white'>Event has started!</h3>";
+    }
+}
+
+// Animated Counter
+function animateCounter(element, target) {
+    let current = 0;
+    const increment = target / 50;
+    const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+            current = target;
+            clearInterval(timer);
+        }
+        element.textContent = Math.floor(current);
+    }, 30);
+}
+
+
+
+// Real-time statistics update
+function refreshStatistics() {
+    const refreshBtn = document.querySelector('button[onclick="refreshStatistics()"]');
+    let originalText = '';
+    let isManualRefresh = false;
+    
+    if (refreshBtn) {
+        originalText = refreshBtn.innerHTML;
+        isManualRefresh = true;
+        
+        // Show loading state
+        refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Updating...';
+        refreshBtn.disabled = true;
+    }
+
+    fetch(`{% url 'ceremonies:ceremony_statistics_api' ceremony.id %}`)
+        .then(response => response.json())
+        .then(data => {
+            // Update basic statistics
+            updateCounter('total-nominations', data.basic_stats.total_nominations);
+            updateCounter('approved-nominations', data.basic_stats.approved);
+            updateCounter('winners', data.basic_stats.winners);
+            updateCounter('pending-nominations', data.basic_stats.pending);
+            updateCounter('rejected-nominations', data.basic_stats.rejected);
+            updateCounter('total-categories', data.basic_stats.total_categories);
+            updateCounter('total-states', data.basic_stats.total_states);
+            updateCounter('total-judges', data.basic_stats.total_judges);
+
+            // Update breakdowns
+            updateBreakdowns(data);
+
+            // Update last updated time
+            const lastUpdated = new Date(data.last_updated);
+            document.getElementById('last-updated').textContent = lastUpdated.toLocaleTimeString();
+
+            // Show success message only for manual refresh
+            if (isManualRefresh) {
+                showNotification('Statistics updated successfully!', 'success');
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching statistics:', error);
+            if (isManualRefresh) {
+                showNotification('Failed to update statistics. Please try again.', 'error');
+            }
+        })
+        .finally(() => {
+            // Restore button state only if it exists
+            if (refreshBtn) {
+                refreshBtn.innerHTML = originalText;
+                refreshBtn.disabled = false;
+            }
+        });
+}
+
+function updateCounter(elementId, newValue) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        const currentValue = parseInt(element.textContent) || 0;
+        animateCounter(element, newValue);
+    }
+}
+
+
+
+function updateBreakdowns(data) {
+    // Update gender breakdown
+    const genderBreakdown = document.getElementById('gender-breakdown');
+    if (genderBreakdown && data.gender_breakdown) {
+        genderBreakdown.innerHTML = data.gender_breakdown.map(gender => `
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-capitalize">${gender.nominee_gender}</span>
+                <span class="badge bg-primary">${gender.count}</span>
+            </div>
+        `).join('');
+    }
+
+    // Update states breakdown
+    const statesBreakdown = document.getElementById('states-breakdown');
+    if (statesBreakdown && data.state_breakdown) {
+        statesBreakdown.innerHTML = data.state_breakdown.map(state => `
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>${state.nominee_state.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
+                <span class="badge bg-success">${state.count}</span>
+            </div>
+        `).join('');
+    }
+
+    // Update recent activity
+    const recentActivity = document.getElementById('recent-activity');
+    if (recentActivity && data.recent_activity) {
+        recentActivity.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>New Nominations</span>
+                <span class="badge bg-primary">${data.recent_activity.new_nominations}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Approved</span>
+                <span class="badge bg-success">${data.recent_activity.approved_nominations}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Rejected</span>
+                <span class="badge bg-danger">${data.recent_activity.rejected_nominations}</span>
+            </div>
+        `;
+    }
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show position-fixed`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 5000);
+}
+
+// Auto-refresh functionality
+let autoRefreshInterval;
+
+function startAutoRefresh() {
+    // Refresh every 5 minutes
+    autoRefreshInterval = setInterval(refreshStatistics, 5 * 60 * 1000);
+}
+
+function stopAutoRefresh() {
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+    }
+}
+
+// Initialize everything when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Start countdown
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Animate counters when they come into view
+    const counters = document.querySelectorAll('.counter');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const target = parseInt(entry.target.getAttribute('data-target'));
+                animateCounter(entry.target, target);
+                observer.unobserve(entry.target);
+            }
+        });
+    });
+
+    counters.forEach(counter => observer.observe(counter));
+
+    // Refresh statistics immediately to ensure they're up-to-date
+    refreshStatistics();
+
+    // Start auto-refresh
+    startAutoRefresh();
+
+    // Update last updated time
+    document.getElementById('last-updated').textContent = new Date().toLocaleTimeString();
+});
+
+// Social Sharing Functions
+function shareOnFacebook() {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent("{{ ceremony.name }}");
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`, '_blank');
+}
+
+function shareOnTwitter() {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent("{{ ceremony.name }} - Check out this amazing awards ceremony!");
+    window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
+}
+
+function shareOnWhatsApp() {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent("{{ ceremony.name }} - Check out this amazing awards ceremony!");
+    window.open(`https://wa.me/?text=${text}%20${url}`, '_blank');
+}
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', function() {
+    stopAutoRefresh();
+});
+</script>
+
+<!-- Ceremony Image Edit Modal -->
+{% if user.is_authenticated %}
+<div class="modal fade" id="ceremonyImageEditModal" tabindex="-1" aria-labelledby="ceremonyImageEditModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ceremonyImageEditModalLabel">
+                    <i class="fas fa-camera text-primary me-2"></i>
+                    Update Ceremony Image
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="ceremonyImageUpdateForm" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <!-- Current Image Preview -->
+                    {% if ceremony.image %}
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-image text-primary me-2"></i>
+                            Current Image
+                        </h6>
+                        <div class="text-center">
+                            <img src="{{ ceremony.image.url }}" 
+                                 class="img-fluid rounded shadow-sm" 
+                                 alt="{{ ceremony.name }}"
+                                 style="max-height: 200px; object-fit: contain;">
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- File Upload -->
+                    <div class="mb-4">
+                        <label for="ceremony_image" class="form-label fw-bold">
+                            <i class="fas fa-upload text-primary me-2"></i>
+                            Choose New Image
+                        </label>
+                        <input type="file" class="form-control" id="ceremony_image" name="image" accept="image/*" required>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Recommended size: 1200x600 pixels. Supported formats: JPG, PNG, GIF
+                        </div>
+                    </div>
+                    
+                    <!-- Image Preview -->
+                    <div id="ceremonyImagePreview" class="mb-4" style="display: none;">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-eye text-primary me-2"></i>
+                            Preview
+                        </h6>
+                        <div class="text-center">
+                            <img id="ceremonyPreviewImage" class="img-fluid rounded shadow-sm" style="max-height: 200px; object-fit: contain;">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Update Image
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Ceremony image preview functionality
+document.getElementById('ceremony_image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const previewDiv = document.getElementById('ceremonyImagePreview');
+    const previewImg = document.getElementById('ceremonyPreviewImage');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            previewDiv.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    } else {
+        previewDiv.style.display = 'none';
+    }
+});
+
+// Handle ceremony image form submission
+document.getElementById('ceremonyImageUpdateForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    
+    // Show loading state
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Updating...';
+    submitBtn.disabled = true;
+    
+    fetch('{% url "ceremonies:ceremony_update_image" ceremony.pk %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update the image on the page
+            const ceremonyImage = document.getElementById('ceremony-image');
+            if (ceremonyImage) {
+                ceremonyImage.src = data.image_url + '?t=' + new Date().getTime();
+            } else {
+                // If no image existed, reload the page to show the new image
+                location.reload();
+            }
+            
+            // Show success message
+            showNotification('Ceremony image updated successfully!', 'success');
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('ceremonyImageEditModal'));
+            modal.hide();
+        } else {
+            showNotification(data.error || 'Failed to update ceremony image', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('An error occurred while updating the ceremony image', 'error');
+    })
+    .finally(() => {
+        // Reset button state
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    });
+});
+</script>
+{% endif %}
+{% endblock %}
+

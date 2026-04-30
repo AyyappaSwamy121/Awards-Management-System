@@ -1,0 +1,204 @@
+/* Judge Header Styles */
+.judge-header {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    color: white;
+    padding: 1.5rem 0;
+    border-bottom: 3px solid #e74c3c;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.judge-header .judge-badge {
+    background: linear-gradient(45deg, #e74c3c, #c0392b);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.judge-header .judge-name {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.judge-header .judge-role {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 1rem;
+    font-style: italic;
+}
+
+.judge-stats {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.judge-stat {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 1rem;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+    min-width: 100px;
+}
+
+.judge-stat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.judge-stat-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #f39c12;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.judge-stat-label {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-top: 0.25rem;
+}
+
+.judge-quick-actions {
+    margin-top: 1rem;
+}
+
+.judge-quick-actions .btn {
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-radius: 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.judge-quick-actions .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.judge-quick-actions .btn-primary {
+    background: linear-gradient(45deg, #3498db, #2980b9);
+    border: none;
+}
+
+.judge-quick-actions .btn-primary:hover {
+    background: linear-gradient(45deg, #2980b9, #1f5f8b);
+}
+
+.judge-quick-actions .btn-success {
+    background: linear-gradient(45deg, #27ae60, #229954);
+    border: none;
+}
+
+.judge-quick-actions .btn-success:hover {
+    background: linear-gradient(45deg, #229954, #1e8449);
+}
+
+.judge-quick-actions .btn-warning {
+    background: linear-gradient(45deg, #f39c12, #e67e22);
+    border: none;
+}
+
+.judge-quick-actions .btn-warning:hover {
+    background: linear-gradient(45deg, #e67e22, #d35400);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .judge-header {
+        padding: 1rem 0;
+    }
+    
+    .judge-header .judge-name {
+        font-size: 1.5rem;
+    }
+    
+    .judge-header .judge-role {
+        font-size: 1rem;
+    }
+    
+    .judge-stats {
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .judge-stat {
+        flex: 1;
+        min-width: 120px;
+        padding: 0.75rem;
+    }
+    
+    .judge-stat-number {
+        font-size: 1.25rem;
+    }
+    
+    .judge-quick-actions .btn {
+        width: 100%;
+        margin-right: 0;
+        margin-bottom: 0.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .judge-header .judge-name {
+        font-size: 1.3rem;
+    }
+    
+    .judge-stats {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .judge-stat {
+        min-width: auto;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .judge-header {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    }
+    
+    .judge-stat {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+}
+
+/* Print styles */
+@media print {
+    .judge-header {
+        background: #f8f9fa !important;
+        color: #333 !important;
+        border-bottom: 2px solid #dee2e6 !important;
+    }
+    
+    .judge-badge {
+        background: #6c757d !important;
+        color: white !important;
+    }
+    
+    .judge-quick-actions {
+        display: none !important;
+    }
+} 

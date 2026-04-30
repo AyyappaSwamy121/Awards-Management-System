@@ -1,0 +1,59 @@
+{% extends "authentication/email/base_email_template.html" %}
+
+{% block content %}
+<div class="greeting">
+    Dear {{ user.get_full_name|default:user.username }},
+</div>
+
+<div class="message">
+    <p>Thank you for signing up with the Council for Skills and Competencies (CSC India).</p>
+    
+    <p>Your account has been successfully created. To start using our platform and access all features, please activate your account using the link below:</p>
+</div>
+
+<div style="text-align: center; margin: 30px 0;">
+    <a href="http://{{ domain }}{% url 'authentication:activate_account' uidb64=uid token=token %}" class="button">
+        👉 Activate My Account
+    </a>
+</div>
+
+<div class="info-box">
+    <p><strong>🔗 Alternative Method:</strong></p>
+    <p>(If the button above doesn't work, copy and paste this link into your browser:)</p>
+    <p style="word-break: break-all; color: #1e3c72; background: #f8f9fa; padding: 10px; border-radius: 3px; margin: 10px 0;">
+        http://{{ domain }}{% url 'authentication:activate_account' uidb64=uid token=token %}
+    </p>
+</div>
+
+<div class="highlight-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">📋 Registered Details</h3>
+    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 10px 0;">
+        <p><strong>Full Name:</strong> {{ user.get_full_name|default:user.username }}</p>
+        <p><strong>Email ID:</strong> {{ user.email }}</p>
+        <p><strong>Phone Number:</strong> {{ user.profile.phone|default:"Not provided" }}</p>
+    </div>
+</div>
+
+<div class="success-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">Upon activation, you will be able to:</h3>
+    <ul style="margin: 10px 0; padding-left: 20px;">
+        <li>Submit and manage award nominations</li>
+        <li>Track application status and communications</li>
+        <li>Receive updates on results, events, and announcements</li>
+    </ul>
+</div>
+
+<div class="warning-box">
+    <p><strong>🔒 For your security, we recommend setting a strong password during your first login.</strong></p>
+    
+    <p>If you did not register on our platform, please disregard this email or contact us immediately.</p>
+</div>
+
+<div class="message">
+    <p>Warm regards,<br>
+    <strong>The Award Committee</strong><br>
+    Council for Skills and Competencies (CSC India)<br>
+    📧 Email: awards@cscindia.org.in<br>
+    🌐 Website: www.cscindia.org.in</p>
+</div>
+{% endblock %} 

@@ -1,0 +1,268 @@
+{% extends 'base/judge_base_with_sidebar.html' %}
+{% load static %}
+
+{% block title %}Finalize Score - {{ nomination.award_name }}{% endblock %}
+
+{% block judge_content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="row align-items-center">
+            <div class="col">
+                <h1 class="page-title">
+                    <i class="fas fa-check-circle me-2"></i>Finalize Score
+                </h1>
+                <p class="page-subtitle">
+                    Confirm and finalize your score for {{ nomination.award_name }}
+                </p>
+            </div>
+            <div class="col-auto">
+                <a href="{% url 'authentication:judge_score_nomination' nomination.id %}" class="btn btn-outline-light">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Scoring
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Alert -->
+    <div class="alert alert-warning" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-exclamation-triangle me-3 fs-4"></i>
+            <div>
+                <h5 class="alert-heading mb-1">Important Notice</h5>
+                <p class="mb-0">Once you finalize this score, you will not be able to modify it without admin permission. Please review all details carefully before proceeding.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Nomination Details -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-user me-2"></i>Nomination Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Award:</strong></div>
+                        <div class="col-sm-8">{{ nomination.get_award_name_display }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Nominee:</strong></div>
+                        <div class="col-sm-8">{{ nomination.nominee.get_full_name }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Category:</strong></div>
+                        <div class="col-sm-8">{{ nomination.category.name }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Ceremony:</strong></div>
+                        <div class="col-sm-8">{{ nomination.ceremony.name }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Company:</strong></div>
+                        <div class="col-sm-8">{{ nomination.company_name|default:"N/A" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Score Summary -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Score Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <h2 class="text-primary mb-0">{{ total_score|floatformat:1 }}</h2>
+                        <p class="text-muted">Total Score / 40</p>
+                    </div>
+                    
+                    <div class="score-breakdown">
+                        {% for criterion, score in criteria_scores.items %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-capitalize">{{ criterion|replace:"_":" " }}</span>
+                            <span class="badge bg-primary">{{ score }}/10</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h6 class="text-muted">Average Score</h6>
+                            <h5 class="text-info">{{ total_score|floatformat:1 }}</h5>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-muted">Percentage</h6>
+                            <h5 class="text-success">{{ total_score|floatformat:0 }}%</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comments -->
+    {% if comments %}
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-comment me-2"></i>Your Comments
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="bg-light p-3 rounded">
+                {{ comments|linebreaks }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Finalization Form -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-lock me-2"></i>Finalize Score
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" id="finalize-form">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="digital_signature" class="form-label">
+                                <i class="fas fa-signature me-2"></i>Digital Signature
+                            </label>
+                            <textarea class="form-control" id="digital_signature" name="digital_signature" 
+                                      rows="3" placeholder="Enter your digital signature or confirmation statement..."
+                                      required></textarea>
+                            <div class="form-text">
+                                This serves as your digital signature confirming that you have reviewed and finalized this score.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-check-square me-2"></i>Confirmation
+                            </label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="confirm_finalize" required>
+                                <label class="form-check-label" for="confirm_finalize">
+                                    I confirm that I have thoroughly reviewed this nomination and my score is final.
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="confirm_accuracy" required>
+                                <label class="form-check-label" for="confirm_accuracy">
+                                    I confirm that all scores and comments are accurate and complete.
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="confirm_irreversible" required>
+                                <label class="form-check-label" for="confirm_irreversible">
+                                    I understand that this action is irreversible without admin permission.
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{% url 'authentication:judge_score_nomination' nomination.id %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Edit
+                    </a>
+                    <button type="submit" class="btn btn-success btn-lg" id="finalize-btn" disabled>
+                        <i class="fas fa-check-circle me-2"></i>Finalize Score
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const confirmCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+    const finalizeBtn = document.getElementById('finalize-btn');
+    const digitalSignature = document.getElementById('digital_signature');
+    
+    function updateFinalizeButton() {
+        const allChecked = Array.from(confirmCheckboxes).every(checkbox => checkbox.checked);
+        const hasSignature = digitalSignature.value.trim().length > 0;
+        
+        finalizeBtn.disabled = !(allChecked && hasSignature);
+    }
+    
+    confirmCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateFinalizeButton);
+    });
+    
+    digitalSignature.addEventListener('input', updateFinalizeButton);
+    
+    // Form submission confirmation
+    document.getElementById('finalize-form').addEventListener('submit', function(e) {
+        if (!confirm('Are you absolutely sure you want to finalize this score? This action cannot be undone without admin permission.')) {
+            e.preventDefault();
+        }
+    });
+});
+</script>
+
+<style>
+.page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 0;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+}
+
+.card-header {
+    background-color: #f8f9fc;
+    border-bottom: 1px solid #e3e6f0;
+}
+
+.score-breakdown {
+    font-size: 0.9rem;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+
+.btn {
+    border-radius: 0.35rem;
+}
+
+.alert {
+    border-radius: 0.35rem;
+}
+</style>
+{% endblock %} 

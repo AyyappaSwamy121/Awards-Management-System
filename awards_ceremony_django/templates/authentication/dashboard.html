@@ -1,0 +1,1222 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Awards Ceremony{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Modern Dashboard Styles */
+    .dashboard-container {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dashboard-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        pointer-events: none;
+    }
+
+    .welcome-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .welcome-title {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .welcome-subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .user-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .user-avatar i {
+        font-size: 2rem;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .user-details h5 {
+        color: white;
+        margin-bottom: 0.25rem;
+        font-weight: 600;
+    }
+
+    .user-details p {
+        color: rgba(255, 255, 255, 0.8);
+        margin-bottom: 0;
+        font-size: 0.9rem;
+    }
+
+    .last-login {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.85rem;
+    }
+
+    /* Quick Stats Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-color), var(--info-color));
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .stat-card.nominations::before {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+
+    .stat-card.ceremonies::before {
+        background: linear-gradient(90deg, #f093fb, #f5576c);
+    }
+
+    .stat-card.payments::before {
+        background: linear-gradient(90deg, #4facfe, #00f2fe);
+    }
+
+    .stat-card.notifications::before {
+        background: linear-gradient(90deg, #43e97b, #38f9d7);
+    }
+
+    .stat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .stat-icon.nominations {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .stat-icon.ceremonies {
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+    }
+
+    .stat-icon.payments {
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+
+    .stat-icon.notifications {
+        background: linear-gradient(135deg, #43e97b, #38f9d7);
+    }
+
+    .stat-content h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        color: var(--dark-color);
+    }
+
+    .stat-content p {
+        color: var(--secondary-color);
+        margin-bottom: 0;
+        font-weight: 500;
+    }
+
+    .stat-details {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-detail-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-detail-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .stat-detail-label {
+        color: var(--secondary-color);
+        font-size: 0.9rem;
+    }
+
+    .stat-detail-value {
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+
+    /* Status Badges */
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-badge.pending {
+        background: rgba(255, 193, 7, 0.2);
+        color: #856404;
+    }
+
+    .status-badge.approved {
+        background: rgba(25, 135, 84, 0.2);
+        color: #0f5132;
+    }
+
+    .status-badge.winner {
+        background: rgba(255, 215, 0, 0.2);
+        color: #b8860b;
+    }
+
+    .status-badge.completed {
+        background: rgba(13, 110, 253, 0.2);
+        color: #084298;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+    }
+
+    .quick-actions h4 {
+        color: var(--dark-color);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .action-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        text-decoration: none;
+        color: white;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .action-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+    }
+
+    .action-btn:hover::before {
+        left: 100%;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        color: white;
+        text-decoration: none;
+    }
+
+    .action-btn.primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .action-btn.success {
+        background: linear-gradient(135deg, #43e97b, #38f9d7);
+    }
+
+    .action-btn.info {
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+
+    .action-btn.warning {
+        background: linear-gradient(135deg, #fa709a, #fee140);
+    }
+
+    .action-btn i {
+        font-size: 1.2rem;
+    }
+
+    /* Recent Activity */
+    .recent-activity {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .recent-activity h4 {
+        color: var(--dark-color);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .activity-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-item:hover {
+        background: rgba(0, 0, 0, 0.02);
+        border-radius: 8px;
+        padding-left: 1rem;
+        padding-right: 1rem;
+        margin-left: -1rem;
+        margin-right: -1rem;
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .activity-icon.nomination {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .activity-icon.payment {
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+
+    .activity-icon.ceremony {
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-title {
+        font-weight: 600;
+        color: var(--dark-color);
+        margin-bottom: 0.25rem;
+    }
+
+    .activity-description {
+        color: var(--secondary-color);
+        font-size: 0.9rem;
+        margin-bottom: 0;
+    }
+
+    .activity-time {
+        color: var(--secondary-color);
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    /* Task Progress */
+    .task-progress {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+    }
+
+    .task-progress h4 {
+        color: var(--dark-color);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .progress-container {
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 10px;
+        height: 12px;
+        overflow: hidden;
+        margin-bottom: 1rem;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 10px;
+        transition: width 0.5s ease;
+        position: relative;
+    }
+
+    .progress-bar::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+        0% {
+            transform: translateX(-100%);
+        }
+
+        100% {
+            transform: translateX(100%);
+        }
+    }
+
+    .task-stats {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .task-completed {
+        font-weight: 600;
+        color: var(--success-color);
+    }
+
+    .task-total {
+        color: var(--secondary-color);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .dashboard-container {
+            padding: 1rem 0;
+        }
+
+        .dashboard-header {
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .welcome-title {
+            font-size: 2rem;
+        }
+
+        .user-info {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .actions-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .quick-actions,
+        .recent-activity,
+        .task-progress {
+            padding: 1.5rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .welcome-title {
+            font-size: 1.75rem;
+        }
+
+        .stat-card {
+            padding: 1rem;
+        }
+
+        .stat-content h3 {
+            font-size: 1.5rem;
+        }
+
+        .action-btn {
+            padding: 0.75rem 1rem;
+        }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .stat-card,
+    .quick-actions,
+    .recent-activity,
+    .task-progress {
+        animation: fadeInUp 0.6s ease forwards;
+    }
+
+    .stat-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .stat-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .stat-card:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .stat-card:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+
+    .quick-actions {
+        animation-delay: 0.5s;
+    }
+
+    .recent-activity {
+        animation-delay: 0.6s;
+    }
+
+    .task-progress {
+        animation-delay: 0.7s;
+    }
+
+    /* Loading States */
+    .loading {
+        opacity: 0.7;
+        pointer-events: none;
+    }
+
+    .loading::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 20px;
+        height: 20px;
+        margin: -10px 0 0 -10px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Nomination Reports Section */
+    .nomination-reports {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+    }
+
+    .nomination-reports h4 {
+        color: var(--dark-color);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .reports-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .report-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .report-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #dc3545, #fd7e14);
+    }
+
+    .report-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .report-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #dc3545, #fd7e14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        color: white;
+        font-size: 1.25rem;
+    }
+
+    .report-content h5 {
+        color: var(--dark-color);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .report-content p {
+        color: var(--secondary-color);
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        line-height: 1.5;
+    }
+
+    .report-card .btn {
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .report-card .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Responsive Design for Reports */
+    @media (max-width: 768px) {
+        .reports-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .report-card {
+            padding: 1rem;
+        }
+
+        .nomination-reports {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div class="welcome-content">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <h1 class="welcome-title">
+                            Welcome back, {{ user.get_full_name|default:user.username }}! 👋
+                        </h1>
+                        <p class="welcome-subtitle">
+                            {% if is_admin %}
+                            <i class="fas fa-crown me-2"></i>Administrator Dashboard
+                            {% elif is_moderator %}
+                            <i class="fas fa-shield-alt me-2"></i>Moderator Dashboard
+                            {% else %}
+                            <i class="fas fa-user me-2"></i>User Dashboard
+                            {% endif %}
+                        </p>
+                        <div class="last-login">
+                            <i class="fas fa-clock me-1"></i>
+                            Last login: {{ user.last_login|date:"M d, Y H:i"|default:"First time" }}
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                {% if profile.profile_picture %}
+                                <img src="{{ profile.profile_picture.url }}" alt="Profile">
+                                {% else %}
+                                <i class="fas fa-user"></i>
+                                {% endif %}
+                            </div>
+                            <div class="user-details">
+                                <h5>{{ user.get_full_name|default:user.username }}</h5>
+                                <p>{{ user.email }}</p>
+                                {% if profile.organization %}
+                                <p><i class="fas fa-building me-1"></i>{{ profile.organization }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced PDF Reports Notification -->
+        {% if is_regular_user and not user.is_superuser and not user.profile.is_admin and total_nominations > 0 %}
+        <div class="alert alert-info alert-dismissible fade show mb-4" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-file-pdf text-danger me-3 fs-4"></i>
+                <div class="flex-grow-1">
+                    <h6 class="alert-heading mb-2">Enhanced PDF Reports Available!</h6>
+                    <p class="mb-2">The Nomination and Payment PDF reports have been redesigned for a cleaner, more
+                        professional appearance.</p>
+
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-1">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <small><strong>Nomination Report:</strong> CSC India logo, applicant details, category &
+                                    ceremony, tracking ID</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-1">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <small><strong>Payment Receipt:</strong> CSC India logo, transaction details, amount,
+                                    signature block</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <small class="text-muted">Both reports are mobile-optimized and available for download from your
+                            dashboard.</small>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %}
+
+        <!-- Quick Stats -->
+        <div class="stats-grid">
+            <!-- My Nominations Card -->
+            <div class="stat-card nominations">
+                <div class="stat-header">
+                    <div class="stat-icon nominations">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="user-nominations-count">{{ total_nominations|default:0 }}</h3>
+                        <p>My Nominations</p>
+                    </div>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">Pending</span>
+                        <span class="stat-detail-value">
+                            <span class="status-badge pending">{{ pending_nominations|default:0 }}</span>
+                        </span>
+                    </div>
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">Approved</span>
+                        <span class="stat-detail-value">
+                            <span class="status-badge approved">{{ approved_nominations|default:0 }}</span>
+                        </span>
+                    </div>
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">Winners</span>
+                        <span class="stat-detail-value">
+                            <span class="status-badge winner">{{ winner_nominations|default:0 }}</span>
+                        </span>
+                    </div>
+                    {% if total_nominations > 0 %}
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">Reports</span>
+                        <span class="stat-detail-value">
+                            <div class="btn-group-vertical btn-group-sm" role="group">
+                                <a href="{% url 'nominations:my_nominations' %}" class="btn btn-sm btn-outline-primary"
+                                    title="Download Nomination Report">
+                                    <i class="fas fa-trophy me-1"></i>Nomination Report
+                                </a>
+                                <a href="{% url 'payments:my_payments' %}" class="btn btn-sm btn-outline-success"
+                                    title="Download Payment Receipt">
+                                    <i class="fas fa-credit-card me-1"></i>Payment Receipt
+                                </a>
+                            </div>
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Active Ceremonies Card -->
+            <div class="stat-card ceremonies">
+                <div class="stat-header">
+                    <div class="stat-icon ceremonies">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="active-ceremonies-count">{{ ceremonies|default:0 }}</h3>
+                        <p>Active Ceremonies</p>
+                    </div>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">Available</span>
+                        <span class="stat-detail-value">{{ ceremonies|default:0 }}</span>
+                    </div>
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">Upcoming</span>
+                        <span class="stat-detail-value">0</span>
+                    </div>
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">Past</span>
+                        <span class="stat-detail-value">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Payments Card -->
+            <div class="stat-card payments">
+                <div class="stat-header">
+                    <div class="stat-icon payments">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="user-payments-count">{{ total_payments|default:0 }}</h3>
+                        <p>My Payments</p>
+                    </div>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">Completed</span>
+                        <span class="stat-detail-value">
+                            <span class="status-badge completed">{{ completed_payments|default:0 }}</span>
+                        </span>
+                    </div>
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">Pending</span>
+                        <span class="stat-detail-value">
+                            <span class="status-badge pending">0</span>
+                        </span>
+                    </div>
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">Total Amount</span>
+                        <span class="stat-detail-value">₹{{ total_payments_amount|default:0|floatformat:2 }}</span>
+                    </div>
+                    {% if total_payments > 0 %}
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">Receipts</span>
+                        <span class="stat-detail-value">
+                            <a href="{% url 'payments:my_payments' %}" class="btn btn-sm btn-outline-success"
+                                title="Download Payment Receipt">
+                                <i class="fas fa-file-pdf me-1"></i>Download Payment Receipt
+                            </a>
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Notifications Card -->
+            <div class="stat-card notifications">
+                <div class="stat-header">
+                    <div class="stat-icon notifications">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>0</h3>
+                        <p>Notifications</p>
+                    </div>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">Unread</span>
+                        <span class="stat-detail-value">0</span>
+                    </div>
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">Today</span>
+                        <span class="stat-detail-value">0</span>
+                    </div>
+                    <div class="stat-detail-item">
+                        <span class="stat-detail-label">This Week</span>
+                        <span class="stat-detail-value">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h4>
+                <i class="fas fa-bolt text-warning"></i>
+                Quick Actions
+            </h4>
+            <div class="actions-grid">
+                {% if is_admin %}
+                <!-- Admin Actions -->
+                <a href="{% url 'admin:index' %}" class="action-btn primary">
+                    <i class="fas fa-cog"></i>
+                    <span>Admin Panel</span>
+                </a>
+                <a href="{% url 'nominations:nomination_list' %}" class="action-btn success">
+                    <i class="fas fa-list"></i>
+                    <span>Manage Nominations</span>
+                </a>
+                <a href="{% url 'ceremonies:ceremony_list' %}" class="action-btn info">
+                    <i class="fas fa-calendar"></i>
+                    <span>Manage Ceremonies</span>
+                </a>
+                <a href="{% url 'payments:analytics' %}" class="action-btn warning">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Analytics</span>
+                </a>
+                {% elif is_moderator %}
+                <!-- Moderator Actions -->
+                <a href="{% url 'nominations:nomination_list' %}" class="action-btn warning">
+                    <i class="fas fa-eye"></i>
+                    <span>Review Nominations</span>
+                </a>
+                <a href="{% url 'ceremonies:ceremony_list' %}" class="action-btn info">
+                    <i class="fas fa-calendar"></i>
+                    <span>View Ceremonies</span>
+                </a>
+                <a href="{% url 'authentication:profile' %}" class="action-btn primary">
+                    <i class="fas fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+                {% else %}
+                <!-- Regular User Actions -->
+                <a href="{% url 'nominations:nomination_create' %}" class="action-btn success">
+                    <i class="fas fa-plus"></i>
+                    <span>Submit Nomination</span>
+                </a>
+                {% if not user.is_superuser and not user.profile.is_admin %}
+                <a href="{% url 'nominations:my_nominations' %}" class="action-btn primary">
+                    <i class="fas fa-list"></i>
+                    <span>My Nominations</span>
+                </a>
+                {% endif %}
+                <a href="{% url 'ceremonies:ceremony_list' %}" class="action-btn info">
+                    <i class="fas fa-calendar"></i>
+                    <span>View Ceremonies</span>
+                </a>
+                <a href="{% url 'authentication:profile' %}" class="action-btn warning">
+                    <i class="fas fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Enhanced PDF Reports Section for Regular Users -->
+        {% if is_regular_user and not user.is_superuser and not user.profile.is_admin and total_nominations > 0 %}
+        <div class="nomination-reports">
+            <h4>
+                <i class="fas fa-file-pdf text-danger"></i>
+                Enhanced PDF Reports
+            </h4>
+            <div class="reports-grid">
+                <div class="report-card">
+                    <div class="report-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="report-content">
+                        <h5>Download Nomination Report</h5>
+                        <p>Professional nomination report with CSC India logo, applicant details, category & ceremony
+                            info, submission date, tracking ID, and section-wise details.</p>
+                        <a href="{% url 'nominations:my_nominations' %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-file-pdf me-1"></i>Download Nomination Report
+                        </a>
+                    </div>
+                </div>
+                <div class="report-card">
+                    <div class="report-icon">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+
+
+                    <div class="report-content">
+                        <h5>Download Payment Receipt</h5>
+                        <p>Official payment receipt with CSC India logo, transaction ID, amount paid, date, user
+                            details, and signature block for print validity.</p>
+                        {% if payment.pk %}
+                        <a href="{% url 'payments:receipt_download' payment.pk %}"
+                            class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-file-pdf me-1"></i>Download Payment Receipt
+                        </a>
+                        {% else %}
+                        <p class="text-muted">No payment record found for receipt download.</p>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+                <div class="report-card">
+                    <div class="report-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="report-content">
+                        <h5>Track Progress</h5>
+                        <p>Monitor your nomination status and download reports at any stage of the process.</p>
+                        <a href="{% url 'authentication:task_status' %}" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-eye me-1"></i>View Status
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Task Progress Section for Regular Users -->
+        {% if is_regular_user and not user.is_superuser and not user.profile.is_admin %}
+        <div class="task-progress">
+            <h4>
+                <i class="fas fa-tasks text-primary"></i>
+                Task Progress
+            </h4>
+            <div class="progress-container">
+                <div class="progress-bar" style="width: {{ task_progress|default:25 }}%"></div>
+            </div>
+            <div class="task-stats">
+                <span class="task-completed">{{ completed_tasks|default:2 }} of {{ total_tasks|default:8 }} tasks
+                    completed</span>
+                <a href="{% url 'authentication:task_status' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-eye me-1"></i>View Details
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Recent Activity -->
+        <div class="recent-activity">
+            <h4>
+                <i class="fas fa-history text-info"></i>
+                Recent Activity
+            </h4>
+            <ul class="activity-list">
+                {% if is_admin and recent_nominations %}
+                {% for nomination in recent_nominations %}
+                <li class="activity-item">
+                    <div class="activity-icon nomination">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">New Nomination Submitted</div>
+                        <div class="activity-description">{{ nomination.nominee_full_name }} - {{ nomination.award_name
+                            }}</div>
+                    </div>
+                    <div class="activity-time">{{ nomination.created_at|date:"M d, H:i" }}</div>
+                </li>
+                {% endfor %}
+                {% elif is_moderator and pending_nominations %}
+                {% for nomination in pending_nominations %}
+                <li class="activity-item">
+                    <div class="activity-icon nomination">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Pending Review</div>
+                        <div class="activity-description">{{ nomination.nominee_full_name }} - {{ nomination.award_name
+                            }}</div>
+                    </div>
+                    <div class="activity-time">{{ nomination.created_at|date:"M d, H:i" }}</div>
+                </li>
+                {% endfor %}
+                {% else %}
+                <li class="activity-item">
+                    <div class="activity-icon nomination">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Welcome to CSC India Awards!</div>
+                        <div class="activity-description">Your account is ready. Start by submitting your first
+                            nomination.</div>
+                    </div>
+                    <div class="activity-time">Just now</div>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Real-time Dashboard Updates -->
+{% if is_regular_user %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Function to update dashboard statistics
+        function updateDashboardStats() {
+            fetch('/api/user-dashboard-stats/', {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || ''
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    // Update nomination count
+                    const nominationsCount = document.getElementById('user-nominations-count');
+                    if (nominationsCount && nominationsCount.textContent != data.total_nominations) {
+                        nominationsCount.textContent = data.total_nominations;
+                        nominationsCount.classList.add('stat-update');
+                        setTimeout(() => nominationsCount.classList.remove('stat-update'), 500);
+                    }
+
+                    // Update ceremonies count
+                    const ceremoniesCount = document.getElementById('active-ceremonies-count');
+                    if (ceremoniesCount && ceremoniesCount.textContent != data.active_ceremonies) {
+                        ceremoniesCount.textContent = data.active_ceremonies;
+                        ceremoniesCount.classList.add('stat-update');
+                        setTimeout(() => ceremoniesCount.classList.remove('stat-update'), 500);
+                    }
+
+                    // Update payments count
+                    const paymentsCount = document.getElementById('user-payments-count');
+                    if (paymentsCount && paymentsCount.textContent != data.total_payments) {
+                        paymentsCount.textContent = data.total_payments;
+                        paymentsCount.classList.add('stat-update');
+                        setTimeout(() => paymentsCount.classList.remove('stat-update'), 500);
+                    }
+                })
+                .catch(error => {
+                    console.log('Dashboard update failed:', error);
+                });
+        }
+
+        // Update stats immediately and then every 30 seconds
+        updateDashboardStats();
+        setInterval(updateDashboardStats, 30000);
+
+        // Update stats when user returns to the page (visibility change)
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                updateDashboardStats();
+            }
+        });
+
+        // Update stats when page gains focus
+        window.addEventListener('focus', updateDashboardStats);
+    });
+</script>
+{% endif %}
+{% endblock %}

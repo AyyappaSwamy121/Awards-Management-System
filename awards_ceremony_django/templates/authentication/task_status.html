@@ -1,0 +1,801 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Track Status - Awards Ceremony{% endblock %}
+
+{% block extra_head %}
+<meta name="csrf-token" content="{{ csrf_token }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Main Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-primary text-white shadow-lg">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="mb-2">
+                                <i class="fas fa-tasks me-3"></i>
+                                Track Your Nominations
+                            </h1>
+                            <p class="mb-0 fs-5">Monitor your nomination progress, review feedback, and track the status of your submissions.</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex align-items-center justify-content-end">
+                                <div class="me-4">
+                                    <div class="fs-6 opacity-75">Total Nominations</div>
+                                    <div class="fs-1 fw-bold text-success">{{ stats.total_nominations }}</div>
+                                </div>
+                                <i class="fas fa-trophy fa-4x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Overview -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h4 class="mb-0 text-primary">
+                        <i class="fas fa-chart-bar me-2"></i>Nomination Statistics
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-2 col-sm-4 mb-3">
+                            <div class="border-end">
+                                <h3 class="text-primary mb-0 fw-bold">{{ stats.pending_nominations }}</h3>
+                                <small class="text-muted">Pending</small>
+                            </div>
+                                </div>
+                        <div class="col-md-2 col-sm-4 mb-3">
+                            <div class="border-end">
+                                <h3 class="text-warning mb-0 fw-bold">{{ stats.under_review }}</h3>
+                                <small class="text-muted">Under Review</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-sm-4 mb-3">
+                                    <div class="border-end">
+                                <h3 class="text-success mb-0 fw-bold">{{ stats.approved }}</h3>
+                                <small class="text-muted">Approved</small>
+                                    </div>
+                                </div>
+                        <div class="col-md-2 col-sm-4 mb-3">
+                                    <div class="border-end">
+                                <h3 class="text-info mb-0 fw-bold">{{ stats.winners }}</h3>
+                                <small class="text-muted">Winners</small>
+                                    </div>
+                                </div>
+                        <div class="col-md-2 col-sm-4 mb-3">
+                            <div class="border-end">
+                                <h3 class="text-danger mb-0 fw-bold">{{ stats.rejected }}</h3>
+                                <small class="text-muted">Rejected</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-sm-4 mb-3">
+                            <h3 class="text-secondary mb-0 fw-bold">{{ stats.avg_score|floatformat:1 }}</h3>
+                            <small class="text-muted">Avg Score</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Search Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h4 class="mb-0 text-primary">
+                        <i class="fas fa-filter me-2"></i>Filter & Search
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="ceremony" class="form-label">Ceremony</label>
+                            <select name="ceremony" id="ceremony" class="form-select">
+                                <option value="">All Ceremonies</option>
+                                {% for ceremony in ceremonies %}
+                                    <option value="{{ ceremony.ceremony__id }}" 
+                                            {% if current_filters.ceremony == ceremony.ceremony__id|stringformat:"s" %}selected{% endif %}>
+                                        {{ ceremony.ceremony__name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select name="status" id="status" class="form-select">
+                                <option value="">All Statuses</option>
+                                {% for status_code, status_name in status_choices %}
+                                    <option value="{{ status_code }}" 
+                                            {% if current_filters.status == status_code %}selected{% endif %}>
+                                        {{ status_name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                                </div>
+                        <div class="col-md-4">
+                            <label for="search" class="form-label">Search</label>
+                            <input type="text" name="search" id="search" class="form-control" 
+                                   placeholder="Search by award name, nominee, or proposer..." 
+                                   value="{{ current_filters.search }}">
+                                </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search me-1"></i>Filter
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- Nominations List -->
+    {% if enhanced_nominations %}
+    <div class="row">
+        {% for enhanced_nom in enhanced_nominations %}
+        <div class="col-12 mb-4">
+            <div class="card shadow nomination-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                    <h5 class="mb-0">
+                            <i class="fas fa-trophy me-2 text-warning"></i>
+                            {{ enhanced_nom.nomination.award_name }}
+                    </h5>
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            Submitted: {{ enhanced_nom.nomination.submitted_at|date:"M d, Y" }}
+                        </small>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <!-- Status Badge -->
+                        <span class="badge fs-6 me-3 
+                            {% if enhanced_nom.nomination.status == 'winner' %}bg-warning text-dark
+                            {% elif enhanced_nom.nomination.status == 'approved' %}bg-success
+                            {% elif enhanced_nom.nomination.status == 'rejected' %}bg-danger
+                            {% elif enhanced_nom.nomination.status == 'under_review' %}bg-info
+                            {% else %}bg-secondary{% endif %}">
+                            {{ enhanced_nom.nomination.get_status_display }}
+                        </span>
+                        
+                        <!-- Action Buttons -->
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'nominations:nomination_detail' enhanced_nom.nomination.pk %}">
+                                    <i class="fas fa-eye me-2"></i>View Details
+                                </a></li>
+                                {% if enhanced_nom.can_reupload %}
+                                <li><a class="dropdown-item" href="{% url 'nominations:nomination_edit' enhanced_nom.nomination.pk %}">
+                                    <i class="fas fa-edit me-2"></i>Re-upload Documents
+                                </a></li>
+                                {% endif %}
+                                <li><a class="dropdown-item" href="#" onclick="downloadReceipt({{ enhanced_nom.nomination.pk }})">
+                                    <i class="fas fa-download me-2"></i>Download Receipt
+                                </a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Real-Time Status Tracker -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="mb-3">
+                                <i class="fas fa-route me-2"></i>Review Progress
+                            </h6>
+                            <div class="progress mb-2" style="height: 25px; border-radius: 12px;">
+                                <div class="progress-bar bg-success" role="progressbar" 
+                                     style="width: {{ enhanced_nom.status_progress }}%; border-radius: 12px;" 
+                                     aria-valuenow="{{ enhanced_nom.status_progress }}" 
+                                     aria-valuemin="0" aria-valuemax="100">
+                                    <span class="fw-bold">{{ enhanced_nom.status_progress }}% Complete</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Progress Steps -->
+                            <div class="row text-center mt-3">
+                                <div class="col-md-3">
+                                    <div class="step-item {% if enhanced_nom.status_progress >= 25 %}completed{% endif %}">
+                                        <i class="fas fa-paper-plane fa-2x mb-2"></i>
+                                        <div class="step-label">Submitted</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="step-item {% if enhanced_nom.status_progress >= 50 %}completed{% endif %}">
+                                        <i class="fas fa-user-gavel fa-2x mb-2"></i>
+                                        <div class="step-label">Assigned</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="step-item {% if enhanced_nom.status_progress >= 75 %}completed{% endif %}">
+                                        <i class="fas fa-search fa-2x mb-2"></i>
+                                        <div class="step-label">Reviewed</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="step-item {% if enhanced_nom.status_progress >= 100 %}completed{% endif %}">
+                                        <i class="fas fa-flag-checkered fa-2x mb-2"></i>
+                                        <div class="step-label">Decision</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nomination Details -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="mb-3">
+                                <i class="fas fa-info-circle me-2"></i>Nomination Details
+                            </h6>
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong>Ceremony:</strong><br>
+                                    <span class="text-muted">{{ enhanced_nom.nomination.ceremony.name }}</span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Industry:</strong><br>
+                                    <span class="text-muted">{{ enhanced_nom.nomination.industry }}</span>
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-6">
+                                    <strong>Proposer:</strong><br>
+                                    <span class="text-muted">{{ enhanced_nom.nomination.proposer_full_name }}</span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Nominee:</strong><br>
+                                    <span class="text-muted">{{ enhanced_nom.nomination.nominee_full_name }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="mb-3">
+                                <i class="fas fa-chart-line me-2"></i>Review Metrics
+                            </h6>
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong>Average Score:</strong><br>
+                                    <span class="text-primary fw-bold">{{ enhanced_nom.avg_score|floatformat:1 }}/10</span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Judges Reviewed:</strong><br>
+                                    <span class="text-info fw-bold">{{ enhanced_nom.score_count }}</span>
+                                </div>
+                            </div>
+                            {% if enhanced_nom.expected_completion %}
+                            <div class="row mt-2">
+                                <div class="col-12">
+                                    <strong>Expected Completion:</strong><br>
+                                    <span class="text-warning">{{ enhanced_nom.expected_completion|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Submission History Timeline -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="mb-3">
+                                <i class="fas fa-history me-2"></i>Submission Timeline
+                            </h6>
+                            <div class="timeline-container">
+                                {% for event in enhanced_nom.timeline %}
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-success">
+                                        <i class="{{ event.icon }} text-white"></i>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <h6 class="mb-1">{{ event.action }}</h6>
+                                        <p class="text-muted mb-1">{{ event.description }}</p>
+                                    <small class="text-muted">
+                                            <i class="fas fa-calendar me-1"></i>
+                                            {{ event.date|date:"M d, Y g:i A" }}
+                                    </small>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin/Judge Feedback Section -->
+                    {% if enhanced_nom.feedback %}
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="mb-3">
+                                <i class="fas fa-comments me-2"></i>Judge Feedback
+                            </h6>
+                            {% for feedback_item in enhanced_nom.feedback %}
+                            <div class="feedback-item mb-3 p-3 bg-light rounded">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <strong>{{ feedback_item.judge }}</strong>
+                                        <span class="badge bg-primary ms-2">Score: {{ feedback_item.score }}/10</span>
+                                    </div>
+                                    <small class="text-muted">{{ feedback_item.date|date:"M d, Y" }}</small>
+                                </div>
+                                <p class="mb-0 mt-2">{{ feedback_item.remarks }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Documents Section -->
+                    {% if enhanced_nom.documents %}
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="mb-3">
+                                <i class="fas fa-file-alt me-2"></i>Submitted Documents
+                            </h6>
+                            <div class="row">
+                                {% for document in enhanced_nom.documents %}
+                                <div class="col-md-4 mb-2">
+                                    <div class="document-item p-2 border rounded">
+                                        <i class="fas fa-file-pdf text-danger me-2"></i>
+                                        <span class="small">{{ document.document_type }}</span>
+                                        <a href="{{ document.file.url }}" class="btn btn-sm btn-outline-primary float-end" target="_blank">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Payment Status -->
+                    {% if enhanced_nom.payment %}
+                    <div class="row">
+                        <div class="col-12">
+                            <h6 class="mb-3">
+                                <i class="fas fa-credit-card me-2"></i>Payment Status
+                            </h6>
+                            <div class="d-flex align-items-center">
+                                <span class="badge fs-6 me-3 
+                                    {% if enhanced_nom.payment.status == 'completed' %}bg-success
+                                    {% elif enhanced_nom.payment.status == 'pending' %}bg-warning
+                                    {% else %}bg-danger{% endif %}">
+                                    {{ enhanced_nom.payment.get_status_display }}
+                                </span>
+                                <span class="text-muted">
+                                    Amount: ₹{{ enhanced_nom.payment.amount|floatformat:2 }}
+                                </span>
+                                {% if enhanced_nom.payment.transaction_id %}
+                                <span class="text-muted ms-3">
+                                    ID: {{ enhanced_nom.payment.transaction_id }}
+                                </span>
+                                {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                </div>
+            </div>
+        </div>
+                    {% endfor %}
+    </div>
+    {% else %}
+    <!-- No Nominations Message -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow text-center py-5">
+                <div class="card-body">
+                    <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No Nominations Found</h4>
+                    <p class="text-muted">You haven't submitted any nominations yet, or no nominations match your current filters.</p>
+                    <a href="{% url 'nominations:nomination_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Submit Your First Nomination
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Actions Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h4 class="mb-0 text-primary">
+                        <i class="fas fa-bell me-2"></i>Recent Notifications
+                        {% if unread_notifications > 0 %}
+                        <span class="badge bg-danger ms-2">{{ unread_notifications }}</span>
+                        {% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if notifications %}
+                        <div class="notifications-list">
+                            {% for notification in notifications %}
+                            <div class="notification-item p-3 border-bottom {% if not notification.is_read %}bg-light{% endif %}" data-notification-id="{{ notification.id }}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <i class="fas fa-{% if notification.notification_type == 'status_update' %}sync-alt{% elif notification.notification_type == 'feedback_received' %}comments{% elif notification.notification_type == 'document_request' %}file-alt{% elif notification.notification_type == 'reminder' %}clock{% else %}flag-checkered{% endif %} text-primary me-2"></i>
+                                            <h6 class="mb-0 {% if not notification.is_read %}fw-bold{% endif %}">{{ notification.title }}</h6>
+                                            {% if not notification.is_read %}
+                                            <span class="badge bg-primary ms-2">New</span>
+                                            {% endif %}
+                                        </div>
+                                        <p class="text-muted mb-1">{{ notification.message }}</p>
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar me-1"></i>
+                                            {{ notification.created_at|date:"M d, Y g:i A" }}
+                                        </small>
+                                    </div>
+                                    <div class="ms-3">
+                                        {% if not notification.is_read %}
+                                        <button class="btn btn-sm btn-outline-primary" onclick="markAsRead({{ notification.id }})">
+                                            <i class="fas fa-check me-1"></i>Mark Read
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No Notifications</h5>
+                            <p class="text-muted">You're all caught up! No new notifications at the moment.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h4 class="mb-0 text-primary">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <a href="{% url 'nominations:nomination_create' %}" class="btn btn-outline-success w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                <i class="fas fa-plus fa-2x mb-2"></i>
+                                <span>Submit New Nomination</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <a href="{% url 'nominations:my_nominations' %}" class="btn btn-outline-info w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                <i class="fas fa-list fa-2x mb-2"></i>
+                                <span>View All Nominations</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <a href="{% url 'payments:my_payments' %}" class="btn btn-outline-warning w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                <i class="fas fa-credit-card fa-2x mb-2"></i>
+                                <span>Payment History</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <a href="{% url 'authentication:profile' %}" class="btn btn-outline-secondary w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                <i class="fas fa-user-edit fa-2x mb-2"></i>
+                                <span>Update Profile</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.nomination-card {
+    transition: all 0.3s ease;
+    border-width: 2px;
+}
+
+.nomination-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+/* Progress Steps */
+.step-item {
+    text-align: center;
+    padding: 10px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.step-item.completed {
+    background-color: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+}
+
+.step-item:not(.completed) {
+    color: #6c757d;
+}
+
+.step-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+/* Timeline Styles */
+.timeline-container {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-container::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-left: 20px;
+    flex: 1;
+}
+
+/* Feedback Items */
+.feedback-item {
+    transition: all 0.3s ease;
+}
+
+.feedback-item:hover {
+    background-color: #e9ecef !important;
+}
+
+/* Document Items */
+.document-item {
+    transition: all 0.3s ease;
+}
+
+.document-item:hover {
+    background-color: #f8f9fa;
+}
+
+/* Progress Bar Animation */
+.progress-bar {
+    transition: width 1s ease-in-out;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .fs-1 {
+        font-size: 2rem !important;
+    }
+    
+    .timeline-container {
+        padding-left: 20px;
+    }
+    
+    .timeline-container::before {
+        left: 10px;
+    }
+    
+    .timeline-marker {
+        left: -15px;
+        width: 20px;
+        height: 20px;
+    }
+    
+    .timeline-content {
+        margin-left: 15px;
+        padding: 10px;
+    }
+    
+    .step-item {
+        margin-bottom: 10px;
+    }
+}
+
+/* Animation for progress bars */
+.progress-bar {
+    transition: width 1s ease-in-out;
+}
+
+/* Hover effects for buttons */
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Card hover effects */
+.card {
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+</style>
+
+<script>
+// Auto-refresh status every 30 seconds
+setInterval(function() {
+    // You can add AJAX call here to refresh status
+    console.log('Refreshing nomination status...');
+}, 30000);
+
+// Download receipt function
+function downloadReceipt(nominationId) {
+    // Create a temporary link to download the receipt
+    const link = document.createElement('a');
+    link.href = `/authentication/download-receipt/${nominationId}/`;
+    link.download = `receipt_${nominationId}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Mark notification as read
+function markAsRead(notificationId) {
+    fetch(`/authentication/mark-notification-read/${notificationId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update UI
+            const notificationItem = document.querySelector(`[data-notification-id="${notificationId}"]`);
+            if (notificationItem) {
+                notificationItem.classList.remove('bg-light');
+                notificationItem.querySelector('.fw-bold').classList.remove('fw-bold');
+                notificationItem.querySelector('.badge').remove();
+                notificationItem.querySelector('.btn').remove();
+            }
+            // Update notification count
+            const badge = document.querySelector('.badge.bg-danger');
+            if (badge) {
+                const count = parseInt(badge.textContent) - 1;
+                if (count > 0) {
+                    badge.textContent = count;
+                } else {
+                    badge.remove();
+                }
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error marking notification as read:', error);
+    });
+}
+
+// Add click handlers for task completion
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Enhanced Track Status page loaded');
+    
+    // Animate progress bars on page load
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach(bar => {
+        const width = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => {
+            bar.style.width = width;
+        }, 500);
+    });
+    
+    // Add smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+    });
+});
+
+// Add loading animation for action buttons
+document.querySelectorAll('.btn').forEach(button => {
+    button.addEventListener('click', function() {
+        if (!this.disabled) {
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Loading...';
+            this.disabled = true;
+            
+            // Re-enable after a delay (simulate loading)
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+            }, 2000);
+        }
+    });
+    });
+    
+    // Real-time notifications (simulated)
+    function checkForUpdates() {
+        // This would typically make an AJAX call to check for status updates
+        console.log('Checking for nomination updates...');
+    }
+    
+    // Check for updates every 60 seconds
+    setInterval(checkForUpdates, 60000);
+    
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+
+// Filter form submission
+document.querySelector('form[method="get"]').addEventListener('submit', function(e) {
+    // Add loading state to filter button
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Filtering...';
+    submitBtn.disabled = true;
+    
+    // Re-enable after form submission
+    setTimeout(() => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }, 1000);
+});
+</script>
+{% endblock %} 

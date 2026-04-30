@@ -1,0 +1,158 @@
+{% extends "authentication/email/base_email_template.html" %}
+
+{% block content %}
+<div class="greeting">
+    Dear {{ user.get_full_name|default:user.username }},
+</div>
+
+<div class="message">
+    <p>Here's your activity summary for the Council for Skills and Competencies (CSC India) Awards Ceremony Platform. This report covers your recent activities and nomination status updates.</p>
+</div>
+
+<div class="success-box">
+    <p><strong>📊 Your Activity Summary</strong></p>
+    <p>Period: {{ start_date|date:"F j, Y" }} to {{ end_date|date:"F j, Y" }}</p>
+</div>
+
+<div class="highlight-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">📋 Account Overview</h3>
+    <div class="nomination-details">
+        <div class="detail-row">
+            <span class="detail-label">Total Nominations:</span>
+            <span class="detail-value">{{ total_nominations }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Active Nominations:</span>
+            <span class="detail-value">{{ active_nominations }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Completed Payments:</span>
+            <span class="detail-value">{{ completed_payments }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Support Tickets:</span>
+            <span class="detail-value">{{ support_tickets }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="highlight-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">📅 Recent Activity Timeline</h3>
+    <div class="timeline">
+        {% for activity in activities %}
+        <div class="timeline-item">
+            <div class="timeline-icon">
+                {% if activity.type == 'nomination_created' %}📝
+                {% elif activity.type == 'nomination_updated' %}✏️
+                {% elif activity.type == 'payment_completed' %}💰
+                {% elif activity.type == 'nomination_approved' %}✅
+                {% elif activity.type == 'nomination_rejected' %}❌
+                {% elif activity.type == 'support_ticket' %}🎫
+                {% else %}📌{% endif %}
+            </div>
+            <div class="timeline-content">
+                <div class="timeline-date">{{ activity.timestamp|date:"M j, Y" }}</div>
+                <div class="timeline-title">{{ activity.title }}</div>
+                <div class="timeline-description">{{ activity.description }}</div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="text-align: center; color: #666; font-style: italic;">No recent activities to display</p>
+        {% endfor %}
+    </div>
+</div>
+
+{% if nominations %}
+<div class="highlight-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">🏆 Your Nominations Status</h3>
+    {% for nomination in nominations %}
+    <div style="background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 5px; padding: 15px; margin: 10px 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <strong>{{ nomination.award_name }}</strong>
+            <span style="
+                {% if nomination.status == 'pending' %}color: #ffc107;
+                {% elif nomination.status == 'approved' %}color: #28a745;
+                {% elif nomination.status == 'rejected' %}color: #dc3545;
+                {% else %}color: #6c757d;{% endif %}
+                font-weight: 600;">
+                {% if nomination.status == 'pending' %}⏳ Under Review
+                {% elif nomination.status == 'approved' %}✅ Approved
+                {% elif nomination.status == 'rejected' %}❌ Not Selected
+                {% else %}{{ nomination.get_status_display }}{% endif %}
+            </span>
+        </div>
+        <div style="font-size: 14px; color: #666;">
+            <div>Ceremony: {{ nomination.ceremony.name }}</div>
+            <div>Submitted: {{ nomination.submitted_at|date:"M j, Y" }}</div>
+            <div>Application ID: #{{ nomination.id }}</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if payments %}
+<div class="highlight-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">💰 Payment History</h3>
+    {% for payment in payments %}
+    <div style="background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 5px; padding: 15px; margin: 10px 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <strong>₹{{ payment.amount }}</strong>
+            <span style="
+                {% if payment.status == 'completed' %}color: #28a745;
+                {% elif payment.status == 'pending' %}color: #ffc107;
+                {% elif payment.status == 'failed' %}color: #dc3545;
+                {% else %}color: #6c757d;{% endif %}
+                font-weight: 600;">
+                {% if payment.status == 'completed' %}✅ Completed
+                {% elif payment.status == 'pending' %}⏳ Pending
+                {% elif payment.status == 'failed' %}❌ Failed
+                {% else %}{{ payment.get_status_display }}{% endif %}
+            </span>
+        </div>
+        <div style="font-size: 14px; color: #666;">
+            <div>For: {{ payment.nomination.award_name }}</div>
+            <div>Date: {{ payment.payment_date|date:"M j, Y" }}</div>
+            <div>Transaction ID: {{ payment.transaction_id }}</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="info-box">
+    <h4 style="margin-top: 0;">📋 Quick Actions</h4>
+    <ul style="margin: 10px 0; padding-left: 20px;">
+        <li>View and update your nominations</li>
+        <li>Check payment status and download receipts</li>
+        <li>Create new support tickets if needed</li>
+        <li>Update your profile information</li>
+        <li>Explore upcoming award opportunities</li>
+    </ul>
+</div>
+
+<div class="warning-box">
+    <p><strong>📞 Need Help?</strong></p>
+    <p>If you have any questions about your activities or need assistance, please don't hesitate to contact our support team. We're here to help!</p>
+</div>
+
+<div class="message">
+    <p>Thank you for being part of the CSC India Awards community. We appreciate your participation and look forward to your continued engagement.</p>
+    
+    <p>Best regards,<br>
+    <strong>The CSC India Team</strong><br>
+    Council for Skills and Competencies (CSC India)</p>
+</div>
+
+<div style="text-align: center; margin: 30px 0;">
+    <a href="{{ site_url }}{% url 'authentication:user_dashboard' %}" class="button">
+        View My Dashboard
+    </a>
+</div>
+
+<div style="text-align: center; margin: 20px 0;">
+    <a href="{{ site_url }}{% url 'ceremonies:home' %}" class="button" style="background: #6c757d;">
+        Explore Awards
+    </a>
+</div>
+{% endblock %} 

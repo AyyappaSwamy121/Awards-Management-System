@@ -1,0 +1,367 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Payment Receipt - {{ payment.transaction_id }}{% endblock %}
+
+{% block description %}Official payment receipt for transaction {{ payment.transaction_id }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .receipt-container {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px;
+        padding: 30px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .receipt-number {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    
+    .receipt-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .receipt-header {
+        background: #f8f9fa;
+        padding: 20px;
+        border-bottom: 2px solid #e9ecef;
+    }
+    
+    .receipt-body {
+        padding: 30px;
+    }
+    
+    .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f3f4;
+    }
+    
+    .receipt-row:last-child {
+        border-bottom: none;
+        font-weight: bold;
+        font-size: 1.1rem;
+        background: #f8f9fa;
+        margin: 20px -30px -30px -30px;
+        padding: 20px 30px;
+    }
+    
+    .verification-section {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+    
+    .verification-code {
+        font-family: 'Courier New', monospace;
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #007bff;
+        background: white;
+        padding: 10px 15px;
+        border-radius: 6px;
+        border: 2px dashed #007bff;
+    }
+    
+    .qr-verification {
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .qr-verification img {
+        max-width: 150px;
+        border-radius: 8px;
+    }
+    
+    .action-buttons {
+        margin-top: 30px;
+    }
+    
+    .action-buttons .btn {
+        margin: 5px;
+        min-width: 150px;
+    }
+    
+    .status-badge {
+        font-size: 0.9rem;
+        padding: 8px 16px;
+        border-radius: 20px;
+    }
+    
+    .watermark {
+        position: relative;
+    }
+    
+    .watermark::after {
+        content: 'OFFICIAL RECEIPT';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-45deg);
+        font-size: 3rem;
+        font-weight: bold;
+        color: rgba(0,0,0,0.05);
+        z-index: 1;
+        pointer-events: none;
+    }
+    
+    .watermark > * {
+        position: relative;
+        z-index: 2;
+    }
+    
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+        
+        .receipt-container {
+            background: white !important;
+            color: black !important;
+        }
+        
+        .receipt-card {
+            box-shadow: none !important;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .receipt-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+        
+        .receipt-number {
+            font-size: 1.5rem;
+        }
+        
+        .action-buttons .btn {
+            width: 100%;
+            margin: 5px 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Receipt Header -->
+            <div class="receipt-container">
+                <div class="receipt-number">{{ receipt.receipt_number }}</div>
+                <p class="mb-0">Official Payment Receipt</p>
+                <small>CSC India Awards Ceremony</small>
+            </div>
+
+            <!-- Receipt Card -->
+            <div class="receipt-card watermark">
+                <div class="receipt-header">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 text-start">
+                            <h5 class="mb-1">CSC India Awards</h5>
+                            <p class="mb-0 text-muted">Computer Society of India</p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <div class="status-badge bg-success text-white">
+                                <i class="fas fa-check-circle me-2"></i>Verified
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="receipt-body">
+                    <!-- Payment Information -->
+                    <div class="receipt-row">
+                        <span><strong>Transaction ID:</strong></span>
+                        <span>{{ payment.transaction_id }}</span>
+                    </div>
+                    
+                    {% if payment.upi_transaction_id %}
+                    <div class="receipt-row">
+                        <span><strong>UPI Transaction ID:</strong></span>
+                        <span>{{ payment.upi_transaction_id }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="receipt-row">
+                        <span><strong>Payment Method:</strong></span>
+                        <span>{{ payment.get_payment_method_display }}</span>
+                    </div>
+                    
+                    <div class="receipt-row">
+                        <span><strong>Payment Date:</strong></span>
+                        <span>{{ payment.completed_at|date:"F j, Y, g:i a"|default:payment.created_at|date:"F j, Y, g:i a" }}</span>
+                    </div>
+                    
+                    <div class="receipt-row">
+                        <span><strong>Payment Type:</strong></span>
+                        <span>{{ payment.get_payment_type_display }}</span>
+                    </div>
+                    
+                    {% if payment.nomination %}
+                    <div class="receipt-row">
+                        <span><strong>Nomination Category:</strong></span>
+                        <span>{{ payment.nomination.category.name }}</span>
+                    </div>
+                    
+                    <div class="receipt-row">
+                        <span><strong>Award Name:</strong></span>
+                        <span>{{ payment.nomination.award_name|default:"N/A" }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="receipt-row">
+                        <span><strong>Amount:</strong></span>
+                        <span>₹{{ payment.amount|floatformat:2 }}</span>
+                    </div>
+                    
+                    <div class="receipt-row">
+                        <span><strong>Currency:</strong></span>
+                        <span>{{ payment.currency }}</span>
+                    </div>
+                    
+                    {% if payment.admin_decision_by %}
+                    <div class="receipt-row">
+                        <span><strong>Verified By:</strong></span>
+                        <span>{{ payment.admin_decision_by.get_full_name }}</span>
+                    </div>
+                    
+                    <div class="receipt-row">
+                        <span><strong>Verification Date:</strong></span>
+                        <span>{{ payment.admin_decision_date|date:"F j, Y, g:i a" }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="receipt-row">
+                        <span><strong>Receipt Generated:</strong></span>
+                        <span>{{ receipt.generated_at|date:"F j, Y, g:i a" }}</span>
+                    </div>
+                    
+                    <!-- Total Amount -->
+                    <div class="receipt-row">
+                        <span><strong>TOTAL AMOUNT:</strong></span>
+                        <span><strong>₹{{ payment.amount|floatformat:2 }}</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verification Section -->
+            <div class="verification-section">
+                <h6 class="mb-3"><i class="fas fa-shield-alt me-2"></i>Receipt Verification</h6>
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <p class="mb-2"><strong>Verification Code:</strong></p>
+                        <div class="verification-code">{{ receipt.verification_code }}</p>
+                        <small class="text-muted">Use this code to verify the authenticity of this receipt</small>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="qr-verification">
+                            <div id="qr-code"></div>
+                            <small class="text-muted mt-2 d-block">Scan to verify receipt</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons text-center no-print">
+                <a href="{% url 'payments:receipt_download' payment.pk %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-download me-2"></i>Download PDF
+                </a>
+                <button onclick="window.print()" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-print me-2"></i>Print Receipt
+                </button>
+                <a href="{% url 'payments:payment_detail' payment.pk %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Payment
+                </a>
+            </div>
+
+            <!-- Additional Information -->
+            <div class="card mt-4 no-print">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Important Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Receipt Verification</h6>
+                            <ul class="mb-0">
+                                <li>This receipt is digitally generated and verified</li>
+                                <li>Use the verification code to confirm authenticity</li>
+                                <li>Keep this receipt for your records</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Contact Information</h6>
+                            <ul class="mb-0">
+                                <li>Email: awards@cscindia.org.in</li>
+                                <li>Phone: +91-XXXXXXXXXX</li>
+                                <li>Website: www.cscindia.org.in</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QR Code Generation Script -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Generate QR code for receipt verification
+    const verificationData = {
+        receipt_number: '{{ receipt.receipt_number }}',
+        transaction_id: '{{ payment.transaction_id }}',
+        verification_code: '{{ receipt.verification_code }}',
+        amount: '{{ payment.amount }}',
+        date: '{{ receipt.generated_at|date:"Y-m-d" }}'
+    };
+    
+    const qrData = JSON.stringify(verificationData);
+    
+    QRCode.toCanvas(document.getElementById('qr-code'), qrData, {
+        width: 150,
+        margin: 2,
+        color: {
+            dark: '#000000',
+            light: '#FFFFFF'
+        }
+    }, function (error) {
+        if (error) {
+            console.error('QR Code generation failed:', error);
+            document.getElementById('qr-code').innerHTML = '<p class="text-muted">QR Code unavailable</p>';
+        }
+    });
+    
+    // Print functionality
+    window.addEventListener('beforeprint', function() {
+        // Hide elements that shouldn't be printed
+        document.querySelectorAll('.no-print').forEach(el => {
+            el.style.display = 'none';
+        });
+    });
+    
+    window.addEventListener('afterprint', function() {
+        // Show elements back after printing
+        document.querySelectorAll('.no-print').forEach(el => {
+            el.style.display = '';
+        });
+    });
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,466 @@
+{% extends 'base/judge_base_with_sidebar.html' %}
+{% load static %}
+
+{% block title %}Judge Account - Awards Ceremony{% endblock %}
+
+{% block page_title %}Account Settings{% endblock %}
+{% block page_subtitle %}Manage your account preferences and security settings{% endblock %}
+
+{% block judge_content %}
+<div class="simple-account-layout">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="page-title">Judge Account Settings</h1>
+                
+                <!-- Profile Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h2><i class="fas fa-user me-2"></i>Profile Information</h2>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="first_name">First Name</label>
+                                        <input type="text" class="form-control" id="first_name" name="first_name" value="{{ user.first_name }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="last_name">Last Name</label>
+                                        <input type="text" class="form-control" id="last_name" name="last_name" value="{{ user.last_name }}" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="email">Email Address</label>
+                                        <input type="email" class="form-control" id="email" name="email" value="{{ user.email }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="phone_number">Phone Number</label>
+                                        <input type="tel" class="form-control" id="phone_number" name="phone_number" value="{{ user.profile.phone_number }}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="organization">Organization</label>
+                                        <input type="text" class="form-control" id="organization" name="organization" value="{{ user.profile.organization }}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="date_of_birth">Date of Birth</label>
+                                        <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" value="{{ user.profile.date_of_birth|date:'Y-m-d' }}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="bio">Bio/Professional Summary</label>
+                                <textarea class="form-control" id="bio" name="bio" rows="4">{{ user.profile.bio }}</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="address">Address</label>
+                                <textarea class="form-control" id="address" name="address" rows="3">{{ user.profile.address }}</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="profile_picture">Profile Picture</label>
+                                <input type="file" class="form-control" id="profile_picture" name="profile_picture" accept="image/*">
+                                {% if user.profile.profile_picture %}
+                                    <small class="text-muted">Current: {{ user.profile.profile_picture.name }}</small>
+                                {% endif %}
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Update Profile
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Judge Preferences -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h2><i class="fas fa-cog me-2"></i>Judge Preferences</h2>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" id="preferences-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="preferences">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="expertise_level">Expertise Level</label>
+                                        <select class="form-control" id="expertise_level" name="expertise_level">
+                                            <option value="beginner" {% if judge_profile.expertise_level == 'beginner' %}selected{% endif %}>Beginner</option>
+                                            <option value="intermediate" {% if judge_profile.expertise_level == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                                            <option value="expert" {% if judge_profile.expertise_level == 'expert' %}selected{% endif %}>Expert</option>
+                                            <option value="master" {% if judge_profile.expertise_level == 'master' %}selected{% endif %}>Master</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="max_nominations_per_day">Max Nominations per Day</label>
+                                        <input type="number" class="form-control" id="max_nominations_per_day" name="max_nominations_per_day" value="{{ judge_profile.max_nominations_per_day|default:10 }}" min="1" max="50">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" id="prefers_blind_review" name="prefers_blind_review" {% if judge_profile.prefers_blind_review %}checked{% endif %}>
+                                        <label class="form-check-label" for="prefers_blind_review">
+                                            Prefer Blind Review Mode
+                                        </label>
+                                    </div>
+                                    <small class="text-muted">Review nominations without seeing nominee names</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" id="auto_assign_enabled" name="auto_assign_enabled" {% if judge_profile.auto_assign_enabled %}checked{% endif %}>
+                                        <label class="form-check-label" for="auto_assign_enabled">
+                                            Enable Auto-Assignment
+                                        </label>
+                                    </div>
+                                    <small class="text-muted">Allow system to automatically assign new nominations</small>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="preferred_categories">Preferred Categories</label>
+                                <select class="form-control" id="preferred_categories" name="preferred_categories" multiple>
+                                    {% for category in categories %}
+                                        <option value="{{ category.id }}" {% if category.id in judge_profile.preferred_categories %}selected{% endif %}>
+                                            {{ category.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <small class="text-muted">Hold Ctrl/Cmd to select multiple categories</small>
+                            </div>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-1"></i>Update Preferences
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Current Profile -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h2><i class="fas fa-user-circle me-2"></i>Current Profile</h2>
+                    </div>
+                    <div class="card-body text-center">
+                        {% if user.profile.profile_picture %}
+                            <img src="{{ user.profile.profile_picture.url }}" alt="Profile" class="profile-image">
+                        {% else %}
+                            <div class="profile-placeholder">
+                                <i class="fas fa-gavel"></i>
+                            </div>
+                        {% endif %}
+                        <h3>{{ user.get_full_name|default:user.username }}</h3>
+                        <p class="text-muted">{{ user.profile.get_role_display }}</p>
+                        <p class="text-muted">{{ user.profile.organization|default:"No organization specified" }}</p>
+                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                            <i class="fas fa-key me-1"></i>Change Password
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-tools me-2"></i>Quick Actions</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <a href="{% url 'authentication:judge_dashboard' %}" class="btn btn-outline-primary w-100 mb-2">
+                                    <i class="fas fa-gavel"></i> Dashboard
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="{% url 'authentication:judge_my_scores' %}" class="btn btn-outline-info w-100 mb-2">
+                                    <i class="fas fa-list"></i> My Scores
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="{% url 'authentication:judge_analytics' %}" class="btn btn-outline-success w-100 mb-2">
+                                    <i class="fas fa-chart-bar"></i> Analytics
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="button" class="btn btn-outline-secondary w-100 mb-2" data-bs-toggle="modal" data-bs-target="#exportDataModal">
+                                    <i class="fas fa-download"></i> Export Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" id="password-form">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="password">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="current_password">Current Password</label>
+                        <input type="password" class="form-control" id="current_password" name="current_password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new_password1">New Password</label>
+                        <input type="password" class="form-control" id="new_password1" name="new_password1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new_password2">Confirm New Password</label>
+                        <input type="password" class="form-control" id="new_password2" name="new_password2" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Change Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Export Data Modal -->
+<div class="modal fade" id="exportDataModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Export Judge Data</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Choose what data you would like to export:</p>
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="export_scores" checked>
+                    <label class="form-check-label" for="export_scores">
+                        My Scores and Reviews
+                    </label>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="export_profile" checked>
+                    <label class="form-check-label" for="export_profile">
+                        Profile Information
+                    </label>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="export_analytics" checked>
+                    <label class="form-check-label" for="export_analytics">
+                        Performance Analytics
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="exportData()">Export Data</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.simple-account-layout {
+    padding: 2rem 0;
+    background: #f8fafc;
+    min-height: 100vh;
+}
+
+.page-title {
+    color: #1f2937;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.card {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.card-header {
+    background: #f8fafc;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 1.5rem;
+}
+
+.card-header h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.5rem;
+}
+
+.profile-image {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 1rem;
+}
+
+.profile-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    color: #6b7280;
+    font-size: 2rem;
+}
+
+.btn {
+    font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    .simple-account-layout {
+        padding: 1rem 0;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .card-header {
+        padding: 1rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form submission handling
+    const profileForm = document.querySelector('form[method="post"]:not(#password-form):not(#preferences-form)');
+    const preferencesForm = document.getElementById('preferences-form');
+    const passwordForm = document.getElementById('password-form');
+    
+    if (profileForm) {
+        profileForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitForm(this, 'Profile updated successfully!');
+        });
+    }
+    
+    if (preferencesForm) {
+        preferencesForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitForm(this, 'Preferences updated successfully!');
+        });
+    }
+    
+    if (passwordForm) {
+        passwordForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newPass1 = document.getElementById('new_password1').value;
+            const newPass2 = document.getElementById('new_password2').value;
+            
+            if (newPass1 !== newPass2) {
+                alert('New passwords do not match!');
+                return;
+            }
+            
+            submitForm(this, 'Password changed successfully!');
+        });
+    }
+    
+    function submitForm(form, successMessage) {
+        const formData = new FormData(form);
+        
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(successMessage);
+                if (data.redirect) {
+                    setTimeout(() => window.location.reload(), 1500);
+                }
+            } else {
+                alert(data.error || 'An error occurred');
+            }
+        })
+        .catch(error => {
+            alert('An error occurred while saving');
+        });
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+
+function exportData() {
+    const scores = document.getElementById('export_scores').checked;
+    const profile = document.getElementById('export_profile').checked;
+    const analytics = document.getElementById('export_analytics').checked;
+    
+    if (!scores && !profile && !analytics) {
+        alert('Please select at least one data type to export.');
+        return;
+    }
+    
+    // Create export URL
+    const params = new URLSearchParams();
+    if (scores) params.append('scores', 'true');
+    if (profile) params.append('profile', 'true');
+    if (analytics) params.append('analytics', 'true');
+    
+    window.location.href = `{% url 'authentication:judge_export_data' %}?${params.toString()}`;
+}
+</script>
+{% endblock %} 

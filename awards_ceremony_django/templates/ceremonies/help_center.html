@@ -1,0 +1,399 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Help Center - CSC India Award System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .help-search {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 3rem 0;
+        margin-bottom: 2rem;
+    }
+    
+    .help-category {
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .help-category:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    }
+    
+    .help-category-header {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 1.5rem;
+        border-bottom: 1px solid #dee2e6;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    
+    .help-category-header:hover {
+        background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+    }
+    
+    .help-category-header h5 {
+        margin: 0;
+        color: #495057;
+        font-weight: 600;
+    }
+    
+    .help-category-header i {
+        color: #6c757d;
+        margin-right: 0.5rem;
+    }
+    
+    .help-category-body {
+        padding: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+    
+    .help-category-body.show {
+        max-height: 2000px;
+        padding: 1.5rem;
+    }
+    
+    .faq-item {
+        border-bottom: 1px solid #f1f3f4;
+        padding: 1rem 0;
+    }
+    
+    .faq-item:last-child {
+        border-bottom: none;
+    }
+    
+    .faq-question {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: color 0.3s ease;
+    }
+    
+    .faq-question:hover {
+        color: #007bff;
+    }
+    
+    .faq-question i {
+        transition: transform 0.3s ease;
+    }
+    
+    .faq-question.active i {
+        transform: rotate(180deg);
+    }
+    
+    .faq-answer {
+        color: #6c757d;
+        line-height: 1.6;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+    
+    .faq-answer.show {
+        max-height: 500px;
+        padding-top: 0.5rem;
+    }
+    
+    .help-sidebar {
+        position: sticky;
+        top: 2rem;
+    }
+    
+    .help-nav-item {
+        padding: 0.75rem 1rem;
+        border-radius: 5px;
+        margin-bottom: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+    
+    .help-nav-item:hover {
+        background-color: #f8f9fa;
+        border-color: #dee2e6;
+    }
+    
+    .help-nav-item.active {
+        background-color: #007bff;
+        color: white;
+        border-color: #007bff;
+    }
+    
+    .contact-support {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        border-radius: 10px;
+        padding: 2rem;
+        text-align: center;
+        margin-top: 2rem;
+    }
+    
+    .search-highlight {
+        background-color: #fff3cd;
+        padding: 0.1rem 0.2rem;
+        border-radius: 3px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Help Search Section -->
+<section class="help-search">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h1 class="text-white mb-4">
+                    <i class="fas fa-question-circle me-3"></i>
+                    How can we help you?
+                </h1>
+                <p class="text-white-50 mb-4">Find answers to common questions and get the support you need</p>
+                <div class="input-group input-group-lg">
+                    <input type="text" id="helpSearch" class="form-control" placeholder="Search for help topics..." aria-label="Search help topics">
+                    <button class="btn btn-light" type="button" onclick="searchHelp()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Help Content -->
+<div class="container">
+    <div class="row">
+        <!-- Sidebar Navigation -->
+        <div class="col-lg-3">
+            <div class="help-sidebar">
+                <h5 class="mb-3">Quick Navigation</h5>
+                <div class="help-nav-item active" data-category="all">
+                    <i class="fas fa-th-large me-2"></i>All Topics
+                </div>
+                {% for category_key, category in help_categories.items %}
+                <div class="help-nav-item" data-category="{{ category_key }}">
+                    <i class="{{ category.icon }} me-2"></i>{{ category.title }}
+                </div>
+                {% endfor %}
+                
+                <!-- Contact Support -->
+                <div class="contact-support">
+                    <h6><i class="fas fa-headset me-2"></i>Still need help?</h6>
+                    <p class="mb-3">Our support team is here to assist you</p>
+                    <a href="{% url 'ceremonies:contact' %}" class="btn btn-light btn-sm">
+                        <i class="fas fa-envelope me-2"></i>Contact Support
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <!-- Help Categories -->
+            {% for category_key, category in help_categories.items %}
+            <div class="help-category" data-category="{{ category_key }}">
+                <div class="help-category-header" onclick="toggleCategory(this)">
+                    <h5>
+                        <i class="{{ category.icon }}"></i>
+                        {{ category.title }}
+                    </h5>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="help-category-body">
+                    {% for item in category.items %}
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            {{ item.question }}
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            {{ item.answer }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+            
+            <!-- No Results Message -->
+            <div id="noResults" class="text-center py-5" style="display: none;">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No results found</h5>
+                <p class="text-muted">Try searching with different keywords or browse our categories above.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize help center functionality
+    initializeHelpCenter();
+});
+
+function initializeHelpCenter() {
+    // Navigation functionality
+    const navItems = document.querySelectorAll('.help-nav-item');
+    navItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const category = this.dataset.category;
+            
+            // Update active nav item
+            navItems.forEach(nav => nav.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Show/hide categories
+            const categories = document.querySelectorAll('.help-category');
+            categories.forEach(cat => {
+                if (category === 'all' || cat.dataset.category === category) {
+                    cat.style.display = 'block';
+                } else {
+                    cat.style.display = 'none';
+                }
+            });
+            
+            // Show no results message if no categories are visible
+            const visibleCategories = document.querySelectorAll('.help-category[style*="block"]');
+            const noResults = document.getElementById('noResults');
+            if (visibleCategories.length === 0) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+            }
+        });
+    });
+    
+    // Search functionality
+    const searchInput = document.getElementById('helpSearch');
+    searchInput.addEventListener('input', debounce(searchHelp, 300));
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            searchHelp();
+        }
+    });
+}
+
+function toggleCategory(header) {
+    const body = header.nextElementSibling;
+    const icon = header.querySelector('.fa-chevron-down');
+    
+    if (body.classList.contains('show')) {
+        body.classList.remove('show');
+        icon.style.transform = 'rotate(0deg)';
+    } else {
+        body.classList.add('show');
+        icon.style.transform = 'rotate(180deg)';
+    }
+}
+
+function toggleFAQ(question) {
+    const answer = question.nextElementSibling;
+    const icon = question.querySelector('.fa-chevron-down');
+    
+    if (answer.classList.contains('show')) {
+        answer.classList.remove('show');
+        question.classList.remove('active');
+        icon.style.transform = 'rotate(0deg)';
+    } else {
+        answer.classList.add('show');
+        question.classList.add('active');
+        icon.style.transform = 'rotate(180deg)';
+    }
+}
+
+function searchHelp() {
+    const searchTerm = document.getElementById('helpSearch').value.toLowerCase().trim();
+    const categories = document.querySelectorAll('.help-category');
+    const noResults = document.getElementById('noResults');
+    
+    if (searchTerm === '') {
+        // Show all categories and reset navigation
+        categories.forEach(cat => {
+            cat.style.display = 'block';
+            cat.querySelector('.help-category-body').classList.remove('show');
+        });
+        document.querySelector('.help-nav-item[data-category="all"]').classList.add('active');
+        noResults.style.display = 'none';
+        return;
+    }
+    
+    let hasResults = false;
+    
+    categories.forEach(category => {
+        const questions = category.querySelectorAll('.faq-question');
+        let categoryHasResults = false;
+        
+        questions.forEach(question => {
+            const questionText = question.textContent.toLowerCase();
+            const answer = question.nextElementSibling;
+            const answerText = answer.textContent.toLowerCase();
+            
+            if (questionText.includes(searchTerm) || answerText.includes(searchTerm)) {
+                categoryHasResults = true;
+                hasResults = true;
+                
+                // Highlight search terms
+                highlightText(question, searchTerm);
+                highlightText(answer, searchTerm);
+                
+                // Show the category and answer
+                category.style.display = 'block';
+                category.querySelector('.help-category-body').classList.add('show');
+                answer.classList.add('show');
+                question.classList.add('active');
+            } else {
+                // Remove highlighting
+                removeHighlight(question);
+                removeHighlight(answer);
+            }
+        });
+        
+        if (!categoryHasResults) {
+            category.style.display = 'none';
+        }
+    });
+    
+    // Show/hide no results message
+    noResults.style.display = hasResults ? 'none' : 'block';
+    
+    // Update navigation
+    document.querySelectorAll('.help-nav-item').forEach(nav => nav.classList.remove('active'));
+}
+
+function highlightText(element, searchTerm) {
+    const text = element.innerHTML;
+    const regex = new RegExp(`(${searchTerm})`, 'gi');
+    element.innerHTML = text.replace(regex, '<span class="search-highlight">$1</span>');
+}
+
+function removeHighlight(element) {
+    const highlights = element.querySelectorAll('.search-highlight');
+    highlights.forEach(highlight => {
+        highlight.outerHTML = highlight.textContent;
+    });
+}
+
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+</script>
+{% endblock %} 

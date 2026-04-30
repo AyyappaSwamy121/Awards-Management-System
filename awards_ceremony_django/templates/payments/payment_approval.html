@@ -1,0 +1,476 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Payment Approval - Admin Dashboard{% endblock %}
+
+{% block description %}Comprehensive payment approval and management system{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-credit-card me-2"></i>Payment Approval Dashboard
+                    </h1>
+                    <p class="text-muted">Review, approve, and manage all payment submissions</p>
+                </div>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'payments:analytics' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-chart-bar me-2"></i>Analytics
+                    </a>
+                    <a href="{% url 'payments:export' %}" class="btn btn-outline-success">
+                        <i class="fas fa-download me-2"></i>Export
+                    </a>
+                    <a href="{% url 'admin:payments_payment_changelist' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-cog me-2"></i>Admin Panel
+                    </a>
+                </div>
+            </div>
+
+            <!-- Statistics Dashboard -->
+            <div class="row mb-4">
+                <div class="col-md-2">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0">{{ total_payments }}</h4>
+                                    <p class="mb-0">Total Payments</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-credit-card fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card bg-warning text-white">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="mb-0">{{ pending_payments }}</h4>
+                                <p class="mb-0">Pending Review</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-clock fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0">{{ approved_payments }}</h4>
+                                    <p class="mb-0">Approved</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0">{{ rejected_payments }}</h4>
+                                    <p class="mb-0">Rejected</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-times-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0">₹{{ total_revenue|floatformat:0 }}</h4>
+                                    <p class="mb-0">Total Revenue</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-rupee-sign fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card bg-secondary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="mb-0">₹{{ pending_revenue|floatformat:0 }}</h4>
+                                    <p class="mb-0">Pending Revenue</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-hourglass-half fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            {% if approval_queue %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Approval Queue
+                        <span class="badge bg-light text-dark ms-2">{{ approval_queue|length }}</span>
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>User</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                    <th>Category</th>
+                                    <th>Submitted</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in approval_queue %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ payment.transaction_id }}</strong>
+                                        {% if payment.upi_transaction_id %}
+                                            <br><small class="text-muted">UPI: {{ payment.upi_transaction_id }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>{{ payment.user.get_full_name|default:payment.user.username }}</strong>
+                                            <br><small class="text-muted">{{ payment.user.email }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">₹{{ payment.amount|floatformat:2 }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if payment.payment_method == 'upi' %}primary{% elif payment.payment_method == 'stripe' %}success{% else %}secondary{% endif %}">
+                                            {{ payment.get_payment_method_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {{ payment.get_category_name|default:"N/A" }}
+                                    </td>
+                                    <td>
+                                        {{ payment.created_at|date:"M d, H:i" }}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'payments:payment_approval_detail' payment.pk %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{% url 'payments:payment_approval_action' payment.pk 'approve' %}" class="btn btn-sm btn-outline-success">
+                                                <i class="fas fa-check"></i>
+                                            </a>
+                                            <a href="{% url 'payments:payment_approval_action' payment.pk 'reject' %}" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-times"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Filter Form -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter me-2"></i>Advanced Filters
+                        <button class="btn btn-sm btn-outline-primary float-end" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </h5>
+                </div>
+                <div class="collapse show" id="filterCollapse">
+                    <div class="card-body">
+                        <form method="get" class="row g-3">
+                            <div class="col-md-2">
+                                {{ filter_form.status }}
+                            </div>
+                            <div class="col-md-2">
+                                {{ filter_form.payment_method }}
+                            </div>
+                            <div class="col-md-2">
+                                {{ filter_form.payment_type }}
+                            </div>
+                            <div class="col-md-2">
+                                {{ filter_form.date_from }}
+                            </div>
+                            <div class="col-md-2">
+                                {{ filter_form.date_to }}
+                            </div>
+                            <div class="col-md-2">
+                                {{ filter_form.search }}
+                            </div>
+                            <div class="col-md-2">
+                                {{ filter_form.amount_min }}
+                            </div>
+                            <div class="col-md-2">
+                                {{ filter_form.amount_max }}
+                            </div>
+                            <div class="col-md-2">
+                                {{ filter_form.has_screenshot }}
+                            </div>
+                            <div class="col-md-2">
+                                {{ filter_form.admin_decision }}
+                            </div>
+                            {% if filter_form.category %}
+                            <div class="col-md-2">
+                                {{ filter_form.category }}
+                            </div>
+                            {% endif %}
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-search me-2"></i>Filter
+                                </button>
+                            </div>
+                            <div class="col-md-2">
+                                <a href="{% url 'payments:payment_approval' %}" class="btn btn-outline-secondary w-100">
+                                    <i class="fas fa-times me-2"></i>Clear
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payments Table -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list me-2"></i>All Payments
+                            <span class="badge bg-primary ms-2">{{ page_obj.paginator.count }}</span>
+                        </h5>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-sm btn-outline-success" onclick="bulkAction('approve')">
+                                <i class="fas fa-check me-1"></i>Bulk Approve
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="bulkAction('reject')">
+                                <i class="fas fa-times me-1"></i>Bulk Reject
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>
+                                        <input type="checkbox" id="selectAll" class="form-check-input">
+                                    </th>
+                                    <th>Transaction ID</th>
+                                    <th>User</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                    <th>Type</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Submitted</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in payments %}
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" class="form-check-input payment-checkbox" value="{{ payment.pk }}">
+                                    </td>
+                                    <td>
+                                        <strong>{{ payment.transaction_id }}</strong>
+                                        {% if payment.upi_transaction_id %}
+                                            <br><small class="text-muted">UPI: {{ payment.upi_transaction_id }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>{{ payment.user.get_full_name|default:payment.user.username }}</strong>
+                                            <br><small class="text-muted">{{ payment.user.email }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">₹{{ payment.amount|floatformat:2 }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if payment.payment_method == 'upi' %}primary{% elif payment.payment_method == 'stripe' %}success{% else %}secondary{% endif %}">
+                                            {{ payment.get_payment_method_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ payment.get_payment_type_display }}</span>
+                                    </td>
+                                    <td>
+                                        {{ payment.get_category_name|default:"N/A" }}
+                                    </td>
+                                    <td>
+                                        {% if payment.status == 'pending' %}
+                                            <span class="badge bg-warning">Pending</span>
+                                        {% elif payment.status == 'approved' %}
+                                            <span class="badge bg-success">Approved</span>
+                                        {% elif payment.status == 'rejected' %}
+                                            <span class="badge bg-danger">Rejected</span>
+                                        {% elif payment.status == 'completed' %}
+                                            <span class="badge bg-success">Completed</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ payment.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ payment.created_at|date:"M d, Y H:i" }}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'payments:payment_approval_detail' payment.pk %}" class="btn btn-sm btn-outline-primary" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if payment.status == 'pending' %}
+                                                <a href="{% url 'payments:payment_approval_action' payment.pk 'approve' %}" class="btn btn-sm btn-outline-success" title="Approve">
+                                                    <i class="fas fa-check"></i>
+                                                </a>
+                                                <a href="{% url 'payments:payment_approval_action' payment.pk 'reject' %}" class="btn btn-sm btn-outline-danger" title="Reject">
+                                                    <i class="fas fa-times"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="10" class="text-center py-4">
+                                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No payments found matching your criteria</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <nav aria-label="Payment approval pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                <i class="fas fa-angle-double-left"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                <i class="fas fa-angle-left"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                <i class="fas fa-angle-right"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                <i class="fas fa-angle-double-right"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Select all functionality
+    const selectAllCheckbox = document.getElementById('selectAll');
+    const paymentCheckboxes = document.querySelectorAll('.payment-checkbox');
+    
+    selectAllCheckbox.addEventListener('change', function() {
+        paymentCheckboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+    });
+    
+    // Auto-submit form on filter change
+    const filterForm = document.querySelector('form[method="get"]');
+    const filterInputs = filterForm.querySelectorAll('select, input[type="date"], input[type="number"]');
+    
+    filterInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            filterForm.submit();
+        });
+    });
+    
+    // Search input with debounce
+    const searchInput = document.getElementById('{{ filter_form.search.id_for_label }}');
+    let searchTimeout;
+    
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            filterForm.submit();
+        }, 500);
+    });
+});
+
+function bulkAction(action) {
+    const selectedPayments = Array.from(document.querySelectorAll('.payment-checkbox:checked'))
+        .map(checkbox => checkbox.value);
+    
+    if (selectedPayments.length === 0) {
+        alert('Please select at least one payment to perform bulk action.');
+        return;
+    }
+    
+    if (action === 'approve') {
+        if (confirm(`Are you sure you want to approve ${selectedPayments.length} payment(s)?`)) {
+            // Implement bulk approve functionality
+            console.log('Bulk approve:', selectedPayments);
+        }
+    } else if (action === 'reject') {
+        const reason = prompt('Please provide a reason for rejection:');
+        if (reason) {
+            // Implement bulk reject functionality
+            console.log('Bulk reject:', selectedPayments, reason);
+        }
+    }
+}
+</script>
+{% endblock %} 

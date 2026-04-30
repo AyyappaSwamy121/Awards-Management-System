@@ -1,0 +1,1163 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Payment Details - Awards Ceremony Management System{% endblock %}
+
+{% block description %}View comprehensive details of your payment and nomination.{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+    body {
+        font-family: 'Roboto', sans-serif;
+    }
+    
+    .status-badge {
+        font-size: 0.875rem;
+        padding: 0.5rem 1rem;
+    }
+    
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 0.75rem;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #e9ecef;
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 1.5rem;
+        padding-left: 1.5rem;
+    }
+    
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -0.5rem;
+        top: 0.5rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: #007bff;
+        border: 3px solid #fff;
+        box-shadow: 0 0 0 2px #007bff;
+    }
+    
+    .timeline-item.completed::before {
+        background: #28a745;
+        box-shadow: 0 0 0 2px #28a745;
+    }
+    
+    .timeline-item.pending::before {
+        background: #ffc107;
+        box-shadow: 0 0 0 2px #ffc107;
+    }
+    
+    .document-card {
+        transition: transform 0.2s;
+    }
+    
+    .document-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .action-card {
+        border: 2px solid transparent;
+        transition: all 0.3s;
+    }
+    
+    .action-card:hover {
+        border-color: #007bff;
+        transform: translateY(-2px);
+    }
+    
+    .smart-tip {
+        cursor: help;
+    }
+    
+    .notification-banner {
+        animation: slideIn 0.5s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from {
+            transform: translateY(-100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    .progress-ring {
+        transform: rotate(-90deg);
+    }
+    
+    .progress-ring-circle {
+        transition: stroke-dashoffset 0.35s;
+        transform-origin: 50% 50%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Notification Banner -->
+    {% if payment.status == 'failed' %}
+    <div class="alert alert-danger notification-banner" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-exclamation-triangle me-3 fs-4"></i>
+            <div>
+                <h6 class="mb-1">Payment Failed</h6>
+                <p class="mb-0">Your payment was unsuccessful. You can retry the payment or contact support for assistance.</p>
+            </div>
+            <div class="ms-auto">
+                <a href="{% url 'payments:create_payment' payment.payment_type payment.nomination.id %}" class="btn btn-warning btn-sm">
+                    <i class="fas fa-redo me-2"></i>Retry Payment
+                </a>
+            </div>
+        </div>
+    </div>
+    {% elif payment.status == 'pending' %}
+    <div class="alert alert-warning notification-banner" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-clock me-3 fs-4"></i>
+            <div>
+                <h6 class="mb-1">Payment Pending Review</h6>
+                <p class="mb-0">{% if payment.is_upi_payment %}Your UPI payment has been submitted and is under review. Please wait 24-48 hours for verification.{% else %}Your payment is being processed. Please wait for confirmation.{% endif %}</p>
+            </div>
+        </div>
+    </div>
+    {% elif payment.status == 'approved' %}
+    <div class="alert alert-success notification-banner" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-check-circle me-3 fs-4"></i>
+            <div>
+                <h6 class="mb-1">Payment Approved</h6>
+                <p class="mb-0">Your UPI payment has been verified and approved. Your nomination is now active.</p>
+            </div>
+        </div>
+    </div>
+    {% elif payment.status == 'rejected' %}
+    <div class="alert alert-danger notification-banner" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-times-circle me-3 fs-4"></i>
+            <div>
+                <h6 class="mb-1">Payment Rejected</h6>
+                <p class="mb-0">Your UPI payment was rejected. Please submit a new payment with correct details.</p>
+            </div>
+            <div class="ms-auto">
+                <a href="{% url 'payments:create_payment' payment.payment_type payment.nomination.id %}" class="btn btn-warning btn-sm">
+                    <i class="fas fa-redo me-2"></i>Submit New Payment
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Payment Header -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">Payment Details</h4>
+                            <p class="mb-0">Transaction ID: <strong>{{ payment.transaction_id }}</strong></p>
+                        </div>
+                        <div class="text-end">
+                            <span class="status-badge badge bg-{% if payment.status == 'completed' or payment.status == 'approved' %}success{% elif payment.status == 'failed' or payment.status == 'rejected' %}danger{% elif payment.status == 'pending' %}warning{% else %}secondary{% endif %} fs-6">
+                                <i class="fas fa-{% if payment.status == 'completed' or payment.status == 'approved' %}check-circle{% elif payment.status == 'failed' or payment.status == 'rejected' %}times-circle{% elif payment.status == 'pending' %}clock{% else %}question-circle{% endif %} me-2"></i>
+                                {% if payment.status == 'completed' or payment.status == 'approved' %}Paid{% else %}{{ payment.get_status_display }}{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two Column Layout -->
+            <div class="row">
+                <!-- Nomination Details Column -->
+                        <div class="col-md-6">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-trophy me-2"></i>Nomination Details
+                                <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Nomination information and status"></i>
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if nomination %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-user me-2"></i>Nominee Name
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Name of the nominated person"></i>
+                                </label>
+                                <p class="mb-0">{{ nomination.nominee_full_name|default:nomination.nominee.get_full_name }}</p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-award me-2"></i>Award Title
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Award category and title"></i>
+                                </label>
+                                <p class="mb-0">{{ nomination.get_award_name_display|default:nomination.category.name }}</p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-hashtag me-2"></i>Reference ID
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Unique nomination reference number"></i>
+                                </label>
+                                <p class="mb-0"><code>NOM-{{ nomination.id|stringformat:"06d" }}</code></p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-calendar me-2"></i>Submission Date
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="When your nomination was submitted"></i>
+                                </label>
+                                <p class="mb-0">{{ nomination.submitted_at|date:"F d, Y H:i" }}</p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-flag me-2"></i>Status
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Current status of your nomination"></i>
+                                </label>
+                                <div>
+                                    <span class="badge bg-{% if nomination.status == 'approved' %}success{% elif nomination.status == 'rejected' %}danger{% elif nomination.status == 'winner' %}primary{% else %}warning{% endif %} fs-6">
+                                        <i class="fas fa-{% if nomination.status == 'approved' %}check{% elif nomination.status == 'rejected' %}times{% elif nomination.status == 'winner' %}crown{% else %}clock{% endif %} me-1"></i>
+                                        {{ nomination.get_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                            {% else %}
+                            <p class="text-muted">No nomination details available.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Details Column -->
+                        <div class="col-md-6">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-credit-card me-2"></i>Payment Information
+                                <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Payment details and transaction information"></i>
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-hashtag me-2"></i>Transaction ID
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Unique transaction identifier"></i>
+                                </label>
+                                <p class="mb-0"><code>{{ payment.transaction_id }}</code></p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-rupee-sign me-2"></i>Amount
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Payment amount in Indian Rupees"></i>
+                                </label>
+                                <p class="mb-0"><span class="h4 text-success">₹{{ payment.amount|floatformat:2 }}</span></p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-calendar me-2"></i>Payment Date
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="When the payment was completed"></i>
+                                </label>
+                                <p class="mb-0">
+                                    {% if payment.status == 'completed' and payment.completed_at %}
+                                        {{ payment.completed_at|date:"F d, Y" }} at {{ payment.completed_at|date:"g:i A" }}
+                                    {% else %}
+                                        <span class="text-muted">Pending</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            
+                            {% if payment.status == 'completed' and payment.completed_at %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-clock me-2"></i>Processing Time
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Time taken to process the payment"></i>
+                                </label>
+                                <p class="mb-0">
+                                    {{ payment.get_processing_time }}
+                                </p>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-flag me-2"></i>Status
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Current payment status"></i>
+                                </label>
+                                <div>
+                                    <span class="badge bg-{% if payment.status == 'completed' %}success{% elif payment.status == 'pending' %}warning{% elif payment.status == 'failed' %}danger{% else %}secondary{% endif %} fs-6">
+                                        <i class="fas fa-{% if payment.status == 'completed' %}check{% elif payment.status == 'pending' %}clock{% elif payment.status == 'failed' %}times{% else %}question{% endif %} me-1"></i>
+                                        {% if payment.status == 'completed' %}Paid{% else %}{{ payment.get_status_display }}{% endif %}
+                                    </span>
+                                    
+                                    {% if payment.status == 'pending' %}
+                                    <div class="mt-2">
+                                        <div class="alert alert-warning mb-2">
+                                            <i class="fas fa-exclamation-triangle me-2"></i>
+                                            <strong>Payment Pending</strong><br>
+                                            <small>Your payment is still pending. Please complete the payment to proceed with your nomination.</small>
+                                        </div>
+                                        
+                                        {% if payment.payment_deadline %}
+                                        <div class="alert alert-info mb-2">
+                                            <i class="fas fa-clock me-2"></i>
+                                            <strong>Payment Deadline:</strong> {{ payment.payment_deadline|date:"F j, Y, g:i a" }}
+                                            {% if payment.is_deadline_approaching %}
+                                            <br><small class="text-warning">⚠️ Deadline approaching!</small>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-hashtag me-2"></i>Reference ID
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Unique identifier for your nomination"></i>
+                                </label>
+                                <p class="mb-0"><code>NOM-{{ nomination.id|stringformat:"06d" }}</code></p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-calendar me-2"></i>Submission Date
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="When your nomination was submitted"></i>
+                                </label>
+                                <p class="mb-0">{{ nomination.submitted_at|date:"F d, Y H:i" }}</p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-flag me-2"></i>Status
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Current status of your nomination"></i>
+                                </label>
+                                <div>
+                                    <span class="badge bg-{% if nomination.status == 'approved' %}success{% elif nomination.status == 'rejected' %}danger{% elif nomination.status == 'winner' %}primary{% else %}warning{% endif %} fs-6">
+                                        <i class="fas fa-{% if nomination.status == 'approved' %}check{% elif nomination.status == 'rejected' %}times{% elif nomination.status == 'winner' %}crown{% else %}clock{% endif %} me-1"></i>
+                                        {{ nomination.get_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if nomination %}
+                    <!-- Required Documents -->
+                    {% if nomination.nominee_photo or nomination.nominee_resume %}
+                    <hr>
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-file-alt me-2"></i>Required Documents
+                        <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Essential documents submitted with your nomination"></i>
+                    </h6>
+                    <div class="row">
+                        {% if nomination.nominee_photo %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card document-card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-image text-primary fs-1 mb-2"></i>
+                                    <h6 class="card-title">Nominee Photo</h6>
+                                    <div class="btn-group-vertical w-100">
+                                        <a href="{{ nomination.nominee_photo.url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                        <a href="{{ nomination.nominee_photo.url }}" download class="btn btn-outline-secondary btn-sm">
+                                            <i class="fas fa-download me-1"></i>Download
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if nomination.nominee_resume %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card document-card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-file-pdf text-danger fs-1 mb-2"></i>
+                                    <h6 class="card-title">Resume/CV</h6>
+                                    <div class="btn-group-vertical w-100">
+                                        <a href="{{ nomination.nominee_resume.url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                        <a href="{{ nomination.nominee_resume.url }}" download class="btn btn-outline-secondary btn-sm">
+                                            <i class="fas fa-download me-1"></i>Download
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Supporting Documents -->
+                    <hr>
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-paperclip me-2"></i>Supporting Documents
+                        <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Additional documents uploaded to support your nomination"></i>
+                    </h6>
+                    
+
+                    
+                    {% if nomination_documents %}
+                    <div class="row">
+                        {% for doc in nomination_documents %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card document-card h-100">
+                                <div class="card-body text-center">
+                                    {% if doc.original_name|lower|slice:"-4:" == '.pdf' %}
+                                        <i class="fas fa-file-pdf text-danger fs-1 mb-2"></i>
+                                    {% elif doc.original_name|lower|slice:"-4:" in '.doc,.docx' %}
+                                        <i class="fas fa-file-word text-primary fs-1 mb-2"></i>
+                                    {% elif doc.original_name|lower|slice:"-4:" in '.jpg,.jpeg,.png' %}
+                                        <i class="fas fa-file-image text-success fs-1 mb-2"></i>
+                                    {% else %}
+                                        <i class="fas fa-file text-info fs-1 mb-2"></i>
+                                    {% endif %}
+                                    <h6 class="card-title">{{ doc.original_name|truncatechars:25 }}</h6>
+                                    <small class="text-muted">{{ doc.get_file_size_display }} • {{ doc.uploaded_at|date:"M d, Y" }}</small>
+                                    <div class="btn-group-vertical w-100 mt-2">
+                                        <a href="{{ doc.file.url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                        <a href="{{ doc.file.url }}" download class="btn btn-outline-secondary btn-sm">
+                                            <i class="fas fa-download me-1"></i>Download
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-info-circle me-3 fs-4"></i>
+                            <div>
+                                <h6 class="mb-1">No Supporting Documents Uploaded</h6>
+                                <p class="mb-2">You haven't uploaded any additional supporting documents yet. You can add documents to strengthen your nomination.</p>
+                                <a href="{% url 'payments:upload_document' payment.pk %}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-upload me-1"></i>Upload Documents
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Reviewer Comments -->
+                    {% if jury_scores %}
+                    <hr>
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-comments me-2"></i>Reviewer Comments
+                        <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Feedback from the judging panel"></i>
+                    </h6>
+                    {% for score in jury_scores %}
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><strong>{{ score.jury_member.get_full_name }}</strong> - Judge</span>
+                                <span class="badge bg-primary">Score: {{ score.total_score|floatformat:1 }}/10</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            {% if score.comments %}
+                            <p class="mb-2"><strong>Comments:</strong></p>
+                            <p class="mb-0">{{ score.comments }}</p>
+                            {% endif %}
+                            {% if score.text_feedback %}
+                            <p class="mb-2 mt-3"><strong>Additional Feedback:</strong></p>
+                            <p class="mb-0">{{ score.text_feedback }}</p>
+                            {% endif %}
+                            <small class="text-muted">Reviewed on: {{ score.scored_at|date:"F d, Y" }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                    {% endif %}
+
+            <!-- Payment Details Section -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>Payment Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-rupee-sign me-2"></i>Amount Paid
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Total amount paid for this transaction"></i>
+                                </label>
+                                <h4 class="text-success mb-0">₹{{ payment.amount|floatformat:2 }}</h4>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-hashtag me-2"></i>Transaction ID
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Unique payment reference number"></i>
+                                </label>
+                                <p class="mb-0"><code>{{ payment.transaction_id }}</code></p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-calendar-alt me-2"></i>Payment Date
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="When the payment was completed"></i>
+                                </label>
+                                <p class="mb-0">
+                                    {% if payment.completed_at %}
+                                        {{ payment.completed_at|date:"F d, Y H:i" }}
+                                    {% else %}
+                                        {{ payment.created_at|date:"F d, Y H:i" }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-university me-2"></i>Payment Method
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="How the payment was processed"></i>
+                                </label>
+                                <p class="mb-0">{{ payment.get_payment_method_display }}</p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-file-invoice me-2"></i>Invoice Number
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Official invoice reference"></i>
+                                </label>
+                                <p class="mb-0">
+                                    {% if payment.invoice_number %}
+                                        <code>{{ payment.invoice_number }}</code>
+                                    {% else %}
+                                        <span class="text-muted">Not generated</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-clock me-2"></i>Processing Time
+                                    <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Time taken to process the payment"></i>
+                                </label>
+                                <p class="mb-0">
+                                    {% if payment.completed_at %}
+                                        {{ payment.created_at|timesince:payment.completed_at }}
+                                    {% else %}
+                                        <span class="text-muted">Processing...</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Invoice/Receipt Download -->
+                    {% if invoice %}
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">Invoice Available</h6>
+                            <p class="mb-0 text-muted">Download your official invoice and receipt</p>
+                        </div>
+                        <div class="btn-group">
+                            <a href="{% url 'payments:invoice_detail' invoice.id %}" class="btn btn-outline-primary">
+                                <i class="fas fa-eye me-2"></i>View Invoice
+                            </a>
+                            <a href="{% url 'payments:invoice_download' invoice.id %}" class="btn btn-primary">
+                                <i class="fas fa-download me-2"></i>Download
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Refunds -->
+                    {% if refunds %}
+                    <hr>
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-undo me-2"></i>Refund History
+                        <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="History of refunds for this payment"></i>
+                    </h6>
+                    <div class="list-group">
+                        {% for refund in refunds %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>₹{{ refund.amount|floatformat:2 }}</strong>
+                                <br>
+                                <small class="text-muted">{{ refund.reason|truncatechars:50 }}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-{% if refund.status == 'completed' %}success{% elif refund.status == 'failed' %}danger{% else %}warning{% endif %}">
+                                    {{ refund.get_status_display }}
+                                </span>
+                                <br>
+                                <small class="text-muted">{{ refund.requested_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick UPI Payment Interface for Pending Payments -->
+            {% if payment.status == 'pending' %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-qrcode me-2"></i>Quick UPI Payment
+                        <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Complete your payment using UPI"></i>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="text-center mb-3">
+                                <img src="{% static 'images/qrcode.jpg' %}" alt="UPI QR Code" class="img-fluid" style="max-width: 250px;">
+                                <div class="mt-2">
+                                    <small class="text-muted">Scan with any UPI app</small>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-list-ol me-2"></i>Payment Steps:</h6>
+                                <ol class="mb-0">
+                                    <li>Open any UPI app (PhonePe, Google Pay, Paytm)</li>
+                                    <li>Scan the QR code</li>
+                                    <li>Enter amount: <strong>₹{{ payment.amount|floatformat:2 }}</strong></li>
+                                    <li>Complete payment</li>
+                                    <li>Note transaction ID</li>
+                                    <li>Upload screenshot below</li>
+                                </ol>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <form method="post" action="{% url 'payments:upi_payment_submission' payment.pk %}" enctype="multipart/form-data" id="quick-payment-form">
+                                {% csrf_token %}
+                                
+                                <div class="mb-3">
+                                    <label for="upi_transaction_id" class="form-label">
+                                        <strong>UPI Transaction ID *</strong>
+                                    </label>
+                                    <input type="text" class="form-control" id="upi_transaction_id" name="upi_transaction_id" 
+                                           placeholder="Enter transaction ID" required 
+                                           pattern="^[A-Za-z0-9]{8,50}$" 
+                                                                                        title="Transaction ID should be 8-50 characters long">
+                                    <div class="form-text">Enter the transaction ID from your UPI app</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="payment_screenshot" class="form-label">
+                                        <strong>Payment Screenshot *</strong>
+                                    </label>
+                                    <input type="file" class="form-control" id="payment_screenshot" name="payment_screenshot" 
+                                           accept="image/*,.pdf" required>
+                                    <div class="form-text">Upload screenshot of payment confirmation (JPG, PNG, PDF)</div>
+                                    
+                                    <!-- File Preview -->
+                                    <div id="file-preview" class="mt-2" style="display: none;">
+                                        <img id="preview-image" class="img-fluid rounded" style="max-height: 150px;">
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="confirm_payment" required>
+                                        <label class="form-check-label" for="confirm_payment">
+                                            I confirm that the payment details are correct and the screenshot is authentic
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-success btn-lg">
+                                        <i class="fas fa-paper-plane me-2"></i>Submit Payment
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Timeline Section -->
+            {% if timeline %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-stream me-2"></i>Nomination Timeline
+                        <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Progress of your nomination from submission to completion"></i>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        {% for item in timeline %}
+                        <div class="timeline-item {{ item.status }}">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0">
+                                    <i class="{{ item.icon }} text-{% if item.status == 'completed' %}success{% elif item.status == 'pending' %}warning{% else %}primary{% endif %} fs-4"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">{{ item.title }}</h6>
+                                    <p class="mb-1 text-muted">{{ item.description }}</p>
+                                    <small class="text-muted">{{ item.date|date:"F d, Y H:i" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- User Actions -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools me-2"></i>Quick Actions
+                        <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Available actions for this nomination and payment"></i>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-3">
+                        <!-- Continue Payment Button for Pending Payments -->
+                        {% if payment.status == 'pending' %}
+                        <div class="alert alert-warning mb-3">
+                            <i class="fas fa-clock me-2"></i>
+                            <strong>Payment Pending</strong><br>
+                            <small>Your payment is still pending. Click below to complete your payment.</small>
+                        </div>
+                        
+                        <a href="{% url 'payments:upi_payment_submission' payment.pk %}" class="btn btn-success action-card">
+                            <i class="fas fa-credit-card me-2"></i>
+                            <div class="text-start">
+                                <strong>🔁 Continue Payment</strong>
+                                <br>
+                                <small class="text-muted">Complete your UPI payment</small>
+                            </div>
+                        </a>
+                        
+                        <!-- Cancel Payment Option -->
+                        <a href="#" class="btn btn-outline-danger action-card" onclick="confirmCancelPayment()">
+                            <i class="fas fa-times me-2"></i>
+                            <div class="text-start">
+                                <strong>Cancel Payment</strong>
+                                <br>
+                                <small class="text-muted">Cancel and restart payment process</small>
+                            </div>
+                        </a>
+                        {% endif %}
+                        
+                        <!-- Payment Receipt for Completed Payments -->
+                        {% if payment.status == 'completed' or payment.status == 'approved' %}
+                        <a href="{% url 'payments:payment_receipt' payment.pk %}" class="btn btn-outline-success action-card">
+                            <i class="fas fa-receipt me-2"></i>
+                            <div class="text-start">
+                                <strong>📄 View Receipt</strong>
+                                <br>
+                                <small class="text-muted">Download payment receipt</small>
+                            </div>
+                        </a>
+                        {% endif %}
+                        
+                        <!-- Download Full Nomination PDF -->
+                        <a href="{% url 'payments:download_nomination_pdf' payment.pk %}" class="btn btn-outline-primary action-card">
+                            <i class="fas fa-download me-2"></i>
+                            <div class="text-start">
+                                <strong>⬇️ Download Nomination PDF</strong>
+                                <br>
+                                <small class="text-muted">Professional nomination certificate</small>
+                            </div>
+                        </a>
+
+                        <!-- Print Acknowledgment -->
+                        <a href="#" class="btn btn-outline-secondary action-card">
+                            <i class="fas fa-print me-2"></i>
+                            <div class="text-start">
+                                <strong>Print Receipt</strong>
+                                <br>
+                                <small class="text-muted">Payment acknowledgment</small>
+                            </div>
+                        </a>
+
+                        <!-- Edit Nomination -->
+                        {% if can_edit %}
+                        <a href="{% url 'nominations:nomination_edit' nomination.id %}" class="btn btn-outline-warning action-card">
+                            <i class="fas fa-edit me-2"></i>
+                            <div class="text-start">
+                                <strong>Edit Nomination</strong>
+                                <br>
+                                <small class="text-muted">Update nomination details</small>
+                            </div>
+                        </a>
+                        {% endif %}
+
+                        <!-- Submit Documents -->
+                        <a href="{% url 'payments:upload_document' payment.pk %}" class="btn btn-outline-info action-card">
+                            <i class="fas fa-upload me-2"></i>
+                            <div class="text-start">
+                                <strong>Add Documents</strong>
+                                <br>
+                                <small class="text-muted">Submit supporting files</small>
+                            </div>
+                        </a>
+
+                        <!-- Contact Support -->
+                        <a href="{% url 'payments:contact_support' payment.pk %}" class="btn btn-outline-dark action-card">
+                            <i class="fas fa-headset me-2"></i>
+                            <div class="text-start">
+                                <strong>Contact Support</strong>
+                                <br>
+                                <small class="text-muted">Get help or raise query</small>
+                            </div>
+                        </a>
+
+                        <!-- Verify Certificate -->
+                        {% if nomination.status == 'winner' %}
+                        <a href="#" class="btn btn-outline-success action-card">
+                            <i class="fas fa-certificate me-2"></i>
+                            <div class="text-start">
+                                <strong>Verify Certificate</strong>
+                                <br>
+                                <small class="text-muted">Certificate verification</small>
+                            </div>
+                        </a>
+                        {% endif %}
+
+                        <!-- Request Refund -->
+                        {% if payment.can_be_refunded %}
+                        <a href="{% url 'payments:refund_request' payment.id %}" class="btn btn-outline-danger action-card">
+                            <i class="fas fa-undo me-2"></i>
+                            <div class="text-start">
+                                <strong>Request Refund</strong>
+                                <br>
+                                <small class="text-muted">Apply for payment refund</small>
+                            </div>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Payment Timeline -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-stream me-2"></i>Payment Timeline
+                        <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Current stage of your payment process"></i>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <!-- Payment Initiated -->
+                        <div class="timeline-item completed">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-play-circle text-success fs-4"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">Payment Initiated</h6>
+                                    <p class="mb-1 text-muted">Payment request created</p>
+                                    <small class="text-muted">{{ payment.created_at|date:"F d, Y H:i" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Completed -->
+                        <div class="timeline-item {% if payment.status == 'completed' or payment.status == 'approved' %}completed{% elif payment.status == 'pending' %}pending{% else %}pending{% endif %}">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-credit-card text-{% if payment.status == 'completed' or payment.status == 'approved' %}success{% else %}warning{% endif %} fs-4"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">Payment Completed</h6>
+                                    <p class="mb-1 text-muted">
+                                        {% if payment.status == 'completed' or payment.status == 'approved' %}
+                                            Payment successfully processed
+                                        {% elif payment.status == 'pending' %}
+                                            Awaiting payment completion
+                                        {% else %}
+                                            Payment in progress
+                                        {% endif %}
+                                    </p>
+                                    <small class="text-muted">
+                                        {% if payment.completed_at %}
+                                            {{ payment.completed_at|date:"F d, Y H:i" }}
+                                        {% else %}
+                                            Pending
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Admin Verified -->
+                        <div class="timeline-item {% if payment.status == 'approved' %}completed{% elif payment.status == 'completed' %}pending{% else %}pending{% endif %}">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-user-check text-{% if payment.status == 'approved' %}success{% else %}warning{% endif %} fs-4"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">Admin Verified</h6>
+                                    <p class="mb-1 text-muted">
+                                        {% if payment.status == 'approved' %}
+                                            Payment verified by admin
+                                        {% elif payment.status == 'completed' %}
+                                            Awaiting admin verification
+                                        {% else %}
+                                            Payment verification pending
+                                        {% endif %}
+                                    </p>
+                                    <small class="text-muted">
+                                        {% if payment.admin_decision_date %}
+                                            {{ payment.admin_decision_date|date:"F d, Y H:i" }}
+                                        {% else %}
+                                            Pending
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Admin Notes Section -->
+            {% if payment.admin_notes %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-comment me-2"></i>Admin Note
+                        <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Message from the admin team"></i>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Admin Message:</strong><br>
+                        {{ payment.admin_notes }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Progress Summary -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Progress Summary
+                        <i class="fas fa-info-circle text-muted smart-tip ms-1" data-bs-toggle="tooltip" title="Overall progress of your nomination"></i>
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="position-relative d-inline-block mb-3">
+                        <svg class="progress-ring" width="120" height="120">
+                            <circle class="progress-ring-circle" stroke="#e9ecef" stroke-width="8" fill="transparent" r="52" cx="60" cy="60"/>
+                            <circle class="progress-ring-circle" stroke="#007bff" stroke-width="8" fill="transparent" r="52" cx="60" cy="60" 
+                                    stroke-dasharray="326.73" stroke-dashoffset="{% if nomination.status == 'winner' %}0{% elif nomination.status == 'approved' %}81.68{% elif nomination.status == 'rejected' %}81.68{% elif payment.status == 'completed' %}163.37{% else %}245.05{% endif %}"/>
+                        </svg>
+                        <div class="position-absolute top-50 start-50 translate-middle">
+                            <h4 class="mb-0">
+                                {% if nomination.status == 'winner' %}100%{% elif nomination.status == 'approved' %}75%{% elif nomination.status == 'rejected' %}75%{% elif payment.status == 'completed' %}50%{% else %}25%{% endif %}
+                            </h4>
+                        </div>
+                    </div>
+                    
+                    <h6 class="mb-2">Nomination Progress</h6>
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar" role="progressbar" style="width: {% if nomination.status == 'winner' %}100%{% elif nomination.status == 'approved' %}75%{% elif nomination.status == 'rejected' %}75%{% elif payment.status == 'completed' %}50%{% else %}25%{% endif %}" 
+                             aria-valuenow="{% if nomination.status == 'winner' %}100{% elif nomination.status == 'approved' %}75{% elif nomination.status == 'rejected' %}75{% elif payment.status == 'completed' %}50{% else %}25{% endif %}" 
+                             aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <h6 class="text-success mb-1">Completed</h6>
+                                <small class="text-muted">Steps finished</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-primary mb-1">Remaining</h6>
+                            <small class="text-muted">Steps pending</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Smart Tips -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Smart Tips
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Payment Confirmation:</strong> Your payment has been successfully processed. You will receive an email confirmation shortly.
+                    </div>
+                    
+                    {% if nomination.status == 'pending' %}
+                    <div class="alert alert-warning mb-3">
+                        <i class="fas fa-clock me-2"></i>
+                        <strong>Under Review:</strong> Your nomination is currently being reviewed by our expert panel. This process typically takes 2-3 weeks.
+                    </div>
+                    {% endif %}
+                    
+                    {% if nomination.status == 'approved' %}
+                    <div class="alert alert-success mb-3">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Congratulations!</strong> Your nomination has been approved. You will be notified about the final results soon.
+                    </div>
+                    {% endif %}
+                    
+                    <div class="alert alert-secondary">
+                        <i class="fas fa-question-circle me-2"></i>
+                        <strong>Need Help?</strong> Contact our support team for any questions about your nomination or payment.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <div class="text-center mt-4">
+        <a href="{% url 'payments:my_payments' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="fas fa-arrow-left me-2"></i>Back to My Payments
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Add smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+
+    // Add animation for action cards
+    document.querySelectorAll('.action-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+
+    // Add print functionality for receipt
+    document.querySelectorAll('.btn-outline-secondary').forEach(btn => {
+        if (btn.textContent.includes('Print')) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.print();
+            });
+        }
+    });
+
+    // Add file preview for UPI payment screenshot
+    const screenshotField = document.getElementById('payment_screenshot');
+    if (screenshotField) {
+        screenshotField.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('file-preview');
+            const previewImage = document.getElementById('preview-image');
+
+            if (file && file.type.startsWith('image/')) {
+                preview.style.display = 'block';
+                previewImage.src = URL.createObjectURL(file);
+            } else {
+                preview.style.display = 'none';
+                previewImage.src = '';
+            }
+        });
+    }
+
+
+});
+
+// Cancel Payment Confirmation Function
+function confirmCancelPayment() {
+    if (confirm('Are you sure you want to cancel this payment? This action cannot be undone and you will need to create a new payment.')) {
+        // Redirect to cancel payment URL (you can implement this view)
+        window.location.href = "{% url 'payments:payment_detail' payment.pk %}?cancel=true";
+    }
+}
+
+// Auto-refresh for pending payments (every 30 seconds)
+{% if payment.status == 'pending' %}
+setInterval(function() {
+    // Check if payment status has changed
+    fetch(window.location.href)
+        .then(response => response.text())
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const statusElement = doc.querySelector('.badge');
+            const currentStatus = statusElement ? statusElement.textContent.trim() : '';
+            
+            if (currentStatus !== 'Pending') {
+                // Reload page if status changed
+                window.location.reload();
+            }
+        })
+        .catch(error => console.log('Status check failed:', error));
+}, 30000);
+{% endif %}
+</script>
+{% endblock %}
+

@@ -1,0 +1,69 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Refund Details - Awards Ceremony Management System{% endblock %}
+
+{% block description %}View details of a specific refund request.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold mb-3">Refund Details</h1>
+                <p class="lead text-muted">Refund ID: <strong>{{ refund.id }}</strong></p>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Refund Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Payment ID:</strong> 
+                            <a href="{% url 'payments:payment_detail' refund.payment.id %}">
+                                {{ refund.payment.transaction_id }}
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Amount:</strong> ₹{{ refund.amount|floatformat:2 }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Requested By:</strong> {{ refund.requested_by.get_full_name|default:refund.requested_by.username }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Requested At:</strong> {{ refund.requested_at|date:"F d, Y H:i" }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Status:</strong> 
+                            <span class="badge bg-{% if refund.status == 'approved' %}success{% elif refund.status == 'pending' %}warning{% else %}danger{% endif %}">
+                                {{ refund.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Processed At:</strong> {% if refund.processed_at %}{{ refund.processed_at|date:"F d, Y H:i" }}{% else %}N/A{% endif %}
+                        </div>
+                    </div>
+                    <hr>
+                    <p><strong>Reason:</strong> {{ refund.reason }}</p>
+                    {% if refund.notes %}
+                    <p><strong>Admin Notes:</strong> {{ refund.notes }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'payments:refund_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Refund List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

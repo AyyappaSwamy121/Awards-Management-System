@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Approval Reminder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #ffc107, #ff8c00);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+        }
+        .payment-details {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+        .status-badge {
+            background: #ffc107;
+            color: #333;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+        }
+        .button {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+            font-size: 14px;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+        }
+        .info-box {
+            background: #d1ecf1;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #17a2b8;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⏰ Payment Approval Reminder</h1>
+        <p>Your payment is awaiting review</p>
+    </div>
+    
+    <div class="content">
+        <p>Dear {{ user.first_name|default:user.username }},</p>
+        
+        <div class="highlight">
+            <p><strong>Friendly Reminder:</strong> Your payment is currently under review by our team. We're working to process it as quickly as possible.</p>
+        </div>
+        
+        <div class="payment-details">
+            <h3>Payment Details</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;"><strong>Transaction ID:</strong></td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;">{{ payment.transaction_id }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;"><strong>Amount:</strong></td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;">₹{{ payment.amount }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;"><strong>Payment Method:</strong></td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;">{{ payment.get_payment_method_display }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;"><strong>Payment Type:</strong></td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;">{{ payment.get_payment_type_display }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;"><strong>Status:</strong></td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;">
+                        <span class="status-badge">⏳ Pending Review</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;"><strong>Submitted:</strong></td>
+                    <td style="padding: 8px 0; border-bottom: 1px solid #eee;">{{ payment.created_at|date:"F j, Y, g:i a" }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div class="info-box">
+            <h4>📋 What happens during review?</h4>
+            <ul>
+                <li><strong>Verification:</strong> Our team verifies your payment details</li>
+                <li><strong>Screenshot Review:</strong> Payment proof is examined for clarity</li>
+                <li><strong>Transaction Validation:</strong> UPI transaction ID is cross-checked</li>
+                <li><strong>Amount Confirmation:</strong> Payment amount is verified</li>
+                <li><strong>Final Decision:</strong> Payment is approved or rejected</li>
+            </ul>
+        </div>
+        
+        <div class="highlight">
+            <h4>⏱️ Processing Time</h4>
+            <p>Our typical processing time is <strong>24-48 hours</strong> during business days. You will receive an email notification once your payment has been reviewed.</p>
+        </div>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="{{ request.scheme }}://{{ request.get_host }}/payments/{{ payment.id }}/" class="button">
+                View Payment Status
+            </a>
+        </div>
+        
+        <div class="info-box">
+            <h4>💡 Tips for Faster Processing</h4>
+            <ul>
+                <li><strong>Clear Screenshot:</strong> Ensure your payment proof is clear and complete</li>
+                <li><strong>Correct Details:</strong> Double-check transaction ID and amount</li>
+                <li><strong>Complete Information:</strong> Fill all required fields accurately</li>
+                <li><strong>Valid Payment:</strong> Ensure the payment was actually made</li>
+            </ul>
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h4>📞 Need to Update Your Payment?</h4>
+            <p>If you need to make changes to your payment details or have questions, please contact us:</p>
+            <ul>
+                <li><strong>Email:</strong> support@awards.com</li>
+                <li><strong>Phone:</strong> +91-XXXXXXXXXX</li>
+                <li><strong>Support Hours:</strong> Monday - Friday, 9:00 AM - 6:00 PM IST</li>
+            </ul>
+            <p><strong>Please include your Transaction ID ({{ payment.transaction_id }}) when contacting support.</strong></p>
+        </div>
+        
+        <div class="highlight">
+            <h4>🎯 What's Next?</h4>
+            <p>Once your payment is approved, you will receive a confirmation email with further instructions. If there are any issues, we'll contact you with specific guidance.</p>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Thank you for your patience during the review process!</p>
+        <p>© 2025 Awards Ceremony Platform. All rights reserved.</p>
+        <p>This is an automated email. Please do not reply to this message.</p>
+    </div>
+</body>
+</html> 

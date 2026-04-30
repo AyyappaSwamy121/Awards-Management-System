@@ -1,0 +1,621 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Audit Logs - Admin Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .audit-logs-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin: 2rem 0;
+    }
+
+    .filters-section {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .filter-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        align-items: end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter-group label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #495057;
+    }
+
+    .filter-group input,
+    .filter-group select {
+        padding: 0.75rem;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        font-size: 0.9rem;
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 1rem;
+        align-items: end;
+    }
+
+    .btn-filter {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-filter:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+    }
+
+    .btn-clear {
+        background: linear-gradient(135deg, #6c757d, #545b62);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-clear:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+    }
+
+    .stats-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
+    .logs-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+
+    .logs-table th,
+    .logs-table td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .logs-table th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .logs-table tr:hover {
+        background: #f8f9fa;
+    }
+
+    .action-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        text-transform: uppercase;
+    }
+
+    .action-login { background: #d4edda; color: #155724; }
+    .action-logout { background: #f8d7da; color: #721c24; }
+    .action-create { background: #d1ecf1; color: #0c5460; }
+    .action-update { background: #fff3cd; color: #856404; }
+    .action-delete { background: #f8d7da; color: #721c24; }
+    .action-approve { background: #d4edda; color: #155724; }
+    .action-reject { background: #f8d7da; color: #721c24; }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 2rem;
+        gap: 0.5rem;
+    }
+
+    .pagination a,
+    .pagination span {
+        padding: 0.5rem 1rem;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        text-decoration: none;
+        color: #007bff;
+        transition: all 0.3s ease;
+    }
+
+    .pagination a:hover {
+        background: #007bff;
+        color: white;
+    }
+
+    .pagination .current {
+        background: #007bff;
+        color: white;
+        border-color: #007bff;
+    }
+
+    .no-logs {
+        text-align: center;
+        padding: 3rem;
+        color: #6c757d;
+    }
+
+    .export-section {
+        margin-top: 2rem;
+        padding: 2rem;
+        border-top: 2px solid #e9ecef;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .export-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .export-header h5 {
+        margin: 0;
+        color: #495057;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .export-header .export-icon {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 1.2rem;
+    }
+
+    .export-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .export-card {
+        background: white;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .export-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border-color: #007bff;
+    }
+
+    .export-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #007bff, #0056b3);
+    }
+
+    .export-icon-large {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.8rem;
+        color: white;
+    }
+
+    .export-icon-csv {
+        background: linear-gradient(135deg, #28a745, #20c997);
+    }
+
+    .export-icon-pdf {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+    }
+
+    .export-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+    }
+
+    .export-description {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 1.5rem;
+        line-height: 1.4;
+    }
+
+    .btn-export {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .btn-export:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-export-csv {
+        background: linear-gradient(135deg, #28a745, #20c997);
+    }
+
+    .btn-export-csv:hover {
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+    }
+
+    .btn-export-pdf {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+    }
+
+    .btn-export-pdf:hover {
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+    }
+
+    .export-info {
+        background: #e7f3ff;
+        border: 1px solid #b3d9ff;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 1rem;
+        font-size: 0.9rem;
+        color: #0056b3;
+    }
+
+    .export-info i {
+        margin-right: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .export-options {
+            grid-template-columns: 1fr;
+        }
+        
+        .export-card {
+            padding: 1rem;
+        }
+        
+        .export-icon-large {
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="audit-logs-container">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="fas fa-history"></i> Audit Logs</h2>
+                    <a href="{% url 'authentication:admin_dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+
+                <!-- Filters Section -->
+                <div class="filters-section">
+                    <h5 class="mb-3"><i class="fas fa-filter"></i> Filters</h5>
+                    <form method="GET" action="{% url 'authentication:admin_audit_logs' %}">
+                        <div class="filter-row">
+                            <div class="filter-group">
+                                <label for="action">Action Type</label>
+                                <select name="action" id="action">
+                                    <option value="">All Actions</option>
+                                    <option value="login" {% if action_filter == 'login' %}selected{% endif %}>Login</option>
+                                    <option value="logout" {% if action_filter == 'logout' %}selected{% endif %}>Logout</option>
+                                    <option value="create" {% if action_filter == 'create' %}selected{% endif %}>Create</option>
+                                    <option value="update" {% if action_filter == 'update' %}selected{% endif %}>Update</option>
+                                    <option value="delete" {% if action_filter == 'delete' %}selected{% endif %}>Delete</option>
+                                    <option value="approve" {% if action_filter == 'approve' %}selected{% endif %}>Approve</option>
+                                    <option value="reject" {% if action_filter == 'reject' %}selected{% endif %}>Reject</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="user">User</label>
+                                <input type="text" name="user" id="user" value="{{ user_filter }}" placeholder="Search by username...">
+                            </div>
+                            <div class="filter-group">
+                                <label for="date_from">Date From</label>
+                                <input type="date" name="date_from" id="date_from" value="{{ date_from }}">
+                            </div>
+                            <div class="filter-group">
+                                <label for="date_to">Date To</label>
+                                <input type="date" name="date_to" id="date_to" value="{{ date_to }}">
+                            </div>
+                            <div class="filter-actions">
+                                <button type="submit" class="btn-filter">
+                                    <i class="fas fa-search"></i> Filter
+                                </button>
+                                <a href="{% url 'authentication:admin_audit_logs' %}" class="btn-clear">
+                                    <i class="fas fa-times"></i> Clear
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Stats Section -->
+                <div class="stats-section">
+                    <div class="stat-card">
+                        <div class="stat-number">{{ total_logs }}</div>
+                        <div class="stat-label">Total Logs</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">{{ page_obj.paginator.num_pages }}</div>
+                        <div class="stat-label">Total Pages</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">{{ page_obj.paginator.per_page }}</div>
+                        <div class="stat-label">Logs Per Page</div>
+                    </div>
+                </div>
+
+                <!-- Logs Table -->
+                {% if page_obj %}
+                <div class="table-responsive">
+                    <table class="logs-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Details</th>
+                                <th>IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in page_obj %}
+                            <tr>
+                                <td>{{ log.timestamp|date:"M d, Y H:i:s" }}</td>
+                                <td>
+                                    {% if log.user %}
+                                        <strong>{{ log.user.username }}</strong>
+                                        <br><small>{{ log.user.email }}</small>
+                                    {% else %}
+                                        <em>System</em>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="action-badge action-{{ log.action }}">
+                                        {{ log.action|title }}
+                                    </span>
+                                </td>
+                                <td>{{ log.details|default:"No details" }}</td>
+                                <td>{{ log.ip_address|default:"N/A" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <div class="pagination">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1{% if action_filter %}&action={{ action_filter }}{% endif %}{% if user_filter %}&user={{ user_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                        <a href="?page={{ page_obj.previous_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if user_filter %}&user={{ user_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <span class="current">{{ num }}</span>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <a href="?page={{ num }}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if user_filter %}&user={{ user_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">{{ num }}</a>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if user_filter %}&user={{ user_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if user_filter %}&user={{ user_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Export Section -->
+                <div class="export-section">
+                    <div class="export-header">
+                        <div class="export-icon">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <h5>Export Options</h5>
+                    </div>
+                    
+                    <div class="export-options">
+                        <!-- CSV Export Card -->
+                        <div class="export-card">
+                            <div class="export-icon-large export-icon-csv">
+                                <i class="fas fa-file-csv"></i>
+                            </div>
+                            <div class="export-title">Export to CSV</div>
+                            <div class="export-description">
+                                Download audit logs as a CSV file for data analysis and reporting in spreadsheet applications.
+                            </div>
+                            <a href="{% url 'authentication:admin_audit_logs' %}?export=csv{% if action_filter %}&action={{ action_filter }}{% endif %}{% if user_filter %}&user={{ user_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}" class="btn-export btn-export-csv">
+                                <i class="fas fa-download"></i>
+                                Export to CSV
+                            </a>
+                        </div>
+
+                        <!-- PDF Export Card -->
+                        <div class="export-card">
+                            <div class="export-icon-large export-icon-pdf">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="export-title">Export to PDF</div>
+                            <div class="export-description">
+                                Generate a professional PDF report of audit logs for documentation and compliance purposes.
+                            </div>
+                            <a href="{% url 'authentication:admin_audit_logs' %}?export=pdf{% if action_filter %}&action={{ action_filter }}{% endif %}{% if user_filter %}&user={{ user_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}" class="btn-export btn-export-pdf">
+                                <i class="fas fa-download"></i>
+                                Export to PDF
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Export Information -->
+                    <div class="export-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Export Information:</strong> 
+                        {% if action_filter or user_filter or date_from or date_to %}
+                            Your current filters will be applied to the exported data. 
+                            {% if page_obj %}
+                                Exporting {{ page_obj.paginator.count }} total records.
+                            {% endif %}
+                        {% else %}
+                            All audit logs will be exported. 
+                            {% if page_obj %}
+                                Total records: {{ page_obj.paginator.count }}
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% else %}
+                <div class="no-logs">
+                    <i class="fas fa-info-circle fa-3x mb-3"></i>
+                    <h4>No audit logs found</h4>
+                    <p>There are no audit logs matching your current filters.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-submit form when filters change
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterInputs = document.querySelectorAll('select[name="action"], input[name="user"], input[name="date_from"], input[name="date_to"]');
+        
+        filterInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                // Only auto-submit for select elements, not date inputs
+                if (this.tagName === 'SELECT') {
+                    this.closest('form').submit();
+                }
+            });
+        });
+
+        // Enhanced export functionality
+        const exportButtons = document.querySelectorAll('.btn-export');
+        
+        exportButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                // Show loading state
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing Export...';
+                this.style.pointerEvents = 'none';
+                
+                // Re-enable after a short delay (in case of error)
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.style.pointerEvents = 'auto';
+                }, 5000);
+            });
+        });
+
+        // Add hover effects for export cards
+        const exportCards = document.querySelectorAll('.export-card');
+        
+        exportCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-3px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    });
+</script>
+{% endblock %} 

@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    
+    <!-- SEO Meta Tags -->
+    <title>{% block title %}Judge Dashboard - Awards Ceremony Management System{% endblock %}</title>
+    <meta name="description" content="{% block description %}Judge dashboard for awards ceremony management platform.{% endblock %}">
+    <meta name="keywords" content="{% block keywords %}judge, awards, ceremony, nominations, scoring{% endblock %}">
+    <meta name="author" content="Awards Ceremony Team">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    <!-- Additional CSS -->
+    {% block extra_css %}
+<style>
+
+/* Judge Navigation Styles - High Specificity */
+body .judge-navbar,
+html body .judge-navbar,
+.judge-navbar,
+.navbar.judge-navbar,
+.navbar.navbar-expand-lg.judge-navbar,
+.navbar.navbar-expand-lg.navbar-dark.judge-navbar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #334155 50%, #475569 75%, #64748b 100%) !important;
+    border-bottom: 6px solid #1e40af !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6) !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 9999 !important;
+    min-height: 90px !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    position: relative !important;
+    overflow: visible !important;
+    padding: 0.5rem 0 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Add animated background elements */
+.judge-navbar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(37, 99, 235, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 40% 80%, rgba(29, 78, 216, 0.2) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.judge-navbar .container {
+    position: relative;
+    z-index: 2;
+}
+
+.judge-navbar .navbar-brand {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+    font-size: 1.8rem !important;
+    padding: 1rem 2rem !important;
+    border-radius: 15px !important;
+    transition: all 0.3s ease !important;
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.6) !important;
+    background: linear-gradient(45deg, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.2)) !important;
+    border: 3px solid rgba(255, 255, 255, 0.3) !important;
+    backdrop-filter: blur(15px) !important;
+    -webkit-backdrop-filter: blur(15px) !important;
+    letter-spacing: 1px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 200px !important;
+    height: 60px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.judge-navbar .navbar-brand i {
+    color: #fbbf24 !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;
+    font-size: 1.8rem !important;
+}
+
+.judge-navbar .navbar-brand:hover {
+    color: #fbbf24 !important;
+    transform: scale(1.08) !important;
+    transition: all 0.3s ease !important;
+    background: rgba(255, 255, 255, 0.15) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3) !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.judge-navbar .nav-link {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    padding: 1rem 1.5rem !important;
+    border-radius: 12px !important;
+    margin: 0 0.5rem !important;
+    transition: all 0.3s ease !important;
+    position: relative !important;
+    font-size: 1.1rem !important;
+    white-space: nowrap !important;
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.5) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 2px solid rgba(255, 255, 255, 0.2) !important;
+    backdrop-filter: blur(15px) !important;
+    -webkit-backdrop-filter: blur(15px) !important;
+    letter-spacing: 0.5px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.judge-navbar .nav-link:hover {
+    color: #ffffff !important;
+    background: linear-gradient(45deg, rgba(59, 130, 246, 0.3), rgba(37, 99, 235, 0.3)) !important;
+    transform: translateY(-3px) scale(1.05) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4) !important;
+    border-color: rgba(255, 255, 255, 0.5) !important;
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.7) !important;
+    font-weight: 900 !important;
+}
+
+.judge-navbar .nav-link.active {
+    background: linear-gradient(45deg, #2563eb, #1d4ed8) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.6) !important;
+    border: 2px solid rgba(255, 255, 255, 0.4) !important;
+    animation: judgeNavPulse 2s infinite !important;
+    font-weight: 800 !important;
+    transform: scale(1.05) !important;
+}
+
+.judge-navbar .nav-link .nav-icon {
+    margin-right: 0.5rem;
+    font-size: 1.2rem;
+    color: #fbbf24 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+    transition: all 0.3s ease !important;
+}
+
+.judge-navbar .nav-link:hover .nav-icon {
+    transform: scale(1.1) !important;
+    color: #f59e0b !important;
+}
+
+/* Navigation spacing and alignment */
+.judge-navbar .navbar-nav {
+    gap: 1rem;
+    align-items: center;
+    margin: 0;
+    padding: 0.5rem 0;
+}
+
+.judge-navbar .navbar-nav .nav-item {
+    margin: 0 0.25rem;
+}
+
+.judge-navbar .navbar-nav .nav-link {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 140px !important;
+    height: 50px !important;
+    text-align: center !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+/* Ensure icons are always visible */
+.judge-navbar .nav-link i,
+.judge-navbar .nav-link .nav-icon {
+    display: inline-block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    margin-right: 0.5rem !important;
+    font-size: 1.2rem !important;
+    color: #fbbf24 !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Enhanced text visibility */
+.judge-navbar .nav-link span,
+.judge-navbar .nav-link {
+    display: inline-block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    color: #ffffff !important;
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.5) !important;
+    font-weight: 800 !important;
+}
+
+/* Enhanced spacing for better visibility */
+.judge-navbar .nav-item {
+    margin: 0 0.25rem;
+}
+
+.judge-navbar .nav-link {
+    margin: 0 0.25rem !important;
+    padding: 0.75rem 1.25rem !important;
+    min-width: 120px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.judge-navbar .container {
+    padding: 0.5rem 1rem;
+}
+
+.judge-navbar .nav-item {
+    display: flex;
+    align-items: center;
+}
+
+
+
+.judge-navbar .navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.judge-navbar .navbar-toggler:focus {
+    box-shadow: 0 0 0 0.2rem rgba(231, 76, 60, 0.25);
+}
+
+.judge-navbar .dropdown-menu {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #2563eb 100%);
+    border: 2px solid #1e40af;
+    box-shadow: 0 8px 32px rgba(30, 58, 138, 0.4);
+}
+
+.judge-navbar .dropdown-item {
+    color: rgba(255, 255, 255, 0.9);
+    transition: all 0.3s ease;
+}
+
+.judge-navbar .dropdown-item:hover {
+    background: rgba(59, 130, 246, 0.3);
+    color: #fff;
+    transform: translateX(5px);
+    transition: all 0.3s ease;
+}
+
+.judge-navbar .dropdown-divider {
+    border-color: #2563eb;
+    margin: 0.5rem 0;
+}
+
+/* Notification badge */
+.judge-navbar .notification-badge {
+    position: absolute;
+    top: -0.25rem;
+    right: -0.25rem;
+    background: linear-gradient(45deg, #ef4444, #dc2626);
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    box-shadow: 0 4px 8px rgba(239, 68, 68, 0.5);
+    animation: pulse 2s infinite;
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    z-index: 10;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Judge Panel Dropdown Styles */
+.judge-navbar .dropdown-menu {
+    min-width: 280px;
+    padding: 0.5rem 0;
+    border-radius: 12px;
+    border: 2px solid #1e40af;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* Enhanced Judge Panel Dropdown */
+.judge-navbar .nav-item.dropdown:nth-child(4) .nav-link {
+    background: linear-gradient(45deg, #2563eb, #1d4ed8);
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-weight: 600;
+}
+
+.judge-navbar .nav-item.dropdown:nth-child(4) .nav-link:hover {
+    background: linear-gradient(45deg, #1d4ed8, #1e3a8a);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+}
+
+.judge-navbar .dropdown-item {
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    border-radius: 0;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.judge-navbar .dropdown-item:hover {
+    background: linear-gradient(45deg, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.2));
+    color: #fff;
+    transform: translateX(5px);
+}
+
+.judge-navbar .dropdown-item.active {
+    background: linear-gradient(45deg, #2563eb, #1d4ed8);
+    color: #fff;
+    font-weight: 600;
+}
+
+.judge-navbar .dropdown-item .badge {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.7rem;
+    padding: 0.25rem 0.5rem;
+}
+
+.judge-navbar .dropdown-divider {
+    margin: 0.5rem 0;
+    border-color: #2563eb;
+}
+
+/* Judge Panel dropdown animation */
+.judge-navbar .dropdown-menu.show {
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 991.98px) {
+    .judge-navbar .nav-link {
+        margin: 0.25rem 0;
+        text-align: left;
+    }
+    
+    .judge-navbar .navbar-nav {
+        padding: 1rem 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .judge-navbar .nav-link {
+        padding: 0.5rem 0.75rem !important;
+        font-size: 0.9rem;
+        margin: 0.25rem 0;
+    }
+    
+    .judge-navbar .navbar-nav {
+        gap: 0.25rem;
+    }
+    
+    .judge-navbar .nav-item {
+        width: 100%;
+    }
+    
+    .judge-navbar .nav-link {
+        width: 100%;
+        text-align: left;
+    }
+}
+
+/* Override any conflicting navbar styles */
+.navbar-custom,
+.navbar-dark,
+.navbar {
+    background: none !important;
+}
+
+/* Animation for active link */
+@keyframes judgeNavPulse {
+    0% { 
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+        transform: scale(1);
+    }
+    50% { 
+        box-shadow: 0 2px 12px rgba(37, 99, 235, 0.5);
+        transform: scale(1.02);
+    }
+    100% { 
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+        transform: scale(1);
+    }
+}
+
+/* Pulse animation for notification badges */
+@keyframes pulse {
+    0% { 
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% { 
+        transform: scale(1.15);
+        opacity: 1;
+    }
+    100% { 
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.judge-navbar .nav-link.active {
+    animation: judgeNavPulse 2s infinite;
+}
+
+/* Enhanced dropdown styling */
+.judge-navbar .dropdown-menu {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #2563eb 100%) !important;
+    border: 2px solid #1e40af !important;
+    box-shadow: 0 12px 40px rgba(30, 58, 138, 0.6) !important;
+    backdrop-filter: blur(15px) !important;
+    -webkit-backdrop-filter: blur(15px) !important;
+    border-radius: 16px !important;
+    margin-top: 0.75rem !important;
+    padding: 0.75rem !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.judge-navbar .dropdown-menu::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 30% 30%, rgba(59, 130, 246, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 70% 70%, rgba(37, 99, 235, 0.15) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.judge-navbar .dropdown-menu > * {
+    position: relative;
+    z-index: 2;
+}
+
+.judge-navbar .dropdown-item {
+    color: #ffffff !important;
+    transition: all 0.3s ease !important;
+    border-radius: 8px !important;
+    margin: 0.25rem !important;
+    font-weight: 600 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.judge-navbar .dropdown-item:hover {
+    background: rgba(59, 130, 246, 0.4) !important;
+    color: #ffffff !important;
+    transform: translateX(8px) !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.judge-navbar .dropdown-item.active {
+    background: linear-gradient(45deg, #2563eb, #1d4ed8) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4) !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.judge-navbar .dropdown-item-text {
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+    transition: all 0.3s ease !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 8px !important;
+    padding: 0.75rem !important;
+    margin: 0.25rem !important;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.judge-navbar .badge {
+    font-weight: 700 !important;
+    font-size: 0.75rem !important;
+    padding: 0.4rem 0.6rem !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Enhanced blue theme animations */
+@keyframes blueGlow {
+    0% {
+        box-shadow: 0 6px 20px rgba(30, 58, 138, 0.4);
+    }
+    50% {
+        box-shadow: 0 6px 25px rgba(59, 130, 246, 0.6);
+    }
+    100% {
+        box-shadow: 0 6px 20px rgba(30, 58, 138, 0.4);
+    }
+}
+
+.judge-navbar {
+    animation: blueGlow 3s ease-in-out infinite;
+}
+
+/* Enhanced active state with blue theme */
+.judge-navbar .nav-link.active {
+    background: linear-gradient(45deg, #1e40af, #3b82f6) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.6) !important;
+    border: 2px solid rgba(255, 255, 255, 0.4) !important;
+    animation: judgeNavPulse 2s infinite !important;
+    font-weight: 800 !important;
+    transform: scale(1.05) !important;
+}
+
+/* Ensure all navigation elements are fully visible */
+.judge-navbar * {
+    opacity: 1 !important;
+}
+
+.judge-navbar .nav-link,
+.judge-navbar .navbar-brand,
+.judge-navbar .dropdown-item,
+.judge-navbar .dropdown-item-text {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Enhanced visibility for all navigation text */
+.judge-navbar .nav-link,
+.judge-navbar .navbar-brand,
+.judge-navbar .dropdown-item,
+.judge-navbar .dropdown-item-text {
+    color: #ffffff !important;
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.5) !important;
+    font-weight: 800 !important;
+    font-size: 1.1rem !important;
+    letter-spacing: 0.5px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Ensure proper contrast for all elements */
+.judge-navbar .nav-link:hover,
+.judge-navbar .navbar-brand:hover,
+.judge-navbar .dropdown-item:hover {
+    color: #ffffff !important;
+    opacity: 1 !important;
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.7) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* Enhanced icon visibility */
+.judge-navbar .nav-icon {
+    font-size: 1.3rem !important;
+    color: #fbbf24 !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;
+    margin-right: 0.75rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.judge-navbar .nav-link:hover .nav-icon {
+    color: #f59e0b !important;
+    transform: scale(1.1) !important;
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* Enhanced navbar brand visibility */
+.judge-navbar .navbar-brand {
+    font-size: 1.8rem !important;
+    font-weight: 900 !important;
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.6) !important;
+    letter-spacing: 1px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.judge-navbar .navbar-brand i {
+    font-size: 2rem !important;
+    color: #fbbf24 !important;
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.7) !important;
+    margin-right: 0.75rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Enhanced dropdown visibility */
+.judge-navbar .dropdown-item {
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;
+    padding: 1rem 1.5rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.judge-navbar .dropdown-item-text {
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;
+    padding: 1rem 1.5rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    color: #ffffff !important;
+}
+
+/* Enhanced notification badge visibility */
+.judge-navbar .notification-badge {
+    background: linear-gradient(45deg, #ef4444, #dc2626) !important;
+    color: #ffffff !important;
+    font-weight: 900 !important;
+    font-size: 0.9rem !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+    border: 3px solid #ffffff !important;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.6) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 1000 !important;
+}
+
+/* Enhanced dropdown menu visibility */
+.judge-navbar .dropdown-menu {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #2563eb 100%) !important;
+    border: 3px solid #1e40af !important;
+    box-shadow: 0 15px 50px rgba(30, 58, 138, 0.8) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-radius: 20px !important;
+    margin-top: 1rem !important;
+    padding: 1rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Force visibility for all navbar elements */
+.judge-navbar * {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
+/* Enhanced active state visibility */
+.judge-navbar .nav-link.active {
+    background: linear-gradient(45deg, #2563eb, #1d4ed8) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.8) !important;
+    border: 3px solid rgba(255, 255, 255, 0.5) !important;
+    font-weight: 900 !important;
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.7) !important;
+    transform: scale(1.05) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* ULTIMATE OVERRIDE - Force visibility for all navbar elements */
+.judge-navbar,
+.judge-navbar *,
+.judge-navbar .navbar-brand,
+.judge-navbar .nav-link,
+.judge-navbar .nav-item,
+.judge-navbar .navbar-nav,
+.judge-navbar .dropdown-menu,
+.judge-navbar .dropdown-item,
+.judge-navbar .dropdown-item-text,
+.judge-navbar .notification-badge,
+.judge-navbar .nav-icon,
+.judge-navbar i,
+.judge-navbar span,
+.judge-navbar a {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+    color: #ffffff !important;
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.8) !important;
+    font-weight: 800 !important;
+    font-size: 1.1rem !important;
+    z-index: 10000 !important;
+    position: relative !important;
+    pointer-events: auto !important;
+}
+
+/* Force specific visibility for navigation links */
+.judge-navbar .nav-link {
+    background: rgba(255, 255, 255, 0.15) !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    padding: 1rem 1.5rem !important;
+    margin: 0 0.5rem !important;
+    border-radius: 12px !important;
+    min-width: 140px !important;
+    height: 50px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    font-size: 1.1rem !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.8) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 10001 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    position: relative !important;
+    text-decoration: none !important;
+}
+
+/* Force visibility for icons */
+.judge-navbar .nav-link i,
+.judge-navbar .nav-icon,
+.judge-navbar i {
+    color: #fbbf24 !important;
+    font-size: 1.3rem !important;
+    margin-right: 0.5rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: inline-block !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8) !important;
+}
+
+/* Force visibility for navbar brand */
+.judge-navbar .navbar-brand {
+    font-size: 1.8rem !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.8) !important;
+    background: rgba(59, 130, 246, 0.3) !important;
+    border: 3px solid rgba(255, 255, 255, 0.4) !important;
+    padding: 1rem 2rem !important;
+    border-radius: 15px !important;
+    min-width: 200px !important;
+    height: 60px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 10002 !important;
+}
+
+/* Force visibility for dropdown menus */
+.judge-navbar .dropdown-menu {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #2563eb 100%) !important;
+    border: 3px solid #1e40af !important;
+    box-shadow: 0 15px 50px rgba(30, 58, 138, 0.8) !important;
+    border-radius: 20px !important;
+    padding: 1rem !important;
+    margin-top: 1rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 10003 !important;
+}
+
+/* Force visibility for dropdown items */
+.judge-navbar .dropdown-item,
+.judge-navbar .dropdown-item-text {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 1rem !important;
+    padding: 1rem 1.5rem !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 8px !important;
+    margin: 0.25rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+}
+
+/* Force visibility for notification badges */
+.judge-navbar .notification-badge {
+    background: linear-gradient(45deg, #ef4444, #dc2626) !important;
+    color: #ffffff !important;
+    font-weight: 900 !important;
+    font-size: 0.9rem !important;
+    border: 3px solid #ffffff !important;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.8) !important;
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: absolute !important;
+    top: -0.25rem !important;
+    right: -0.25rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 10004 !important;
+}
+
+/* Override any conflicting styles */
+* {
+    box-sizing: border-box;
+}
+
+/* Ensure the navbar container is visible */
+.judge-navbar .container {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+    position: relative !important;
+    z-index: 10005 !important;
+}
+
+/* Ensure navbar collapse is visible */
+.judge-navbar .navbar-collapse {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: flex !important;
+    position: relative !important;
+    z-index: 10006 !important;
+}
+
+/* Ensure navbar nav is visible */
+.judge-navbar .navbar-nav {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 1rem !important;
+    margin: 0 !important;
+    padding: 0.5rem 0 !important;
+    position: relative !important;
+    z-index: 10007 !important;
+}
+
+/* CRITICAL: Ensure all navigation links are clickable */
+.judge-navbar .nav-link,
+.judge-navbar .dropdown-item {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+}
+
+/* Ensure no overlapping elements block navigation */
+.judge-navbar .nav-item {
+    position: relative !important;
+    z-index: 10008 !important;
+}
+
+.judge-navbar .nav-link {
+    position: relative !important;
+    z-index: 10009 !important;
+}
+</style>
+{% endblock %}
+</head>
+<body>
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {% if message.tags == 'error' %}
+                        <i class="fas fa-times-circle me-2"></i>
+                    {% elif message.tags == 'success' %}
+                        <i class="fas fa-check-circle me-2"></i>
+                    {% elif message.tags == 'warning' %}
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                    {% else %}
+                        <i class="fas fa-info-circle me-2"></i>
+                    {% endif %}
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+    {% block judge_content %}{% endblock %}
+</main>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Force visibility of all navbar elements
+    function forceNavbarVisibility() {
+        const navbar = document.querySelector('.judge-navbar');
+        if (navbar) {
+            navbar.style.opacity = '1';
+            navbar.style.visibility = 'visible';
+            navbar.style.display = 'block';
+            navbar.style.zIndex = '9999';
+            
+            // Force visibility of all child elements
+            const allElements = navbar.querySelectorAll('*');
+            allElements.forEach(element => {
+                element.style.opacity = '1';
+                element.style.visibility = 'visible';
+                element.style.display = element.tagName === 'UL' ? 'flex' : 'block';
+                if (element.tagName === 'A') {
+                    element.style.color = '#ffffff';
+                    element.style.textShadow = '0 3px 6px rgba(0, 0, 0, 0.8)';
+                    element.style.fontWeight = '800';
+                    element.style.pointerEvents = 'auto';
+                    element.style.cursor = 'pointer';
+                }
+                if (element.tagName === 'I') {
+                    element.style.color = '#fbbf24';
+                    element.style.fontSize = '1.3rem';
+                }
+            });
+        }
+    }
+    
+    // Call immediately
+    forceNavbarVisibility();
+    
+    // Call again after a short delay to ensure it takes effect
+    setTimeout(forceNavbarVisibility, 100);
+    setTimeout(forceNavbarVisibility, 500);
+    setTimeout(forceNavbarVisibility, 1000);
+    
+    // Highlight current active navigation item
+    const currentPath = window.location.pathname;
+    const navLinks = document.querySelectorAll('.judge-navbar .nav-link');
+    
+    navLinks.forEach(link => {
+        if (link.getAttribute('href') === currentPath) {
+            link.classList.add('active');
+        }
+    });
+    
+
+    
+    // Judge Panel Dropdown functionality
+    const judgePanelDropdown = document.getElementById('judgePanelDropdown');
+    if (judgePanelDropdown) {
+        judgePanelDropdown.addEventListener('click', function(e) {
+            e.preventDefault();
+            const dropdownMenu = this.nextElementSibling;
+            dropdownMenu.classList.toggle('show');
+        });
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!judgePanelDropdown.contains(e.target)) {
+                const dropdownMenu = judgePanelDropdown.nextElementSibling;
+                dropdownMenu.classList.remove('show');
+            }
+        });
+    }
+    
+    // Simple navigation link logging
+    console.log('Navigation links found:', document.querySelectorAll('.judge-navbar .nav-link').length);
+    const allNavLinks = document.querySelectorAll('.judge-navbar .nav-link');
+    allNavLinks.forEach((link, index) => {
+        console.log(`Link ${index}:`, link.href, link.textContent.trim());
+    });
+    
+    // Highlight active dropdown item based on current page
+    const dropdownItems = document.querySelectorAll('.judge-navbar .dropdown-item');
+    dropdownItems.forEach(item => {
+        const href = item.getAttribute('href');
+        if (href && (currentPath.includes(href.split('?')[0]) || 
+            (window.location.search && href.includes(window.location.search)))) {
+            item.classList.add('active');
+        }
+    });
+    
+
+    
+    // Show notification toast if there are pending nominations
+    const pendingCount = parseInt('{{ total_pending|default:0 }}');
+    const dashboardUrl = '{% url "authentication:judge_dashboard" %}?filter=pending';
+    
+    if (pendingCount > 0) {
+        const toast = document.createElement('div');
+        toast.className = 'toast position-fixed top-0 end-0 m-3';
+        toast.innerHTML = `
+            <div class="toast-header bg-warning text-dark">
+                <i class="fas fa-bell me-2"></i>
+                <strong class="me-auto">Pending Reviews</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body">
+                You have ${pendingCount} nomination(s) waiting for your review.
+                <a href="${dashboardUrl}" class="btn btn-sm btn-warning ms-2">
+                    Review Now
+                </a>
+            </div>
+        `;
+        document.body.appendChild(toast);
+        new bootstrap.Toast(toast, { delay: 5000 }).show();
+    }
+    
+    // Add smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+    
+    // Simple navigation interactions
+    navLinks.forEach(link => {
+        link.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+        
+        link.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+    
+    // Simple navigation click handler
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.judge-navbar .nav-link')) {
+            const link = e.target.closest('.judge-navbar .nav-link');
+            console.log('Navigation click detected:', link.href);
+            
+            // Show loading indicator for valid navigation links
+            if (link.href && !link.href.includes('#')) {
+                console.log('Valid navigation link clicked, proceeding to:', link.href);
+                
+                // Show loading indicator
+                const loadingIndicator = document.querySelector('.loading-indicator');
+                if (loadingIndicator) {
+                    loadingIndicator.style.transform = 'translateX(0)';
+                    setTimeout(() => {
+                        loadingIndicator.style.transform = 'translateX(100%)';
+                    }, 100);
+                }
+                
+                // Allow normal navigation - don't prevent default
+            }
+        }
+    });
+    
+    // Hide loading indicator when page is fully loaded
+    window.addEventListener('load', function() {
+        const loadingIndicator = document.querySelector('.loading-indicator');
+        if (loadingIndicator) {
+            loadingIndicator.style.transform = 'translateX(100%)';
+        }
+    });
+});   
+</script>
+{% endblock %}
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    
+
+    
+    <!-- Navigation Debug Script -->
+    <script>
+        // Simple navigation debugging
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('=== NAVIGATION DEBUG ===');
+            
+            // Check all navigation links
+            const navLinks = document.querySelectorAll('.judge-navbar .nav-link');
+            console.log('Found', navLinks.length, 'navigation links');
+            
+            navLinks.forEach((link, index) => {
+                console.log(`Link ${index + 1}:`, {
+                    text: link.textContent.trim(),
+                    href: link.href,
+                    hasOnClick: !!link.onclick,
+                    pointerEvents: window.getComputedStyle(link).pointerEvents,
+                    cursor: window.getComputedStyle(link).cursor,
+                    zIndex: window.getComputedStyle(link).zIndex
+                });
+                
+                // Test click functionality
+                link.addEventListener('click', function(e) {
+                    console.log('✅ Link clicked:', this.textContent.trim(), '->', this.href);
+                    
+                    // For valid navigation links, allow normal behavior
+                    if (this.href && this.href !== '#' && !this.href.includes('javascript:')) {
+                        console.log('✅ Allowing navigation to:', this.href);
+                        // Don't prevent default - let it navigate
+                    } else {
+                        console.log('❌ Invalid link, preventing navigation');
+                        e.preventDefault();
+                    }
+                });
+            });
+            
+            // Check dropdown items
+            const dropdownItems = document.querySelectorAll('.judge-navbar .dropdown-item');
+            console.log('Found', dropdownItems.length, 'dropdown items');
+            
+            dropdownItems.forEach((item, index) => {
+                console.log(`Dropdown Item ${index + 1}:`, {
+                    text: item.textContent.trim(),
+                    href: item.href
+                });
+            });
+        });
+    </script>
+    
+    <!-- Additional JS -->
+    {% block additional_js %}{% endblock %}
+
+</body>
+</html> 

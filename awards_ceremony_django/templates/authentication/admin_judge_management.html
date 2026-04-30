@@ -1,0 +1,549 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Judge Management - Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    .judge-management {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+    
+    .management-header {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .management-title {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    .management-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        margin-bottom: 0;
+    }
+    
+    .stats-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .stats-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+        margin-bottom: 15px;
+    }
+    
+    .stats-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+    
+    .stats-label {
+        font-size: 0.9rem;
+        color: #718096;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .judge-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .judge-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .judge-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 24px;
+        margin-bottom: 15px;
+    }
+    
+    .judge-name {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+    
+    .judge-email {
+        font-size: 0.9rem;
+        color: #718096;
+        margin-bottom: 15px;
+    }
+    
+    .progress-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: #e2e8f0;
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+    
+    .progress-excellent {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+    
+    .progress-good {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .progress-average {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .progress-poor {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+    }
+    
+    .assignment-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .nomination-item {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .nomination-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+    
+    .nomination-details {
+        font-size: 0.9rem;
+        color: #718096;
+        margin-bottom: 10px;
+    }
+    
+    .assign-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 16px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .assign-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    .remove-btn {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .remove-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+    }
+    
+    .remove-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    
+    .performance-indicator {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+    
+    .performance-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+    
+    .performance-excellent {
+        background: #43e97b;
+    }
+    
+    .performance-good {
+        background: #4facfe;
+    }
+    
+    .performance-average {
+        background: #f093fb;
+    }
+    
+    .performance-poor {
+        background: #ff6b6b;
+    }
+    
+    @media (max-width: 768px) {
+        .management-title {
+            font-size: 2rem;
+        }
+        
+        .stats-value {
+            font-size: 1.5rem;
+        }
+        
+        .judge-card {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="judge-management">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="management-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="management-title">
+                        <i class="fas fa-gavel me-3"></i>Judge Management
+                    </h1>
+                    <p class="management-subtitle">
+                        Manage judge panel, assign nominations, and track performance metrics
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{% url 'admin:auth_user_add' %}" class="btn btn-light btn-lg">
+                        <i class="fas fa-plus me-2"></i>Add Judge
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row">
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="fas fa-gavel"></i>
+                    </div>
+                    <div class="stats-value">{{ total_judges }}</div>
+                    <div class="stats-label">Total Judges</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="stats-value">{{ total_assigned }}</div>
+                    <div class="stats-label">Assigned Nominations</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stats-value">{{ total_completed }}</div>
+                    <div class="stats-label">Completed Reviews</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stats-value">{{ unassigned_nominations.count }}</div>
+                    <div class="stats-label">Pending Assignment</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Judge Panel -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="judge-card">
+                    <h3 class="mb-4">
+                        <i class="fas fa-users me-2 text-primary"></i>
+                        Judge Panel Performance
+                    </h3>
+                    
+                    {% for judge_stat in judge_stats %}
+                    <div class="row align-items-center mb-4">
+                        <div class="col-md-3">
+                            <div class="judge-avatar">
+                                {{ judge_stat.judge.get_full_name|default:judge_stat.judge.username|make_list|first|upper }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="judge-name">{{ judge_stat.judge.get_full_name|default:judge_stat.judge.username }}</div>
+                            <div class="judge-email">{{ judge_stat.judge.email }}</div>
+                            
+                            <div class="performance-indicator">
+                                <div class="performance-dot 
+                                    {% if judge_stat.completion_rate >= 80 %}performance-excellent
+                                    {% elif judge_stat.completion_rate >= 60 %}performance-good
+                                    {% elif judge_stat.completion_rate >= 40 %}performance-average
+                                    {% else %}performance-poor{% endif %}">
+                                </div>
+                                <span class="small">
+                                    {% if judge_stat.completion_rate >= 80 %}Excellent Performance
+                                    {% elif judge_stat.completion_rate >= 60 %}Good Performance
+                                    {% elif judge_stat.completion_rate >= 40 %}Average Performance
+                                    {% else %}Needs Improvement{% endif %}
+                                </span>
+                            </div>
+                            
+                            <div class="progress-bar">
+                                <div class="progress-fill 
+                                    {% if judge_stat.completion_rate >= 80 %}progress-excellent
+                                    {% elif judge_stat.completion_rate >= 60 %}progress-good
+                                    {% elif judge_stat.completion_rate >= 40 %}progress-average
+                                    {% else %}progress-poor{% endif %}"
+                                     style="width: {{ judge_stat.completion_rate }}%">
+                                </div>
+                            </div>
+                            
+                            <small class="text-muted">
+                                {{ judge_stat.completed_scores }} of {{ judge_stat.assigned_nominations }} completed 
+                                ({{ judge_stat.completion_rate|floatformat:1 }}%)
+                            </small>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <div class="h5 mb-0 text-primary">{{ judge_stat.assigned_nominations }}</div>
+                                    <small class="text-muted">Assigned</small>
+                                </div>
+                                <div class="col-6">
+                                    <div class="h5 mb-0 text-success">{{ judge_stat.completed_scores }}</div>
+                                    <small class="text-muted">Completed</small>
+                                </div>
+                            </div>
+                            {% if judge_stat.pending_scores > 0 %}
+                            <div class="mt-2">
+                                <span class="badge bg-warning">{{ judge_stat.pending_scores }} Pending</span>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Remove Judge Button -->
+                            <div class="mt-3">
+                                <form method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to remove this judge from the panel?')">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="remove_judge">
+                                    <input type="hidden" name="judge_id" value="{{ judge_stat.judge.id }}">
+                                    <button type="submit" class="remove-btn" 
+                                            {% if judge_stat.completed_scores > 0 %}disabled title="Cannot remove judge with completed assignments"{% endif %}>
+                                        <i class="fas fa-user-minus"></i> Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-gavel fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No judges found. Add judges to start managing the panel.</p>
+                        <a href="{% url 'admin:auth_user_add' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add First Judge
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Assignment Panel -->
+            <div class="col-lg-4">
+                <div class="assignment-card">
+                    <h3 class="mb-4">
+                        <i class="fas fa-tasks me-2 text-success"></i>
+                        Pending Assignments
+                    </h3>
+                    
+                    {% for nomination in unassigned_nominations %}
+                    <div class="nomination-item">
+                        <div class="nomination-title">{{ nomination.award_name }}</div>
+                        <div class="nomination-details">
+                            <strong>Nominee:</strong> {{ nomination.nominee.get_full_name|default:nomination.nominee.username }}<br>
+                            <strong>Category:</strong> {{ nomination.category.name }}<br>
+                            <strong>Ceremony:</strong> {{ nomination.ceremony.name }}
+                        </div>
+                        
+                        <form method="POST" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="assign">
+                            <input type="hidden" name="nomination_id" value="{{ nomination.id }}">
+                            <select name="judge_id" class="form-select form-select-sm d-inline-block w-auto me-2" required>
+                                <option value="">Select Judge</option>
+                                {% for judge_stat in judge_stats %}
+                                <option value="{{ judge_stat.judge.id }}">
+                                    {{ judge_stat.judge.get_full_name|default:judge_stat.judge.username }}
+                                    ({{ judge_stat.pending_scores }} pending)
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="assign-btn">
+                                <i class="fas fa-user-plus"></i> Assign
+                            </button>
+                        </form>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                        <p class="text-muted">All nominations have been assigned to judges!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="row">
+            <div class="col-12">
+                <div class="judge-card">
+                    <h3 class="mb-4">
+                        <i class="fas fa-chart-bar me-2 text-info"></i>
+                        Performance Metrics
+                    </h3>
+                    
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="h3 text-primary">{{ total_judges }}</div>
+                                <small class="text-muted">Active Judges</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="h3 text-success">{{ total_completed }}</div>
+                                <small class="text-muted">Completed Reviews</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="h3 text-warning">{{ total_assigned|add:"-"|add:total_completed|add:"0" }}</div>
+                                <small class="text-muted">Pending Reviews</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="h3 text-info">
+                                    {{ completion_rate|floatformat:1 }}%
+                                </div>
+                                <small class="text-muted">Completion Rate</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-refresh assignment panel every 30 seconds
+    setInterval(function() {
+        location.reload();
+    }, 30000);
+    
+    // Form validation for judge assignment
+    const assignmentForms = document.querySelectorAll('form[method="POST"]');
+    assignmentForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const judgeSelect = form.querySelector('select[name="judge_id"]');
+            if (judgeSelect && !judgeSelect.value) {
+                e.preventDefault();
+                alert('Please select a judge to assign.');
+                return;
+            }
+        });
+    });
+    
+    // Enhanced remove judge confirmation
+    const removeForms = document.querySelectorAll('form[action*="remove_judge"]');
+    removeForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const judgeName = form.closest('.row').querySelector('.judge-name').textContent;
+            const confirmed = confirm(`Are you sure you want to remove ${judgeName} from the judge panel? This action cannot be undone.`);
+            if (!confirmed) {
+                e.preventDefault();
+                return;
+            }
+        });
+    });
+    
+    // Disable remove buttons for judges with assignments
+    const removeButtons = document.querySelectorAll('.remove-btn');
+    removeButtons.forEach(button => {
+        if (button.disabled) {
+            button.style.opacity = '0.6';
+            button.style.cursor = 'not-allowed';
+        }
+    });
+});
+</script>
+{% endblock %} 

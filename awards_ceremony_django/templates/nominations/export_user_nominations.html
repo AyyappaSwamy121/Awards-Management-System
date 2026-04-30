@@ -1,0 +1,102 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Export My Nominations - Awards Ceremony Management System{% endblock %}
+
+{% block description %}Export your nominations in various formats.{% endblock %}
+
+{% block content %}
+<div class="export-container">
+    <!-- Header Section -->
+    <div class="export-header">
+        <h1>
+            <i class="fas fa-download me-3"></i>
+            Export My Nominations
+        </h1>
+        <p class="lead">
+            Download your nominations in various formats for your records.
+        </p>
+    </div>
+
+    <!-- Export Options -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-csv me-2"></i>
+                        CSV Export
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        Export your nominations as a CSV file that can be opened in Excel, Google Sheets, or any spreadsheet application.
+                    </p>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success me-2"></i>Compatible with Excel and Google Sheets</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Includes all nomination details</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Easy to analyze and filter</li>
+                    </ul>
+                    <a href="{% url 'nominations:export_user_nominations' %}?format=csv" class="btn btn-success w-100">
+                        <i class="fas fa-download me-2"></i>Download CSV
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-code me-2"></i>
+                        JSON Export
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        Export your nominations as a JSON file for programmatic access or data integration.
+                    </p>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success me-2"></i>Structured data format</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Easy to parse programmatically</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Complete nomination data</li>
+                    </ul>
+                    <a href="{% url 'nominations:export_user_nominations' %}?format=json" class="btn btn-info w-100">
+                        <i class="fas fa-code me-2"></i>Download JSON
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Information -->
+    <div class="alert alert-info mt-4">
+        <div class="d-flex align-items-start">
+            <i class="fas fa-info-circle me-3 mt-1 text-primary"></i>
+            <div>
+                <h6 class="alert-heading mb-2">
+                    <i class="fas fa-shield-alt me-1"></i>
+                    Export Information
+                </h6>
+                <p class="mb-2">
+                    <strong>🔒 Your exported data will only include your own nominations to maintain privacy and data integrity.</strong>
+                </p>
+                <p class="mb-0 small text-muted">
+                    The exported files will contain all nomination details including status, payment information, 
+                    and submission dates. Files are automatically named with your username and current date.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="export-actions mt-4">
+        <a href="{% url 'nominations:my_nominations' %}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left me-2"></i>Back to My Nominations
+        </a>
+        <a href="{% url 'ceremonies:home' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-home me-2"></i>Back to Homepage
+        </a>
+    </div>
+</div>
+{% endblock %} 

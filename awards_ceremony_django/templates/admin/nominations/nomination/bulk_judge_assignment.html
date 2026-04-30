@@ -1,0 +1,149 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block extrahead %}{{ block.super }}
+<script type="text/javascript" src="{% url 'admin:jsi18n' %}"></script>
+{{ form.media }}
+{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<link rel="stylesheet" type="text/css" href="{% static "admin/css/forms.css" %}">
+<style>
+    .judge-selection {
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #ddd;
+        padding: 10px;
+        margin: 10px 0;
+        background: #f9f9f9;
+    }
+    .judge-item {
+        margin: 5px 0;
+        padding: 5px;
+        border-bottom: 1px solid #eee;
+    }
+    .judge-item:last-child {
+        border-bottom: none;
+    }
+    .nominations-list {
+        max-height: 200px;
+        overflow-y: auto;
+        border: 1px solid #ddd;
+        padding: 10px;
+        margin: 10px 0;
+        background: #f9f9f9;
+    }
+    .nomination-item {
+        margin: 3px 0;
+        padding: 3px;
+        font-size: 0.9em;
+    }
+    .warning {
+        color: #856404;
+        background-color: #fff3cd;
+        border: 1px solid #ffeaa7;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 4px;
+    }
+    .info {
+        color: #0c5460;
+        background-color: #d1ecf1;
+        border: 1px solid #bee5eb;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
+&rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+&rsaquo; <a href="{% url 'admin:nominations_nomination_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+&rsaquo; {% if bulk_mode %}Bulk Assign Judges{% else %}Assign Multiple Judges{% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="module aligned">
+            <h2>{% if bulk_mode %}Bulk Assign Judges{% else %}Assign Multiple Judges{% endif %}</h2>
+            
+            {% if bulk_mode %}
+            <div class="info">
+                <strong>Bulk Assignment Mode:</strong> This will add the selected judges to each nomination 
+                (up to the maximum of 5 judges per nomination). Existing judge assignments will be preserved.
+            </div>
+            {% else %}
+            <div class="warning">
+                <strong>Multiple Assignment Mode:</strong> This will replace all existing judge assignments 
+                with the selected judges for each nomination.
+            </div>
+            {% endif %}
+            
+            <div class="form-row">
+                <div class="field-box">
+                    <label for="{{ form.judges.id_for_label }}">Select Judges:</label>
+                    <div class="judge-selection">
+                        {{ form.judges }}
+                        {% if form.judges.errors %}
+                        <ul class="errorlist">
+                            {% for error in form.judges.errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        <p class="help">{{ form.judges.help_text }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="field-box">
+                    <label>Selected Nominations ({{ nominations.count }}):</label>
+                    <div class="nominations-list">
+                        {% for nomination in nominations %}
+                        <div class="nomination-item">
+                            <strong>{{ nomination.award_name }}</strong> - 
+                            {{ nomination.nominee.get_full_name|default:nomination.nominee.username }} 
+                            ({{ nomination.category.name }})
+                            {% if nomination.jury_scores.exists %}
+                            <br><small>Currently has {{ nomination.jury_scores.count }} judge(s) assigned</small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="submit-row">
+                <input type="submit" name="apply" value="{% if bulk_mode %}Bulk Assign Judges{% else %}Assign Multiple Judges{% endif %}" class="default" />
+                <a href="{% url 'admin:nominations_nomination_changelist' %}" class="button cancel-link">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const judgeCheckboxes = document.querySelectorAll('input[name="judges"]');
+    const maxJudges = 5;
+    
+    judgeCheckboxes.forEach(function(checkbox) {
+        checkbox.addEventListener('change', function() {
+            const checkedBoxes = document.querySelectorAll('input[name="judges"]:checked');
+            
+            if (checkedBoxes.length > maxJudges) {
+                this.checked = false;
+                alert('You can only select up to ' + maxJudges + ' judges at a time.');
+            }
+        });
+    });
+});
+</script>
+{% endblock %} 

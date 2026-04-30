@@ -1,0 +1,417 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Import Data - Awards Ceremony{% endblock %}
+
+{% block extra_css %}
+<style>
+    .import-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .import-header {
+        background: rgba(255,255,255,0.1);
+        border-radius: 15px 15px 0 0;
+        padding: 20px;
+        color: white;
+    }
+    
+    .import-body {
+        padding: 30px;
+        background: white;
+        border-radius: 0 0 15px 15px;
+    }
+    
+    .file-upload-area {
+        border: 2px dashed #ddd;
+        border-radius: 10px;
+        padding: 40px;
+        text-align: center;
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+    }
+    
+    .file-upload-area:hover {
+        border-color: #667eea;
+        background: #f0f2ff;
+    }
+    
+    .file-upload-area.dragover {
+        border-color: #667eea;
+        background: #e8f0ff;
+        transform: scale(1.02);
+    }
+    
+    .import-type-card {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .import-type-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+    }
+    
+    .import-type-card.selected {
+        border-color: #667eea;
+        background: #f8f9ff;
+    }
+    
+    .stats-card {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .progress-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: #e9ecef;
+        overflow: hidden;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        transition: width 0.3s ease;
+    }
+    
+    .template-download {
+        background: #28a745;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 8px 15px;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: 10px;
+    }
+    
+    .template-download:hover {
+        background: #218838;
+        color: white;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card import-card">
+                <div class="import-header">
+                    <h2 class="mb-0">
+                        <i class="fas fa-upload me-2"></i>
+                        Import Data
+                    </h2>
+                    <p class="mb-0 mt-2">Import data from CSV or Excel files into the system</p>
+                </div>
+                <div class="import-body">
+                    <!-- Import Statistics -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="stats-card text-center">
+                                <h4>{{ import_stats.total_imports }}</h4>
+                                <p class="mb-0">Total Imports</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card text-center">
+                                <h4>{{ import_stats.recent_imports }}</h4>
+                                <p class="mb-0">Recent (7 days)</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card text-center">
+                                <h4>{{ import_stats.successful_imports }}</h4>
+                                <p class="mb-0">Successful</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card text-center">
+                                <h4>{{ import_stats.total_imports|add:"-"|add:import_stats.successful_imports }}</h4>
+                                <p class="mb-0">Failed</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Import Form -->
+                    <form method="post" enctype="multipart/form-data" id="importForm">
+                        {% csrf_token %}
+                        
+                        <!-- Import Type Selection -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">Select Import Type</h5>
+                            <div class="row">
+                                {% for value, label in import_types %}
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="import-type-card" data-type="{{ value }}">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="import_type" 
+                                                   id="import_type_{{ value }}" value="{{ value }}" required>
+                                            <label class="form-check-label" for="import_type_{{ value }}">
+                                                <strong>{{ label }}</strong>
+                                            </label>
+                                        </div>
+                                        <small class="text-muted">
+                                            {% if value == 'users' %}
+                                                Import user accounts and profiles
+                                            {% elif value == 'nominations' %}
+                                                Import nomination data
+                                            {% elif value == 'ceremonies' %}
+                                                Import ceremony information
+                                            {% elif value == 'categories' %}
+                                                Import award categories
+                                            {% elif value == 'judge_scores' %}
+                                                Import judge scoring data
+                                            {% endif %}
+                                        </small>
+                                        <br>
+                                        <a href="#" class="template-download" data-type="{{ value }}">
+                                            <i class="fas fa-download me-1"></i>Download Template
+                                        </a>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- File Upload Area -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">Upload File</h5>
+                            <div class="file-upload-area" id="fileUploadArea">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                <h5>Drag and drop your file here</h5>
+                                <p class="text-muted">or</p>
+                                <input type="file" name="import_file" id="importFile" 
+                                       accept=".csv,.xlsx,.xls" class="form-control" required>
+                                <p class="text-muted mt-2">
+                                    Supported formats: CSV, Excel (.xlsx, .xls)<br>
+                                    Maximum file size: 10MB
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Import Options -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">Import Options</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="update_existing" 
+                                               id="update_existing" checked>
+                                        <label class="form-check-label" for="update_existing">
+                                            Update existing records
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="skip_errors" 
+                                               id="skip_errors" checked>
+                                        <label class="form-check-label" for="skip_errors">
+                                            Skip rows with errors
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg" id="importBtn">
+                                <i class="fas fa-upload me-2"></i>
+                                Start Import
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Progress Section (Hidden by default) -->
+                    <div id="progressSection" class="mt-4" style="display: none;">
+                        <h5>Import Progress</h5>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                        </div>
+                        <p class="mt-2" id="progressText">Preparing import...</p>
+                    </div>
+
+                    <!-- Recent Imports -->
+                    <div class="mt-5">
+                        <h5>Recent Import History</h5>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>File</th>
+                                        <th>Status</th>
+                                        <th>Records</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- This would be populated with actual import history -->
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">
+                                            No recent imports found
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileUploadArea = document.getElementById('fileUploadArea');
+    const importFile = document.getElementById('importFile');
+    const importForm = document.getElementById('importForm');
+    const importBtn = document.getElementById('importBtn');
+    const progressSection = document.getElementById('progressSection');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+
+    // File upload area drag and drop
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        fileUploadArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        fileUploadArea.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        fileUploadArea.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight(e) {
+        fileUploadArea.classList.add('dragover');
+    }
+
+    function unhighlight(e) {
+        fileUploadArea.classList.remove('dragover');
+    }
+
+    fileUploadArea.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        importFile.files = files;
+    }
+
+    // Import type selection
+    document.querySelectorAll('.import-type-card').forEach(card => {
+        card.addEventListener('click', function() {
+            const radio = this.querySelector('input[type="radio"]');
+            radio.checked = true;
+            
+            // Update visual selection
+            document.querySelectorAll('.import-type-card').forEach(c => c.classList.remove('selected'));
+            this.classList.add('selected');
+        });
+    });
+
+    // Template download
+    document.querySelectorAll('.template-download').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const type = this.getAttribute('data-type');
+            downloadTemplate(type);
+        });
+    });
+
+    function downloadTemplate(type) {
+        // This would generate and download a template file
+        const templates = {
+            'users': 'username,email,first_name,last_name,role,organization,phone_number,address,is_active',
+            'nominations': 'nominee_email,award_name,ceremony_name,category_name,description,achievements,status',
+            'ceremonies': 'name,description,event_date,location,event_type,is_active',
+            'categories': 'name,description,ceremony_name,is_active',
+            'judge_scores': 'nomination_id,judge_email,total_score,comments,is_final'
+        };
+        
+        const csvContent = templates[type] || '';
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${type}_template.csv`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    }
+
+    // Form submission
+    importForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const importType = formData.get('import_type');
+        const file = formData.get('import_file');
+        
+        if (!importType || !file) {
+            alert('Please select an import type and upload a file.');
+            return;
+        }
+        
+        // Show progress
+        progressSection.style.display = 'block';
+        importBtn.disabled = true;
+        importBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Importing...';
+        
+        // Simulate progress
+        let progress = 0;
+        const progressInterval = setInterval(() => {
+            progress += Math.random() * 10;
+            if (progress > 90) progress = 90;
+            progressFill.style.width = progress + '%';
+            progressText.textContent = `Processing... ${Math.round(progress)}%`;
+        }, 200);
+        
+        // Submit form
+        fetch('', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.text())
+        .then(data => {
+            clearInterval(progressInterval);
+            progressFill.style.width = '100%';
+            progressText.textContent = 'Import completed!';
+            
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        })
+        .catch(error => {
+            clearInterval(progressInterval);
+            progressText.textContent = 'Import failed: ' + error.message;
+            importBtn.disabled = false;
+            importBtn.innerHTML = '<i class="fas fa-upload me-2"></i>Start Import';
+        });
+    });
+});
+</script>
+{% endblock %} 

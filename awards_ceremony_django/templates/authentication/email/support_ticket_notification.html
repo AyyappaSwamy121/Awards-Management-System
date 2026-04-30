@@ -1,0 +1,14 @@
+{% extends 'authentication/email/base_email_template.html' %}
+
+{% block email_title %}🆘 Support Ticket{% endblock %}
+
+{% block email_subtitle %}CSC India Awards{% endblock %}
+
+{% block content %}
+<div class="ticket-info priority-{{ ticket.priority }}">
+            <h2>{{ ticket.subject }}</h2>
+            <p><strong>Priority:</strong> <span class="badge badge-{{ ticket.priority }}">{{ ticket.priority|title }}</span></p>
+            <p><strong>Issue Type:</strong> {{ ticket.get_issue_type_display }}</p>
+            <p><strong>Status:</strong> {{ ticket.get_status_display }}</p>
+            <p><strong>Created:</strong> {{ ticket.created_at|date:"F d, Y H:i" }}</p>
+{% endblock %}

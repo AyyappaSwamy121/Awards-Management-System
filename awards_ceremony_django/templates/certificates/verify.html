@@ -1,0 +1,386 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Verify Certificate - Awards Ceremony Management System{% endblock %}
+
+{% block description %}Verify the authenticity of award certificates using multiple verification methods.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <!-- Company Logo -->
+                <div class="mb-4">
+                    <img src="{% static 'images/csclogo.png' %}" alt="CSC India Award System" class="img-fluid" style="max-height: 120px;">
+                </div>
+                
+                <h1 class="display-5 fw-bold mb-3">
+                    <i class="fas fa-certificate text-primary me-3"></i>
+                    Certificate Verification
+                </h1>
+                <p class="lead text-muted">
+                    Verify the authenticity of award certificates using multiple verification methods.
+                </p>
+                
+                <!-- User Status Indicator -->
+                {% if is_authenticated %}
+                <div class="alert alert-info d-inline-flex align-items-center" role="alert">
+                    <i class="fas fa-user-check me-2"></i>
+                    <span>Logged in as: {{ user.username }} - Enhanced features available</span>
+                </div>
+                {% else %}
+                <div class="alert alert-warning d-inline-flex align-items-center" role="alert">
+                    <i class="fas fa-user-clock me-2"></i>
+                    <span>Guest User - Basic verification features</span>
+                    <a href="{% url 'authentication:login' %}?next={{ request.path }}" class="btn btn-sm btn-outline-primary ms-3">
+                        <i class="fas fa-sign-in-alt me-1"></i>Login for Enhanced Features
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Enhanced Verification Form -->
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Verification Method Selection -->
+                        <div class="mb-4">
+                            <label for="verification_method" class="form-label fw-bold">
+                                <i class="fas fa-search me-2"></i>Verification Method
+                            </label>
+                            <select class="form-control form-select form-select-lg" id="verification_method" name="verification_method">
+                                <option value="certificate_id" selected>Certificate ID</option>
+                                <option value="email">Registered Email ID</option>
+                                <option value="phone">Phone Number</option>
+                                <option value="nominee_name">Nominee Name</option>
+                            </select>
+                            <small class="form-text text-muted">
+                                Choose how you would like to verify your certificate.
+                            </small>
+                        </div>
+
+                        <!-- Certificate ID Field -->
+                        <div class="mb-4" id="certificate_id_section">
+                            <label for="certificate_id_field" class="form-label fw-bold">
+                                <i class="fas fa-id-card me-2"></i>Certificate ID
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control form-control-lg" 
+                                id="certificate_id_field" 
+                                name="certificate_id" 
+                                placeholder="Enter certificate ID (e.g., CERT-2024-001)"
+                                value="{{ request.POST.certificate_id }}"
+                            >
+                            <div class="invalid-feedback">
+                                Please enter a valid certificate ID.
+                            </div>
+                            <small class="form-text text-muted">
+                                Certificate IDs are typically found on the certificate document or in confirmation emails.
+                            </small>
+                        </div>
+
+                        <!-- Email Field -->
+                        <div class="mb-4" id="email_section" style="display: none;">
+                            <label for="email_field" class="form-label fw-bold">
+                                <i class="fas fa-envelope me-2"></i>Registered Email ID
+                            </label>
+                            <input 
+                                type="email" 
+                                class="form-control form-control-lg" 
+                                id="email_field" 
+                                name="email" 
+                                placeholder="Enter registered email address"
+                                value="{{ request.POST.email }}"
+                            >
+                            <div class="invalid-feedback">
+                                Please enter a valid email address.
+                            </div>
+                            <small class="form-text text-muted">
+                                Enter the email address used during nomination registration.
+                            </small>
+                        </div>
+
+                        <!-- Phone Field -->
+                        <div class="mb-4" id="phone_section" style="display: none;">
+                            <label for="phone_field" class="form-label fw-bold">
+                                <i class="fas fa-phone me-2"></i>Phone Number
+                            </label>
+                            <input 
+                                type="tel" 
+                                class="form-control form-control-lg" 
+                                id="phone_field" 
+                                name="phone" 
+                                placeholder="Enter phone number"
+                                value="{{ request.POST.phone }}"
+                            >
+                            <div class="invalid-feedback">
+                                Please enter a valid phone number.
+                            </div>
+                            <small class="form-text text-muted">
+                                Enter the phone number used during nomination registration.
+                            </small>
+                        </div>
+
+                        <!-- Nominee Name Field -->
+                        <div class="mb-4" id="nominee_name_section" style="display: none;">
+                            <label for="nominee_name_field" class="form-label fw-bold">
+                                <i class="fas fa-user me-2"></i>Nominee Name
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control form-control-lg" 
+                                id="nominee_name_field" 
+                                name="nominee_name" 
+                                placeholder="Enter nominee name"
+                                value="{{ request.POST.nominee_name }}"
+                            >
+                            <div class="invalid-feedback">
+                                Please enter a valid nominee name.
+                            </div>
+                            <small class="form-text text-muted">
+                                Enter the full name of the nominee as registered.
+                            </small>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-search me-2"></i>Verify Certificate
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Verification Result -->
+            {% if verification_result %}
+                {% if verification_result.is_valid %}
+                    <div class="verification-result valid mt-5">
+                        <div class="verification-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h2 class="mb-3">Certificate Verified!</h2>
+                        <p class="lead mb-4">This certificate is authentic and valid.</p>
+                        
+                        <!-- Certificate Details -->
+                        <div class="row text-start">
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-user me-2"></i>Recipient</h5>
+                                <p class="mb-3">{{ verification_result.certificate.recipient_name }}</p>
+                                
+                                <h5><i class="fas fa-trophy me-2"></i>Award</h5>
+                                <p class="mb-3">{{ verification_result.certificate.award_title }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-calendar me-2"></i>Issue Date</h5>
+                                <p class="mb-3">{{ verification_result.certificate.created_at|date:"F d, Y" }}</p>
+                                
+                                <h5><i class="fas fa-building me-2"></i>Ceremony</h5>
+                                <p class="mb-3">{{ verification_result.certificate.ceremony_name }}</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Certificate ID Display -->
+                        <div class="mt-4">
+                            <h5><i class="fas fa-id-card me-2"></i>Certificate ID</h5>
+                            <p class="mb-3"><code class="bg-light p-2 rounded">{{ verification_result.certificate.certificate_id }}</code></p>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="mt-4">
+                            {% if is_authenticated and verification_result.certificate.pdf_file %}
+                                <a href="{% url 'certificates:download' verification_result.certificate.id %}" class="btn btn-outline-light btn-lg me-3">
+                                    <i class="fas fa-download me-2"></i>Download Certificate
+                                </a>
+                            {% elif not is_authenticated %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Login Required:</strong> Download certificate feature is available for registered users.
+                                    <a href="{% url 'authentication:login' %}?next={{ request.path }}" class="btn btn-sm btn-outline-primary ms-2">
+                                        <i class="fas fa-sign-in-alt me-1"></i>Login
+                                    </a>
+                                </div>
+                            {% endif %}
+                            
+                            <button onclick="window.print()" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-print me-2"></i>Print Verification
+                            </button>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="verification-result invalid mt-5">
+                        <div class="verification-icon">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <h2 class="mb-3">Certificate Not Found</h2>
+                        <p class="lead mb-4">{{ verification_result.message }}</p>
+                        
+                        <div class="mt-4">
+                            <button onclick="document.getElementById('certificate_id_field').focus()" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-redo me-2"></i>Try Again
+                            </button>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            <!-- QR Code Scanner (Optional) -->
+            <div class="card mt-5 border-0 bg-light">
+                <div class="card-body text-center p-4">
+                    <h5 class="card-title">
+                        <i class="fas fa-qrcode me-2"></i>Have a QR Code?
+                    </h5>
+                    <p class="card-text text-muted">
+                        If you have a QR code on your certificate, you can scan it for instant verification.
+                    </p>
+                    <button class="btn btn-outline-primary" onclick="startQRScanner()">
+                        <i class="fas fa-camera me-2"></i>Scan QR Code
+                    </button>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="row mt-5">
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 bg-light">
+                        <div class="card-body text-center">
+                            <i class="fas fa-question-circle text-primary mb-3" style="font-size: 2rem;"></i>
+                            <h5>Need Help?</h5>
+                            <p class="text-muted">
+                                Can't find your certificate details? Check your confirmation email or contact support.
+                            </p>
+                            <a href="{% url 'ceremonies:contact' %}" class="btn btn-outline-primary">
+                                Contact Support
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 bg-light">
+                        <div class="card-body text-center">
+                            <i class="fas fa-shield-alt text-success mb-3" style="font-size: 2rem;"></i>
+                            <h5>Security</h5>
+                            <p class="text-muted">
+                                All certificates are secured with unique IDs and QR codes to prevent forgery.
+                            </p>
+                            <a href="{% url 'ceremonies:about' %}" class="btn btn-outline-success">
+                                Learn More
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.verification-result {
+    text-align: center;
+    padding: 3rem;
+    border-radius: 1rem;
+    color: white;
+}
+
+.verification-result.valid {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.verification-result.invalid {
+    background: linear-gradient(135deg, #dc3545, #fd7e14);
+}
+
+.verification-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.verification-icon i {
+    color: white;
+}
+
+.form-select-lg {
+    font-size: 1.1rem;
+    padding: 0.75rem 1rem;
+}
+
+.form-control-lg {
+    font-size: 1.1rem;
+    padding: 0.75rem 1rem;
+}
+
+/* Print styles */
+@media print {
+    .btn, .alert, .card:not(.verification-result) {
+        display: none !important;
+    }
+    
+    .verification-result {
+        background: white !important;
+        color: black !important;
+        border: 2px solid #28a745;
+    }
+    
+    .verification-icon i {
+        color: #28a745 !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Dynamic form field switching
+    document.getElementById('verification_method').addEventListener('change', function() {
+        const method = this.value;
+        
+        // Hide all sections
+        document.getElementById('certificate_id_section').style.display = 'none';
+        document.getElementById('email_section').style.display = 'none';
+        document.getElementById('phone_section').style.display = 'none';
+        document.getElementById('nominee_name_section').style.display = 'none';
+        
+        // Show selected section
+        document.getElementById(method + '_section').style.display = 'block';
+        
+        // Update form validation
+        updateFormValidation(method);
+    });
+    
+    function updateFormValidation(method) {
+        // Remove required from all fields
+        document.getElementById('certificate_id_field').removeAttribute('required');
+        document.getElementById('email_field').removeAttribute('required');
+        document.getElementById('phone_field').removeAttribute('required');
+        document.getElementById('nominee_name_field').removeAttribute('required');
+        
+        // Add required to selected field
+        document.getElementById(method + '_field').setAttribute('required', 'required');
+    }
+    
+    // Initialize form validation
+    document.addEventListener('DOMContentLoaded', function() {
+        updateFormValidation('certificate_id');
+        
+        // Auto-focus on the first visible field
+        const certificateInput = document.getElementById('certificate_id_field');
+        if (certificateInput && !certificateInput.value) {
+            certificateInput.focus();
+        }
+    });
+
+    // QR Code Scanner functionality (placeholder)
+    function startQRScanner() {
+        alert('QR Code scanner would be implemented here using a library like QuaggaJS or ZXing.');
+        // In a real implementation, you would:
+        // 1. Request camera permission
+        // 2. Initialize QR code scanner library
+        // 3. Process scanned QR code data
+        // 4. Submit verification automatically
+    }
+</script>
+{% endblock %}
+

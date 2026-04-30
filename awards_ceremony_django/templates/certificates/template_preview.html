@@ -1,0 +1,42 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Preview Certificate Template - Awards Ceremony Management System{% endblock %}
+
+{% block description %}Preview the design of the certificate template: {{ template.name }}.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold mb-3">Preview: {{ template.name }}</h1>
+                <p class="lead text-muted">This is how your certificate will look with sample data.</p>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Certificate Preview</h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="certificate-preview-container border p-4 rounded mb-4">
+                        <!-- Render the HTML content of the template with sample data -->
+                        {{ template.html_content|safe }}
+                    </div>
+                    <p class="text-muted"><em>Note: This is a static preview. Actual certificate generation may vary slightly.</em></p>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{% url 'certificates:template_detail' template.id %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Template Details
+                </a>
+                <a href="{% url 'certificates:generate_ceremony' ceremony_id=template.id %}" class="btn btn-success">
+                    <i class="fas fa-award me-2"></i>Generate Certificates with this Template
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

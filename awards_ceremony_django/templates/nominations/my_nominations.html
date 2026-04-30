@@ -1,0 +1,297 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}My Nominations - Awards Ceremony Management System{% endblock %}
+
+{% block description %}View and manage your submitted nominations.{% endblock %}
+
+{% block content %}
+<div class="nominations-container">
+    <!-- Header Section -->
+    <div class="nominations-header">
+        <h1>
+            <i class="fas fa-user-check me-3"></i>
+            My Nominations
+        </h1>
+        <p class="lead">
+            Here you can view and manage all the nominations you have submitted.
+        </p>
+    </div>
+
+    <!-- Privacy Notice -->
+    <div class="alert alert-info mb-4">
+        <div class="d-flex align-items-start">
+            <i class="fas fa-shield-alt me-3 mt-1 text-primary"></i>
+            <div>
+                <h6 class="alert-heading mb-2">
+                    <i class="fas fa-lock me-1"></i>
+                    Privacy & Data Protection
+                </h6>
+                <p class="mb-2">
+                    <strong>🔒 Nominations submitted by other users are not visible to maintain privacy and data integrity.</strong>
+                </p>
+                <p class="mb-0 small text-muted">
+                    Each user can only view, edit, or track the status of their own entries. This ensures complete confidentiality 
+                    and protects sensitive nomination information from unauthorized access.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    {% if nominations %}
+    <!-- Table Section -->
+    <div class="nominations-table-container">
+        <div class="table-responsive">
+            <table class="nominations-table">
+                <thead>
+                    <tr>
+                        <th>Nomination Details</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for nomination in nominations %}
+                    <tr>
+                        <td>
+                            <div class="nomination-title">
+                                {% if nomination.award_name %}
+                                    {{ nomination.get_award_name_display|default:nomination.award_name }}
+                                {% else %}
+                                    {{ nomination.category.name }}
+                                {% endif %}
+                            </div>
+                            <div class="nomination-meta">
+                                <i class="fas fa-calendar-alt me-1"></i>
+                                {{ nomination.ceremony.name }}
+                            </div>
+                            {% if nomination.nominee_full_name %}
+                            <div class="nomination-meta">
+                                <i class="fas fa-user me-1"></i>
+                                {{ nomination.nominee_full_name }}
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="nomination-title">{{ nomination.category.name }}</div>
+                            {% if nomination.category.sector %}
+                            <div class="nomination-meta">
+                                {{ nomination.category.sector }}
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column gap-1">
+                                <!-- Status Badge -->
+                                <span class="status-badge {% if nomination.status == 'winner' %}bg-warning{% elif nomination.status == 'approved' %}bg-success{% elif nomination.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                    {% if nomination.status == 'pending' %}
+                                        🕓
+                                    {% elif nomination.status == 'approved' %}
+                                        ✅
+                                    {% elif nomination.status == 'rejected' %}
+                                        ❌
+                                    {% elif nomination.status == 'winner' %}
+                                        🏆
+                                    {% endif %}
+                                    {{ nomination.get_status_display }}
+                                </span>
+                                
+                                <!-- Payment Status Badge -->
+                                <span class="status-badge {% if nomination.get_actual_payment_status == 'paid' %}bg-success{% elif nomination.get_actual_payment_status == 'pending' %}bg-warning{% else %}bg-danger{% endif %}">
+                                    {% if nomination.get_actual_payment_status == 'paid' %}
+                                        💰
+                                    {% elif nomination.get_actual_payment_status == 'pending' %}
+                                        ⏳
+                                    {% elif nomination.get_actual_payment_status == 'failed' %}
+                                        ❌
+                                    {% elif nomination.get_actual_payment_status == 'refunded' %}
+                                        🔄
+                                    {% endif %}
+                                    {{ nomination.get_payment_status_display }}
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="nomination-meta">
+                                <div class="fw-semibold">{{ nomination.submitted_at|date:"M d, Y" }}</div>
+                                <div class="small">{{ nomination.submitted_at|date:"g:i A" }}</div>
+                            </div>
+                        </td>
+                        <td class="actions-cell">
+                            <a href="{% url 'nominations:nomination_detail' nomination.id %}" class="btn-action btn-view" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% if nomination.status == 'pending' %}
+                                <a href="{% url 'nominations:nomination_update' nomination.id %}" class="btn-action btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'nominations:nomination_delete' nomination.id %}" class="btn-action btn-delete" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            {% endif %}
+                            {% if nomination.get_actual_payment_status == 'pending' %}
+                                <a href="{% url 'payments:create_payment' 'nomination' nomination.id %}" class="btn-action btn-success" title="Make Payment">
+                                    <i class="fas fa-credit-card"></i>
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Nomination Statistics</h4>
+                <a href="{% url 'nominations:export_user_nominations' %}" class="btn btn-outline-success">
+                    <i class="fas fa-download me-2"></i>Export My Data
+                </a>
+            </div>
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Summary:</strong> Nominations Received starts from <strong>140</strong>, including early submissions and pre-verified entries. With each new nomination submitted by users, this number increases—showcasing the collective impact and participation from across the country.<br>
+                <strong>Total Nominations Received:</strong> <strong>{{ total_nominations }}</strong> across the country<br>
+                <strong>Your Nominations:</strong> <strong>{{ user_nominations_count }}</strong> submitted by you, 
+                with <strong>{{ approved_count }}</strong> approved and <strong>{{ winner_count }}</strong> winners. 
+                {% if payment_pending_count > 0 %}
+                    <strong>{{ payment_pending_count }}</strong> nominations are waiting for payment.
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Main Statistics -->
+        <div class="col-md-2">
+            <div class="stats-card bg-primary text-white">
+                <div class="stats-number">{{ total_nominations }}</div>
+                <div class="stats-label">Total Nominations <span style="font-size:0.85em;">(includes early & pre-verified)</span></div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stats-card bg-info text-white">
+                <div class="stats-number">{{ user_nominations_count }}</div>
+                <div class="stats-label">Your Nominations</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stats-card bg-warning text-dark">
+                <div class="stats-number">{{ pending_count }}</div>
+                <div class="stats-label">Pending Review</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stats-card bg-success text-white">
+                <div class="stats-number">{{ approved_count }}</div>
+                <div class="stats-label">Approved</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stats-card bg-info text-white">
+                <div class="stats-number">{{ winner_count }}</div>
+                <div class="stats-label">Winners</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stats-card bg-danger text-white">
+                <div class="stats-number">{{ rejected_count }}</div>
+                <div class="stats-label">Rejected</div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stats-card bg-secondary text-white">
+                <div class="stats-number">{{ recent_nominations }}</div>
+                <div class="stats-label">Recent (30 days)</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Payment Statistics -->
+    <div class="row mt-3">
+        <div class="col-12">
+            <h5 class="mb-3"><i class="fas fa-credit-card me-2"></i>Payment Status</h5>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card bg-success text-white">
+                <div class="stats-number">{{ paid_count }}</div>
+                <div class="stats-label">Paid</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card bg-warning text-dark">
+                <div class="stats-number">{{ payment_pending_count }}</div>
+                <div class="stats-label">Payment Pending</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card bg-danger text-white">
+                <div class="stats-number">{{ payment_failed_count }}</div>
+                <div class="stats-label">Payment Failed</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Additional Statistics -->
+    <div class="row mt-3">
+        <div class="col-12">
+            <h5 class="mb-3"><i class="fas fa-calendar-alt me-2"></i>Time-based Statistics</h5>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card bg-info text-white">
+                <div class="stats-number">{{ this_month_nominations }}</div>
+                <div class="stats-label">This Month</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card bg-primary text-white">
+                <div class="stats-number">{{ this_year_nominations }}</div>
+                <div class="stats-label">This Year</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card bg-warning text-dark">
+                <div class="stats-number">{{ average_score }}</div>
+                <div class="stats-label">Avg Score</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card bg-secondary text-white">
+                <div class="stats-number">{{ total_jury_scores }}</div>
+                <div class="stats-label">Jury Reviews</div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="nominations-empty">
+        <i class="fas fa-file-alt"></i>
+        <h3>No Nominations Yet</h3>
+        <p>You haven't submitted any nominations yet. Start by creating your first nomination for an award category.</p>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="nomination-actions">
+        <a href="{% url 'nominations:nomination_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Submit New Nomination
+        </a>
+        <div class="btn-group" role="group">
+            <a href="{% url 'nominations:export_user_nominations' %}?format=csv" class="btn btn-success">
+                <i class="fas fa-download me-2"></i>Export CSV
+            </a>
+            <a href="{% url 'nominations:export_user_nominations' %}?format=json" class="btn btn-info">
+                <i class="fas fa-code me-2"></i>Export JSON
+            </a>
+        </div>
+        <a href="{% url 'ceremonies:home' %}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Homepage
+        </a>
+    </div>
+</div>
+{% endblock %}
+

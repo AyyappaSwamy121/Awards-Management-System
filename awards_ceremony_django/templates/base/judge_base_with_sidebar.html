@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    
+    <!-- SEO Meta Tags -->
+    <title>{% block title %}Judge Panel - Awards Ceremony Management System{% endblock %}</title>
+    <meta name="description" content="{% block description %}Judge panel for awards ceremony management platform.{% endblock %}">
+    <meta name="keywords" content="{% block keywords %}judge, awards, ceremony, nominations, scoring{% endblock %}">
+    <meta name="author" content="Awards Ceremony Team">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    <!-- Additional CSS -->
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {% if message.tags == 'error' %}
+                        <i class="fas fa-times-circle me-2"></i>
+                    {% elif message.tags == 'success' %}
+                        <i class="fas fa-check-circle me-2"></i>
+                    {% elif message.tags == 'warning' %}
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                    {% else %}
+                        <i class="fas fa-info-circle me-2"></i>
+                    {% endif %}
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Judge Layout with Sidebar -->
+    <div class="judge-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="judge-sidebar" id="judgeSidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <i class="fas fa-gavel"></i>
+                    <span>Judge Panel</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Navigation</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="{% url 'authentication:judge_home' %}" class="nav-link">
+                                <i class="fas fa-home"></i>
+                                <span>Home</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'authentication:judge_dashboard' %}" class="nav-link">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Dashboard Overview</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'authentication:judge_review_nominations' %}" class="nav-link">
+                                <i class="fas fa-clipboard-list"></i>
+                                <span>Assigned Nominations</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'authentication:judge_my_scores' %}" class="nav-link">
+                                <i class="fas fa-star"></i>
+                                <span>My Scores</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'authentication:judge_analytics' %}" class="nav-link">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Analytics</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'ceremonies:media_gallery' %}" class="nav-link">
+                                <i class="fas fa-photo-video"></i>
+                                <span>Media</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Account</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="{% url 'authentication:judge_account' %}" class="nav-link">
+                                <i class="fas fa-cog"></i>
+                                <span>Account Settings</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{% url 'authentication:logout' %}" class="nav-link">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Logout</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="judge-main">
+            <!-- Top Header -->
+            <header class="main-header">
+                <div class="header-content">
+                    <div class="header-left">
+                        <button class="sidebar-toggle-btn" id="headerSidebarToggle" aria-label="Toggle sidebar">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <div class="welcome-section">
+                            <h1>{% block page_title %}Judge Panel{% endblock %}</h1>
+                            <p>{% block page_subtitle %}Welcome to the judge panel{% endblock %}</p>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        {% block header_actions %}{% endblock %}
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                {% block judge_content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Sidebar Styles -->
+    <style>
+    .judge-layout {
+        display: flex;
+        min-height: 100vh;
+        background: #f8fafc;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        line-height: 1.6;
+        color: #333;
+    }
+
+    /* Sidebar Navigation */
+    .judge-sidebar {
+        width: 280px;
+        background: #1e293b;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: 100vh;
+        z-index: 1000;
+        transition: all 0.3s ease;
+        box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+        transform: translateX(0);
+    }
+
+    .judge-sidebar.collapsed {
+        transform: translateX(-100%);
+    }
+
+    .judge-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sidebar-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #334155;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .sidebar-brand i {
+        color: #fbbf24;
+        font-size: 1.5rem;
+    }
+
+
+
+    .sidebar-nav {
+        flex: 1;
+        padding: 1rem 0;
+        overflow-y: auto;
+    }
+
+    .nav-section {
+        margin-bottom: 2rem;
+    }
+
+    .nav-section-title {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #94a3b8;
+        padding: 0 1.5rem 0.5rem;
+        margin: 0;
+    }
+
+    .nav-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .nav-item {
+        margin: 0;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        color: #cbd5e1;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .nav-link:hover {
+        background: #334155;
+        color: white;
+        text-decoration: none;
+    }
+
+    .nav-link.active {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .nav-link i {
+        width: 20px;
+        text-align: center;
+        font-size: 1rem;
+    }
+
+    .nav-link span {
+        flex: 1;
+        font-weight: 500;
+    }
+
+    .nav-badge {
+        background: #ef4444;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        min-width: 20px;
+        text-align: center;
+    }
+
+    /* Main Content Area */
+    .judge-main {
+        flex: 1;
+        margin-left: 280px;
+        min-height: 100vh;
+        background: #f8fafc;
+        transition: margin-left 0.3s ease;
+    }
+
+    .judge-main.sidebar-collapsed {
+        margin-left: 0;
+    }
+
+    /* Main Header */
+    .main-header {
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1.5rem 2rem;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .welcome-section h1 {
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0 0 0.25rem 0;
+    }
+
+    .welcome-section p {
+        color: #6b7280;
+        margin: 0;
+        font-size: 0.875rem;
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    /* Professional Sidebar Toggle Button */
+    .sidebar-toggle-btn {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        border: none;
+        color: white;
+        font-size: 1.1rem;
+        cursor: pointer;
+        padding: 0.75rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        margin-right: 1.5rem;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .sidebar-toggle-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .sidebar-toggle-btn:hover {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .sidebar-toggle-btn:hover::before {
+        left: 100%;
+    }
+
+    .sidebar-toggle-btn:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    }
+
+    .sidebar-toggle-btn i {
+        font-size: 1.2rem;
+        color: white;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar-toggle-btn:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3), 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    /* Mobile Overlay */
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+
+
+    .page-content {
+        padding: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Mobile Responsive Design */
+    @media (max-width: 1024px) {
+        .judge-sidebar {
+            transform: translateX(-100%);
+        }
+        
+        .judge-sidebar.open {
+            transform: translateX(0);
+        }
+        
+        .judge-main {
+            margin-left: 0;
+        }
+        
+
+        
+        .header-left {
+            flex-direction: row;
+            align-items: center;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .main-header {
+            padding: 1rem;
+        }
+        
+        .header-content {
+            flex-direction: row;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .header-left {
+            flex-direction: row;
+            align-items: center;
+        }
+        
+        .welcome-section h1 {
+            font-size: 1.5rem;
+        }
+        
+        .sidebar-toggle-btn {
+            margin-right: 1rem;
+            padding: 0.6rem;
+            min-width: 40px;
+            min-height: 40px;
+        }
+        
+        .header-actions {
+            flex-direction: row;
+            align-items: center;
+        }
+        
+        .page-content {
+            padding: 1rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .judge-sidebar {
+            width: 100%;
+        }
+        
+        .main-header {
+            padding: 1rem;
+        }
+        
+        .welcome-section h1 {
+            font-size: 1.25rem;
+        }
+    }
+    </style>
+
+    <!-- Sidebar JavaScript -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const sidebar = document.getElementById('judgeSidebar');
+        const headerSidebarToggle = document.getElementById('headerSidebarToggle');
+        const mainContent = document.querySelector('.judge-main');
+        
+        // Professional sidebar toggle functionality
+        if (headerSidebarToggle) {
+            headerSidebarToggle.addEventListener('click', function() {
+                // Add click animation
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 150);
+                
+                if (window.innerWidth <= 1024) {
+                    // Mobile behavior - toggle open/close
+                    sidebar.classList.toggle('open');
+                    
+                    // Add overlay for mobile
+                    if (sidebar.classList.contains('open')) {
+                        addMobileOverlay();
+                    } else {
+                        removeMobileOverlay();
+                    }
+                } else {
+                    // Desktop behavior - toggle collapsed/expanded
+                    sidebar.classList.toggle('collapsed');
+                    mainContent.classList.toggle('sidebar-collapsed');
+                }
+            });
+        }
+        
+        // Mobile overlay functionality
+        function addMobileOverlay() {
+            const overlay = document.createElement('div');
+            overlay.id = 'sidebar-overlay';
+            overlay.className = 'sidebar-overlay';
+            overlay.addEventListener('click', function() {
+                sidebar.classList.remove('open');
+                removeMobileOverlay();
+            });
+            document.body.appendChild(overlay);
+        }
+        
+        function removeMobileOverlay() {
+            const overlay = document.getElementById('sidebar-overlay');
+            if (overlay) {
+                overlay.remove();
+            }
+        }
+        
+        // Close sidebar when pressing Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (window.innerWidth <= 1024) {
+                    sidebar.classList.remove('open');
+                    removeMobileOverlay();
+                } else {
+                    sidebar.classList.remove('collapsed');
+                    mainContent.classList.remove('sidebar-collapsed');
+                }
+            }
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 1024) {
+                sidebar.classList.remove('open');
+                removeMobileOverlay();
+            }
+        });
+        
+        // Highlight current active navigation item
+        const currentPath = window.location.pathname;
+        const navLinks = document.querySelectorAll('.judge-sidebar .nav-link');
+        
+        navLinks.forEach(link => {
+            const href = link.getAttribute('href');
+            if (href === currentPath) {
+                link.classList.add('active');
+            } else if (href && currentPath.includes(href.split('?')[0])) {
+                // Handle cases where the URL might have query parameters
+                link.classList.add('active');
+            }
+        });
+    });
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    
+    <!-- Additional JS -->
+    {% block additional_js %}{% endblock %}
+
+</body>
+</html> 

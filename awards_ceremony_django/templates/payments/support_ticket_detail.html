@@ -1,0 +1,448 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Support Ticket {{ ticket.ticket_id }} - Awards Ceremony Management System{% endblock %}
+
+{% block description %}View details and status of your support ticket.{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ticket-header {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        padding: 2rem;
+        border-radius: 8px 8px 0 0;
+    }
+    
+    .priority-urgent .ticket-header {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+    }
+    
+    .priority-high .ticket-header {
+        background: linear-gradient(135deg, #ffc107, #e0a800);
+        color: black;
+    }
+    
+    .priority-normal .ticket-header {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+    }
+    
+    .priority-low .ticket-header {
+        background: linear-gradient(135deg, #6c757d, #545b62);
+    }
+    
+    .status-badge {
+        font-size: 0.875rem;
+        padding: 0.5rem 1rem;
+    }
+    
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 0.75rem;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #e9ecef;
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 1.5rem;
+        padding-left: 1.5rem;
+    }
+    
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -0.5rem;
+        top: 0.5rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: #007bff;
+        border: 3px solid #fff;
+        box-shadow: 0 0 0 2px #007bff;
+    }
+    
+    .timeline-item.completed::before {
+        background: #28a745;
+        box-shadow: 0 0 0 2px #28a745;
+    }
+    
+    .attachment-card {
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+    }
+    
+    .attachment-card:hover {
+        border-color: #007bff;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .response-card {
+        border-left: 4px solid #007bff;
+        margin-bottom: 1rem;
+    }
+    
+    .response-card.staff {
+        border-left-color: #28a745;
+    }
+    
+    .response-card.user {
+        border-left-color: #ffc107;
+    }
+    
+    .response-card.internal {
+        border-left-color: #6c757d;
+        background-color: #f8f9fa;
+    }
+    
+    .response-card.internal .card-body {
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">Support Ticket Details</h1>
+            <p class="text-muted mb-0">
+                {% if is_admin_view %}
+                    Admin View - Support ticket management
+                {% else %}
+                    Track the progress of your support request
+                {% endif %}
+            </p>
+        </div>
+        <div>
+            {% if is_admin_view %}
+                <a href="{% url 'admin:authentication_supportticket_changelist' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Admin
+                </a>
+                <a href="{% url 'admin:authentication_supportticket_change' ticket.pk %}" class="btn btn-outline-warning">
+                    <i class="fas fa-edit me-2"></i>Edit in Admin
+                </a>
+            {% else %}
+                <a href="{% url 'payments:my_support_tickets' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Tickets
+                </a>
+            {% endif %}
+            <a href="{% url 'payments:support_ticket_pdf' ticket.pk %}" class="btn btn-outline-primary">
+                <i class="fas fa-download me-2"></i>Download PDF
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Ticket Header -->
+            <div class="card shadow-sm priority-{{ ticket.priority }}">
+                <div class="ticket-header">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h2 class="mb-2">{{ ticket.subject }}</h2>
+                            <p class="mb-0">
+                                <strong>Ticket ID:</strong> {{ ticket.ticket_id }} | 
+                                <strong>Created:</strong> {{ ticket.created_at|date:"F d, Y H:i" }}
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-{{ ticket.get_priority_color }} status-badge">{{ ticket.priority|title }}</span>
+                            <span class="badge bg-{{ ticket.get_status_color }} status-badge ms-2">{{ ticket.get_status_display }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Ticket Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">Issue Type</h6>
+                            <p class="mb-3">
+                                <i class="fas {{ ticket.get_issue_type_icon }} me-2"></i>
+                                {{ ticket.get_issue_type_display }}
+                            </p>
+                            
+                            <h6 class="text-muted mb-2">Priority Level</h6>
+                            <p class="mb-3">
+                                <span class="badge bg-{{ ticket.get_priority_color }}">{{ ticket.priority|title }}</span>
+                                {% if ticket.priority == 'urgent' %}
+                                    <small class="text-muted d-block mt-1">Expected response: 1-2 hours</small>
+                                {% elif ticket.priority == 'high' %}
+                                    <small class="text-muted d-block mt-1">Expected response: 2-6 hours</small>
+                                {% elif ticket.priority == 'normal' %}
+                                    <small class="text-muted d-block mt-1">Expected response: 12-24 hours</small>
+                                {% else %}
+                                    <small class="text-muted d-block mt-1">Expected response: 24-48 hours</small>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">Status</h6>
+                            <p class="mb-3">
+                                <span class="badge bg-{{ ticket.get_status_color }}">{{ ticket.get_status_display }}</span>
+                                {% if ticket.is_overdue %}
+                                    <span class="badge bg-danger ms-2">Overdue</span>
+                                {% endif %}
+                            </p>
+                            
+                            <h6 class="text-muted mb-2">Last Updated</h6>
+                            <p class="mb-3">{{ ticket.updated_at|date:"F d, Y H:i" }}</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Message -->
+                    <div class="mb-4">
+                        <h6 class="text-muted mb-2">Your Message</h6>
+                        <div class="bg-light p-3 rounded">
+                            {{ ticket.message|linebreaks }}
+                        </div>
+                    </div>
+                    
+                    <!-- Attachments -->
+                    {% if attachments %}
+                    <div class="mb-4">
+                        <h6 class="text-muted mb-3">
+                            <i class="fas fa-paperclip me-2"></i>Attachments ({{ attachments|length }})
+                        </h6>
+                        <div class="row">
+                            {% for attachment in attachments %}
+                            <div class="col-md-6">
+                                <div class="attachment-card">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas {{ attachment.get_file_icon }} fs-3 text-primary me-3"></i>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">{{ attachment.original_filename }}</h6>
+                                            <small class="text-muted">
+                                                {{ attachment.get_file_size_display }} | {{ attachment.file_type|upper }}
+                                            </small>
+                                        </div>
+                                        <div class="btn-group">
+                                            <a href="{{ attachment.file.url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ attachment.file.url }}" download class="btn btn-outline-secondary btn-sm">
+                                                <i class="fas fa-download"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Responses -->
+            {% if responses %}
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-comments me-2"></i>Support Responses
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for response in responses %}
+                    <div class="response-card card {% if response.author.is_staff %}staff{% else %}user{% endif %} {% if response.is_internal %}internal{% endif %}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <strong>{{ response.author.get_full_name }}</strong>
+                                    {% if response.is_internal %}
+                                        <span class="badge bg-secondary ms-2">Internal Note</span>
+                                    {% elif response.author.is_staff %}
+                                        <span class="badge bg-success ms-2">Support Team</span>
+                                    {% else %}
+                                        <span class="badge bg-primary ms-2">You</span>
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted">{{ response.created_at|date:"M d, Y H:i" }}</small>
+                            </div>
+                            <div class="response-message">
+                                {{ response.message|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Ticket Timeline -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Ticket Timeline
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item completed">
+                            <div>
+                                <strong>Ticket Created</strong>
+                                <small class="text-muted d-block">{{ ticket.created_at|date:"M d, Y H:i" }}</small>
+                            </div>
+                        </div>
+                        
+                        {% if ticket.status != 'new' %}
+                        <div class="timeline-item completed">
+                            <div>
+                                <strong>Status Updated</strong>
+                                <small class="text-muted d-block">{{ ticket.updated_at|date:"M d, Y H:i" }}</small>
+                                <small class="text-muted">Changed to: {{ ticket.get_status_display }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if responses %}
+                        <div class="timeline-item completed">
+                            <div>
+                                <strong>Response Added</strong>
+                                <small class="text-muted d-block">{{ responses.last.created_at|date:"M d, Y H:i" }}</small>
+                                <small class="text-muted">{{ responses|length }} response{{ responses|length|pluralize }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if ticket.status == 'resolved' %}
+                        <div class="timeline-item completed">
+                            <div>
+                                <strong>Ticket Resolved</strong>
+                                <small class="text-muted d-block">{{ ticket.resolved_at|date:"M d, Y H:i" }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Related Information -->
+            {% if ticket.payment %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>Related Payment
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Transaction ID:</strong> {{ ticket.payment.transaction_id }}</p>
+                    <p><strong>Amount:</strong> ₹{{ ticket.payment.amount|floatformat:2 }}</p>
+                    <p><strong>Status:</strong> {{ ticket.payment.get_status_display }}</p>
+                    <a href="{% url 'payments:payment_detail' ticket.payment.pk %}" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-eye me-1"></i>View Payment
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if ticket.nomination %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-trophy me-2"></i>Related Nomination
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Award:</strong> {{ ticket.nomination.award_name|default:ticket.nomination.category.name }}</p>
+                    <p><strong>Status:</strong> {{ ticket.nomination.get_status_display }}</p>
+                    <a href="{% url 'nominations:nomination_detail' ticket.nomination.pk %}" class="btn btn-outline-success btn-sm">
+                        <i class="fas fa-eye me-1"></i>View Nomination
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if is_admin_view %}
+            <!-- Admin Information -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-user-shield me-2"></i>Admin Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>User:</strong> {{ ticket.user.get_full_name|default:ticket.full_name }}</p>
+                    <p><strong>Email:</strong> {{ ticket.email }}</p>
+                    {% if ticket.phone_number %}
+                    <p><strong>Phone:</strong> {{ ticket.phone_number }}</p>
+                    {% endif %}
+                    <p><strong>IP Address:</strong> {{ ticket.ip_address }}</p>
+                    <p><strong>User Agent:</strong> <small class="text-muted">{{ ticket.user_agent|truncatechars:50 }}</small></p>
+                    {% if ticket.assigned_to %}
+                    <p><strong>Assigned To:</strong> {{ ticket.assigned_to.get_full_name }}</p>
+                    {% else %}
+                    <p><strong>Assigned To:</strong> <span class="text-muted">Unassigned</span></p>
+                    {% endif %}
+                    {% if ticket.is_spam %}
+                    <p><strong>Spam Flag:</strong> <span class="badge bg-danger">Yes</span></p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Contact Information -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="fas fa-phone me-2"></i>Need Immediate Help?
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-phone text-success me-3"></i>
+                        <div>
+                            <strong>Phone</strong><br>
+                            <small class="text-muted">+91 96665 00222</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-envelope text-primary me-3"></i>
+                        <div>
+                            <strong>Email</strong><br>
+                            <small class="text-muted">awards@cscindia.org.in</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <small class="text-muted">
+                        <strong>Business Hours:</strong><br>
+                        Monday - Friday, 9:00 AM - 6:00 PM IST
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add hover effects to attachment cards
+    document.querySelectorAll('.attachment-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+{% endblock %} 

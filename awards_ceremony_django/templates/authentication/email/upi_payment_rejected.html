@@ -1,0 +1,13 @@
+{% extends 'authentication/email/base_email_template.html' %}
+
+{% block email_title %}❌ Payment Rejected{% endblock %}
+
+{% block email_subtitle %}CSC India Awards{% endblock %}
+
+{% block content %}
+<p>Dear <strong>{{ user.get_full_name|default:user.username }}</strong>,</p>
+            
+            <div class="rejection-box">
+                <h3 style="margin-top: 0;">⚠️ Payment Verification Failed</h3>
+                <p>We regret to inform you that your UPI payment for the <strong>{{ category_name }}</strong> category could not be verified and has been rejected. Please review the details below and submit a new payment.</p>
+{% endblock %}

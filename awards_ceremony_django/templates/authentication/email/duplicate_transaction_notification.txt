@@ -1,0 +1,58 @@
+Subject: Acknowledgment of Award Application – {{ existing_payment.get_category_name|default:"Award Category" }}
+
+Dear {{ user.get_full_name|default:user.username }},
+
+Greetings from the Award Committee of Council for Skills and Competencies (CSC India).
+
+⚠️ IMPORTANT NOTICE: DUPLICATE TRANSACTION ID DETECTED
+Transaction ID: {{ transaction_id }}
+
+We have detected that you attempted to submit a transaction ID that has already been used for a payment submission and is currently under review.
+
+WHAT HAPPENED?
+You attempted to submit the transaction ID {{ transaction_id }}, but this ID has already been submitted and is associated with an existing payment in our system.
+
+EXISTING PAYMENT DETAILS:
+- Payment ID: {{ existing_payment.id }}
+- User: {{ existing_payment.user.get_full_name|default:existing_payment.user.username }}
+- Status: {{ existing_payment.get_status_display }}
+- Date: {{ existing_payment.created_at|date:"F j, Y, g:i a" }}
+
+🚫 WHY THIS HAPPENED
+To prevent fraudulent activities and ensure payment integrity, our system strictly prohibits the submission of duplicate transaction IDs. This protection mechanism helps maintain the security and reliability of our payment processing system.
+
+WHAT YOU SHOULD DO:
+1. Check Your Payment App: Verify that you are using the correct transaction ID from your UPI payment app (PhonePe, Google Pay, Paytm, etc.)
+2. Look for Recent Transactions: Check your payment app's transaction history for the most recent payment you made
+3. Use the Correct ID: Copy the exact transaction ID from your payment confirmation
+4. Try Again: Submit your payment details with the correct transaction ID
+
+IMPORTANT NOTES:
+- Each transaction ID can only be used once in our system
+- If you made multiple payments, use the transaction ID from the most recent one
+- Transaction IDs are case-sensitive and must be entered exactly as shown in your payment app
+- You cannot resubmit the same ID again
+- If you believe this is an error, please contact our support team
+
+🔔 ALERT NOTIFICATION
+An alert has been sent to your registered email address regarding this duplicate transaction ID attempt.
+
+Attempt Details:
+- Time: {{ attempt_time|date:"F j, Y, g:i a" }}
+- IP Address: {{ ip_address }}
+- User Account: {{ user.email }}
+
+Should we require any additional information or clarification, our team will reach out to you directly.
+
+Thank you once again for your interest in the award. We wish you the very best.
+
+Warm regards,
+The Award Committee,
+Council for Skills and Competencies (CSC India)
+
+Email ID: awards@cscindia.org.in
+Website: www.cscindia.org.in
+
+---
+This is an automated security notification. Please do not reply to this email.
+CSC India Awards - Ensuring Secure Payment Processing 

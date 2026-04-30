@@ -1,0 +1,18 @@
+{% extends 'authentication/email/base_email_template.html' %}
+
+{% block email_title %}💳 Payment Update{% endblock %}
+
+{% block email_subtitle %}CSC India Awards{% endblock %}
+
+{% block content %}
+<p>Dear <strong>{{ user.get_full_name|default:user.username }}</strong>,</p>
+            
+            <p>We have successfully received your UPI payment submission for the <strong>{{ category_name }}</strong> category. Your payment is now under review and will be verified within 24-48 hours.</p>
+            
+            <div class="payment-details">
+                <h3 style="margin-top: 0; color: #28a745;">📋 Payment Details</h3>
+                
+                <div class="info-row">
+                    <span class="info-label">Transaction ID:</span>
+                    <span class="info-value"><strong>{{ payment.transaction_id }}</strong></span>
+{% endblock %}

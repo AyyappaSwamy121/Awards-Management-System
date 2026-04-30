@@ -1,0 +1,101 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Archives - Awards Ceremony Management System{% endblock %}
+
+{% block description %}Browse our archive of past award ceremonies and celebrations.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold mb-3">
+            <i class="fas fa-archive text-primary me-3"></i>
+            Awards Archive
+        </h1>
+        <p class="lead text-muted">
+            Relive the memorable moments from our past award ceremonies and celebrations.
+        </p>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for archive in archives %}
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0">
+                {% if archive.featured_image %}
+                <img src="{{ archive.featured_image.url }}" class="card-img-top" alt="{{ archive.title }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="fas fa-image text-muted fs-1"></i>
+                </div>
+                {% endif %}
+                
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold text-primary">{{ archive.title }}</h5>
+                    <p class="card-text text-muted">{{ archive.description|truncatechars:100 }}</p>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>{{ archive.created_at|date:"M d, Y" }}
+                        </small>
+                    </div>
+                    
+                    {% if archive.ceremony %}
+                    <div class="mb-3">
+                        <span class="badge bg-primary">{{ archive.ceremony.name }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <a href="{% url 'ceremonies:archive_detail' archive.id %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-eye me-2"></i>View Archive
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center" role="alert">
+                <i class="fas fa-info-circle me-2"></i>No archives available at the moment.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Archives pagination" class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    <div class="text-center mt-5">
+        <a href="{% url 'ceremonies:home' %}" class="btn btn-outline-primary btn-lg">
+            <i class="fas fa-arrow-left me-2"></i>Back to Homepage
+        </a>
+    </div>
+</div>
+{% endblock %}
+

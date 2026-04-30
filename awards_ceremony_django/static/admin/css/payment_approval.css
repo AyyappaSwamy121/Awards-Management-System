@@ -1,0 +1,353 @@
+/* Payment Approval Admin Styles */
+
+/* Approval Actions */
+.approval-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.approval-actions .button {
+    padding: 6px 12px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.approve-btn {
+    background: #28a745;
+    color: white;
+}
+
+.approve-btn:hover {
+    background: #1e7e34;
+    transform: translateY(-1px);
+}
+
+.reject-btn {
+    background: #dc3545;
+    color: white;
+}
+
+.reject-btn:hover {
+    background: #c82333;
+    transform: translateY(-1px);
+}
+
+.view-btn {
+    background: #007bff;
+    color: white;
+}
+
+.view-btn:hover {
+    background: #0056b3;
+    transform: translateY(-1px);
+}
+
+/* Screenshot Container */
+.screenshot-container {
+    text-align: center;
+    margin: 10px 0;
+}
+
+.screenshot-link {
+    display: inline-block;
+    text-decoration: none;
+}
+
+.screenshot-thumbnail {
+    max-width: 150px;
+    max-height: 100px;
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+}
+
+.screenshot-thumbnail:hover {
+    transform: scale(1.05);
+}
+
+/* Audit Trail */
+.audit-trail {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 10px;
+    background: #f8f9fa;
+}
+
+.audit-entry {
+    background: white;
+    padding: 8px 12px;
+    margin: 5px 0;
+    border-radius: 4px;
+    border-left: 3px solid #007bff;
+    font-size: 13px;
+}
+
+.audit-entry strong {
+    color: #007bff;
+    font-weight: 600;
+}
+
+/* Gateway Response */
+.gateway-response {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+/* Status Colors */
+.status-pending {
+    color: #856404;
+    background: #fff3cd;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.status-approved {
+    color: #155724;
+    background: #d4edda;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.status-rejected {
+    color: #721c24;
+    background: #f8d7da;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.status-completed {
+    color: #155724;
+    background: #d4edda;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Admin List Enhancements */
+#changelist-form .results {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+#changelist-form .results thead th {
+    background: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+}
+
+#changelist-form .results tbody tr:hover {
+    background: #f8f9fa;
+}
+
+/* Filter Enhancements */
+.module h2, .module caption, .inline-group h2 {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    padding: 12px 15px;
+    border-radius: 6px 6px 0 0;
+}
+
+/* Action Buttons */
+.object-tools a:link, .object-tools a:visited {
+    background: #007bff;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.object-tools a:hover {
+    background: #0056b3;
+    transform: translateY(-1px);
+}
+
+/* Bulk Actions */
+.actions {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    border: 1px solid #dee2e6;
+}
+
+.actions select {
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-right: 10px;
+}
+
+.actions input[type="submit"] {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.actions input[type="submit"]:hover {
+    background: #0056b3;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .approval-actions {
+        flex-direction: column;
+    }
+    
+    .approval-actions .button {
+        text-align: center;
+        width: 100%;
+    }
+    
+    .screenshot-thumbnail {
+        max-width: 100px;
+        max-height: 70px;
+    }
+    
+    .audit-trail {
+        max-height: 150px;
+    }
+}
+
+/* Loading States */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Success/Error Messages */
+.messagelist {
+    margin: 20px 0;
+}
+
+.messagelist li {
+    padding: 12px 15px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    border-left: 4px solid;
+}
+
+.messagelist .success {
+    background: #d4edda;
+    color: #155724;
+    border-left-color: #28a745;
+}
+
+.messagelist .error {
+    background: #f8d7da;
+    color: #721c24;
+    border-left-color: #dc3545;
+}
+
+.messagelist .warning {
+    background: #fff3cd;
+    color: #856404;
+    border-left-color: #ffc107;
+}
+
+/* Payment Details Enhancement */
+.field-payment_screenshot_display {
+    text-align: center;
+}
+
+.field-audit_trail_display {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+/* Custom Filters */
+.filtered {
+    background: #e3f2fd;
+}
+
+.filtered .results {
+    border: 2px solid #2196f3;
+}
+
+/* Quick Actions */
+.quick-actions {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+}
+
+.quick-action-btn {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.quick-action-btn:hover {
+    background: #545b62;
+    transform: translateY(-1px);
+}
+
+.quick-action-btn.approve {
+    background: #28a745;
+}
+
+.quick-action-btn.approve:hover {
+    background: #1e7e34;
+}
+
+.quick-action-btn.reject {
+    background: #dc3545;
+}
+
+.quick-action-btn.reject:hover {
+    background: #c82333;
+} 

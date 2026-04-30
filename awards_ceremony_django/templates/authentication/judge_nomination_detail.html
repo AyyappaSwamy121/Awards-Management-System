@@ -1,0 +1,620 @@
+{% extends 'base/judge_base.html' %}
+{% load static %}
+
+{% block title %}Complete Nomination Review - {{ nomination.get_award_name_display }}{% endblock %}
+
+{% block judge_content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-gavel me-2"></i>Complete Nomination Review
+                    </h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{% url 'authentication:judge_dashboard' %}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{% url 'authentication:judge_review_nominations' %}">Review Nominations</a></li>
+                            <li class="breadcrumb-item active">Complete Review</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'authentication:judge_dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                    </a>
+                    <a href="{% url 'authentication:judge_my_scores' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-chart-bar me-1"></i>My Scores
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Notice -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-info-circle me-3 fs-4"></i>
+                    <div>
+                        <h5 class="alert-heading mb-1">Complete Review Required</h5>
+                        <p class="mb-0">Please review ALL nomination information below thoroughly before assigning scores. This includes nominee details, achievements, supporting documents, and justification statements. Your evaluation should be based on the complete picture of the nominee's qualifications and contributions.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Alert -->
+    {% if existing_score %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-edit me-2"></i>
+                    <strong>Score Available:</strong> You have previously scored this nomination. You can view and update your scores below.
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Quick Summary -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3 bg-primary text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-clipboard-list me-2"></i>Nomination Summary
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <h4 class="text-primary mb-1">{{ nomination.get_award_name_display|truncatechars:30 }}</h4>
+                            <small class="text-muted">Award Category</small>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <h4 class="text-success mb-1">{{ nomination.nominee_full_name|default:nomination.nominee.get_full_name|truncatechars:20 }}</h4>
+                            <small class="text-muted">Nominee</small>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <h4 class="text-info mb-1">{{ nomination.nominee_institution|default:"N/A"|truncatechars:20 }}</h4>
+                            <small class="text-muted">Institution</small>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <h4 class="text-warning mb-1">{{ nomination.submitted_at|date:"M d, Y" }}</h4>
+                            <small class="text-muted">Submitted</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row text-center">
+                        <div class="col-md-2">
+                            <span class="badge bg-{% if nomination.nominee_photo %}success{% else %}secondary{% endif %}">
+                                <i class="fas fa-image me-1"></i>Photo
+                            </span>
+                        </div>
+                        <div class="col-md-2">
+                            <span class="badge bg-{% if nomination.nominee_resume %}success{% else %}secondary{% endif %}">
+                                <i class="fas fa-file-pdf me-1"></i>Resume
+                            </span>
+                        </div>
+                        <div class="col-md-2">
+                            <span class="badge bg-{% if nomination_documents %}success{% else %}secondary{% endif %}">
+                                <i class="fas fa-paperclip me-1"></i>Documents ({{ nomination_documents|length }})
+                            </span>
+                        </div>
+                        <div class="col-md-2">
+                            <span class="badge bg-{% if nomination.justification_statement %}success{% else %}secondary{% endif %}">
+                                <i class="fas fa-file-alt me-1"></i>Statement
+                            </span>
+                        </div>
+                        <div class="col-md-2">
+                            <span class="badge bg-{% if nomination.justification_video_link %}success{% else %}secondary{% endif %}">
+                                <i class="fas fa-video me-1"></i>Video
+                            </span>
+                        </div>
+                        <div class="col-md-2">
+                            <span class="badge bg-{% if nomination.supporting_documents %}success{% else %}secondary{% endif %}">
+                                <i class="fas fa-folder me-1"></i>Supporting ({{ nomination.supporting_documents|length }})
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Complete Nomination Information -->
+        <div class="col-lg-8">
+            
+            <!-- Award & Category Information -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-primary text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-trophy me-2"></i>Award & Category Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Award Name:</strong> {{ nomination.get_award_name_display }}</p>
+                            <p><strong>Category:</strong> <span class="badge bg-info">{{ nomination.category.name }}</span></p>
+                            <p><strong>Ceremony:</strong> <span class="badge bg-secondary">{{ nomination.ceremony.name }}</span></p>
+                            <p><strong>Industry:</strong> {{ nomination.get_industry_display|default:"N/A" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Submission Date:</strong> {{ nomination.submitted_at|date:"F d, Y at g:i A" }}</p>
+                            <p><strong>Status:</strong> <span class="badge bg-{% if nomination.status == 'approved' %}success{% elif nomination.status == 'pending' %}warning{% else %}info{% endif %}">{{ nomination.get_status_display }}</span></p>
+                            <p><strong>Payment Status:</strong> <span class="badge bg-{% if nomination.payment_status == 'paid' %}success{% elif nomination.payment_status == 'pending' %}warning{% else %}danger{% endif %}">{{ nomination.get_payment_status_display }}</span></p>
+                            <p><strong>Proposer Type:</strong> {{ nomination.get_proposer_type_display|default:"N/A" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nominee Complete Information -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-success text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-user me-2"></i>Nominee Complete Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            {% if nomination.nominee_photo %}
+                                <img src="{{ nomination.nominee_photo.url }}" alt="Nominee" class="img-fluid rounded mb-3" style="max-width: 150px;">
+                            {% else %}
+                                <div class="bg-secondary rounded d-flex align-items-center justify-content-center mb-3" style="width: 150px; height: 150px; margin: 0 auto;">
+                                    <i class="fas fa-user fa-3x text-white"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-9">
+                            <h4>{{ nomination.nominee_prefix|default:"" }} {{ nomination.nominee_full_name|default:nomination.nominee.get_full_name }}</h4>
+                            <p class="text-muted mb-3">{{ nomination.get_award_name_display }}</p>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Gender:</strong> {{ nomination.get_nominee_gender_display|default:"N/A" }}</p>
+                                    <p><strong>Position:</strong> {{ nomination.nominee_position|default:"N/A" }}</p>
+                                    <p><strong>Designation:</strong> {{ nomination.nominee_designation|default:"N/A" }}</p>
+                                    <p><strong>Institution:</strong> {{ nomination.nominee_institution|default:"N/A" }}</p>
+                                    <p><strong>Company:</strong> {{ nomination.company_name|default:"N/A" }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Email:</strong> {{ nomination.nominee_email|default:"N/A" }}</p>
+                                    <p><strong>Mobile:</strong> {{ nomination.nominee_mobile|default:"N/A" }}</p>
+                                    <p><strong>Experience:</strong> {{ nomination.nominee_experience_year|default:0 }} years, {{ nomination.nominee_experience_month|default:0 }} months</p>
+                                    <p><strong>City:</strong> {{ nomination.nominee_city|default:"N/A" }}</p>
+                                    <p><strong>District:</strong> {{ nomination.nominee_district|default:"N/A" }}</p>
+                                </div>
+                            </div>
+                            
+                            {% if nomination.nominee_state or nomination.nominee_pincode %}
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <p><strong>State:</strong> {{ nomination.get_nominee_state_display|default:"N/A" }}</p>
+                                    <p><strong>Pincode:</strong> {{ nomination.nominee_pincode|default:"N/A" }}</p>
+                                    {% if nomination.nominee_address %}
+                                    <p><strong>Address:</strong> {{ nomination.nominee_address }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Award Proposer Information -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-info text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-user-tie me-2"></i>Award Proposer Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Proposer Name:</strong> {{ nomination.proposer_prefix|default:"" }} {{ nomination.proposer_full_name|default:"N/A" }}</p>
+                            <p><strong>Position & Department:</strong> {{ nomination.proposer_position|default:"N/A" }}</p>
+                            <p><strong>Institution/Organization:</strong> {{ nomination.proposer_institution|default:"N/A" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Email:</strong> {{ nomination.proposer_email|default:"N/A" }}</p>
+                            <p><strong>WhatsApp:</strong> {{ nomination.proposer_whatsapp|default:"N/A" }}</p>
+                            <p><strong>Proposer Type:</strong> {{ nomination.get_proposer_type_display|default:"N/A" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nomination Description & Content -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-warning text-dark">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-file-alt me-2"></i>Nomination Content & Description
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if nomination.description %}
+                    <div class="mb-4">
+                        <h6><strong>Description:</strong></h6>
+                        <div class="bg-light p-3 rounded">
+                            {{ nomination.description|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if nomination.achievements %}
+                    <div class="mb-4">
+                        <h6><strong>Achievements:</strong></h6>
+                        <div class="bg-light p-3 rounded">
+                            {{ nomination.achievements|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if nomination.justification_statement %}
+                    <div class="mb-4">
+                        <h6><strong>Justification Statement:</strong></h6>
+                        <div class="bg-light p-3 rounded">
+                            {{ nomination.justification_statement|linebreaks }}
+                        </div>
+                        <small class="text-muted">Word count: {{ nomination.justification_statement|wordcount }}</small>
+                    </div>
+                    {% endif %}
+                    
+                    {% if nomination.other_awards %}
+                    <div class="mb-4">
+                        <h6><strong>Other Awards Received:</strong></h6>
+                        <div class="bg-light p-3 rounded">
+                            {{ nomination.other_awards|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if nomination.other_achievements %}
+                    <div class="mb-4">
+                        <h6><strong>Other Achievements:</strong></h6>
+                        <div class="bg-light p-3 rounded">
+                            {{ nomination.other_achievements|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Supporting Documents -->
+            {% if nomination.nominee_resume or nomination_documents %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-secondary text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-file-alt me-2"></i>Supporting Documents & Files
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% if nomination.nominee_resume %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-file-pdf me-2 text-danger"></i>
+                                <strong>Resume/CV</strong>
+                                <small class="text-muted d-block">{{ nomination.nominee_resume.name|slice:"19:" }}</small>
+                            </div>
+                            <a href="{{ nomination.nominee_resume.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-download"></i> View
+                            </a>
+                        </div>
+                        {% endif %}
+                        
+                        {% for document in nomination_documents %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-file-pdf me-2 text-danger"></i>
+                                {% if document.original_name %}{{ document.original_name }}{% else %}Document{% endif %}
+                                <small class="text-muted d-block">{{ document.file_size|filesizeformat }}</small>
+                            </div>
+                            <a href="{{ document.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-download"></i> View
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Supporting Photos -->
+            {% if nomination_photos %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-info text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-images me-2"></i>Supporting Photos
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for photo in nomination_photos %}
+                        <div class="col-md-4 mb-3">
+                            <img src="{{ photo.url }}" class="img-fluid rounded" alt="Supporting Photo" style="max-height: 200px; width: 100%; object-fit: cover;">
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Video Links -->
+            {% if nomination.justification_video_link %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-danger text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-video me-2"></i>Video Content
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Justification Video Link:</strong></p>
+                    <div class="mb-2">
+                        <small class="text-muted">Link: {{ nomination.justification_video_link }}</small>
+                    </div>
+                    <a href="{{ nomination.justification_video_link }}" target="_blank" class="btn btn-outline-danger" onclick="return validateVideoLink('{{ nomination.justification_video_link }}')">
+                        <i class="fas fa-external-link-alt me-2"></i>Watch Video
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-secondary text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-video me-2"></i>Video Content
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">No video link provided for this nomination.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Supporting Documents (JSON) -->
+            {% if nomination.supporting_documents %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-dark text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-paperclip me-2"></i>Additional Supporting Documents
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for doc in nomination.supporting_documents %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-file me-2 text-primary"></i>
+                                {{ doc.original_name|default:"Document" }}
+                                {% if doc.uploaded_at %}
+                                <small class="text-muted d-block">Uploaded: {{ doc.uploaded_at|slice:":10" }}</small>
+                                {% endif %}
+                            </div>
+                            <a href="{{ doc.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-download"></i> View
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Scoring Panel -->
+        <div class="col-lg-4">
+            <!-- Scoring Interface -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-primary text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-star me-2"></i>Evaluation & Scoring
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if can_score %}
+                        <form method="post" id="scoringForm">
+                            {% csrf_token %}
+                            
+                            <!-- Scoring Criteria -->
+                            {% for criterion_key, criterion in scoring_criteria.items %}
+                            <div class="mb-3">
+                                <label for="criterion_{{ criterion_key }}" class="form-label">
+                                    <strong>{{ criterion.name }}</strong>
+                                    <small class="text-muted d-block">{{ criterion.description }}</small>
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="criterion_{{ criterion_key }}" 
+                                           name="criterion_{{ criterion_key }}"
+                                           min="0" 
+                                           max="{{ criterion.max_score }}" 
+                                           value="{% if existing_criteria.criterion_key %}{{ existing_criteria.criterion_key }}{% else %}0{% endif %}"
+                                           required>
+                                    <span class="input-group-text">/ {{ criterion.max_score }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            
+                            <!-- Comments -->
+                            <div class="mb-3">
+                                <label for="comments" class="form-label">
+                                    <strong>Comments & Feedback</strong>
+                                </label>
+                                <textarea class="form-control" 
+                                          id="comments" 
+                                          name="comments" 
+                                          rows="4" 
+                                          placeholder="Provide detailed feedback and comments...">{% if existing_score and existing_score.comments %}{{ existing_score.comments }}{% endif %}</textarea>
+                            </div>
+                            
+                            <!-- Submit Buttons -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>{% if existing_score %}Save & Update Score{% else %}Save Score{% endif %}
+                                </button>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Score Summary -->
+            {% if existing_score %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-success text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-chart-bar me-2"></i>Score Summary
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <h3 class="text-primary">{{ existing_score.total_score|floatformat:1 }}</h3>
+                        <p class="text-muted">out of 40 points</p>
+                    </div>
+                    
+                    <!-- Criteria Breakdown -->
+                    {% for criterion_key, criterion in scoring_criteria.items %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>{{ criterion.name }}</span>
+                        <span class="badge bg-primary">{% if existing_criteria.criterion_key %}{{ existing_criteria.criterion_key }}{% else %}0{% endif %}/{{ criterion.max_score }}</span>
+                    </div>
+                    {% endfor %}
+                    
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong>Last Updated:</strong>
+                        <span class="text-muted">{{ existing_score.scored_at|date:"M d, Y g:i A" }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Other Judges -->
+            {% if other_scores %}
+            <div class="card shadow">
+                <div class="card-header py-3 bg-info text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-users me-2"></i>Other Judges
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <h4 class="text-info">{{ avg_score|floatformat:1 }}</h4>
+                        <p class="text-muted">Average Score ({{ total_judges }} judges)</p>
+                    </div>
+                    
+                    {% for score in other_scores %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>Judge {{ forloop.counter }}</span>
+                        <span class="badge bg-info">{{ score.total_score|floatformat:1 }}/40</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+
+// Auto-calculate total score
+document.addEventListener('DOMContentLoaded', function() {
+    const scoreInputs = document.querySelectorAll('input[type="number"]');
+    const totalScoreElement = document.querySelector('.text-primary h3');
+    
+    function updateTotalScore() {
+        let total = 0;
+        scoreInputs.forEach(input => {
+            total += parseInt(input.value) || 0;
+        });
+        
+        if (totalScoreElement) {
+            totalScoreElement.textContent = total.toFixed(1);
+        }
+    }
+    
+    scoreInputs.forEach(input => {
+        input.addEventListener('input', updateTotalScore);
+    });
+    
+    // Initial calculation
+    updateTotalScore();
+});
+
+// Video link validation function
+function validateVideoLink(url) {
+    if (!url || url.trim() === '') {
+        alert('No video link provided');
+        return false;
+    }
+    
+    // Check if it's a valid YouTube or Google Drive link
+    const lowerUrl = url.toLowerCase();
+    const isYouTube = lowerUrl.includes('youtube.com') || lowerUrl.includes('youtu.be');
+    const isGoogleDrive = lowerUrl.includes('drive.google.com');
+    
+    if (!isYouTube && !isGoogleDrive) {
+        alert('Invalid video link. Only YouTube and Google Drive links are supported.');
+        return false;
+    }
+    
+    // Try to open the link
+    try {
+        window.open(url, '_blank');
+        return true;
+    } catch (error) {
+        alert('Error opening video link: ' + error.message);
+        return false;
+    }
+}
+</script>
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+}
+
+.card-header {
+    border-bottom: 1px solid #e3e6f0;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+
+.input-group-text {
+    background-color: #f8f9fc;
+    border-color: #d1d3e2;
+}
+
+.form-control:focus {
+    border-color: #bac8f3;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+.btn {
+    border-radius: 0.35rem;
+}
+
+.alert {
+    border-radius: 0.35rem;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+</style>
+{% endblock %} 

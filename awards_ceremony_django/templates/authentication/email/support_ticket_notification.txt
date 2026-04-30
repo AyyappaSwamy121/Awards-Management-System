@@ -1,0 +1,42 @@
+NEW SUPPORT TICKET - CSC India Awards
+
+Ticket ID: {{ ticket.ticket_id }}
+Subject: {{ ticket.subject }}
+Priority: {{ ticket.priority|title }}
+Issue Type: {{ ticket.get_issue_type_display }}
+Status: {{ ticket.get_status_display }}
+Created: {{ ticket.created_at|date:"F d, Y H:i" }}
+
+USER INFORMATION:
+Name: {{ user.get_full_name }}
+Email: {{ user.email }}
+{% if ticket.phone_number %}Phone: {{ ticket.phone_number }}{% endif %}
+IP Address: {{ ticket.ip_address }}
+
+{% if payment %}
+PAYMENT INFORMATION:
+Transaction ID: {{ payment.transaction_id }}
+Amount: ₹{{ payment.amount|floatformat:2 }}
+Payment Method: {{ payment.get_payment_method_display }}
+Payment Status: {{ payment.get_status_display }}
+{% if payment.nomination %}Nomination: {{ payment.nomination.award_name|default:payment.nomination.category.name }}{% endif %}
+{% endif %}
+
+MESSAGE:
+{{ ticket.message }}
+
+{% if attachments %}
+ATTACHMENTS ({{ attachments|length }}):
+{% for attachment in attachments %}
+- {{ attachment.original_filename }} ({{ attachment.get_file_size_display }}, {{ attachment.file_type|upper }})
+{% endfor %}
+{% endif %}
+
+LINKS:
+Admin Panel: {{ request.scheme }}://{{ request.get_host }}/admin/authentication/supportticket/{{ ticket.id }}/change/
+View Details: {{ request.scheme }}://{{ request.get_host }}/payments/support-ticket/{{ ticket.id }}/
+
+---
+CSC India Awards Support System
+This is an automated notification. Please respond to the user at: {{ ticket.email }}
+Server Time: {{ server_time|date:"F d, Y H:i:s" }} 

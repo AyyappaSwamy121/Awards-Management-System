@@ -1,0 +1,67 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Payment Failed - Awards Ceremony Management System{% endblock %}
+
+{% block description %}Your payment has failed.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold mb-3 text-danger">
+                    <i class="fas fa-times-circle me-3"></i>Payment Failed!
+                </h1>
+                <p class="lead text-muted">Unfortunately, your payment could not be processed. Please try again or contact support.</p>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Transaction Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Transaction ID:</strong> {{ payment.transaction_id }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Amount Attempted:</strong> ₹{{ payment.amount|floatformat:2 }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Payment Type:</strong> {{ payment.get_payment_type_display }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Payment Method:</strong> {{ payment.get_payment_method_display }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <strong>Status:</strong> 
+                            <span class="badge bg-danger">
+                                {{ payment.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    {% if payment.message %}
+                    <hr>
+                    <p><strong>Error Message:</strong> {{ payment.message }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'payments:create_payment' payment.payment_type payment.object_id %}" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-redo me-2"></i>Try Payment Again
+                </a>
+                <a href="{% url 'ceremonies:contact' %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-headset me-2"></i>Contact Support
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

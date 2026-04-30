@@ -1,0 +1,45 @@
+PAYMENT DEADLINE REMINDER
+CSC India Awards Ceremony
+=====================================
+
+⚠️ URGENT: Payment Deadline Approaching
+
+Dear {{ user.get_full_name|default:user.username }},
+
+Your payment deadline is approaching. Please complete your payment to ensure your nomination is processed without any delays.
+
+⏰ TIME REMAINING: {{ hours_remaining }} hours until payment deadline
+
+PAYMENT INFORMATION:
+===================
+Transaction ID: {{ payment.transaction_id }}
+Amount: ₹{{ payment.amount|floatformat:2 }}
+Category: {{ category_name|default:"N/A" }}
+Payment Method: {{ payment.get_payment_method_display }}
+Deadline: {{ deadline|date:"F j, Y, g:i a" }}
+
+ACTION REQUIRED:
+===============
+Please complete your payment immediately to avoid any delays in processing your nomination.
+
+To complete your payment, visit:
+{{ request.scheme }}://{{ request.get_host }}{% url 'payments:payment_detail' payment.pk %}
+
+WHAT HAPPENS IF YOU MISS THE DEADLINE?
+=====================================
+- Your nomination may be put on hold
+- You may need to contact support for assistance
+- Additional processing fees may apply
+
+NEED HELP?
+==========
+If you're having trouble with payment or need assistance, please contact our support team immediately.
+
+Email: awards@cscindia.org.in
+
+This is an automated reminder. Please do not reply to this email.
+
+---
+CSC India Awards Ceremony
+Computer Society of India
+© 2024 CSC India. All rights reserved. 

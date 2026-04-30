@@ -1,0 +1,370 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ archive.title }} - Awards Ceremony Management System{% endblock %}
+
+{% block description %}{{ archive.description }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Archive Header -->
+    <div class="row mb-5">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <h1 class="display-5 fw-bold mb-0">{{ archive.title }}</h1>
+            </div>
+            <p class="lead text-muted">{{ archive.description }}</p>
+            
+            <div class="d-flex align-items-center mb-4">
+                <i class="fas fa-calendar text-primary me-3"></i>
+                <span class="text-muted">{{ archive.created_at|date:"F d, Y" }}</span>
+                
+                {% if archive.ceremony %}
+                <span class="badge bg-primary ms-3">{{ archive.ceremony.name }}</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            {% if archive.featured_image %}
+            <div class="position-relative">
+                <img src="{{ archive.featured_image.url }}" class="img-fluid rounded shadow" alt="{{ archive.title }}" id="archive-image">
+                {% if user.is_authenticated %}
+                <div class="position-absolute top-0 end-0 p-2">
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#imageEditModal">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="text-center">
+                <div class="bg-light rounded shadow d-flex align-items-center justify-content-center" style="height: 300px;">
+                    <i class="fas fa-image text-muted fs-1"></i>
+                </div>
+                {% if user.is_authenticated %}
+                <button type="button" class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#imageEditModal">
+                    <i class="fas fa-plus me-2"></i>Add Image
+                </button>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Archive Content -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="mb-5">
+                <h2 class="fw-bold mb-4">Archive Details</h2>
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        {{ archive.content|linebreaks }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Photo Gallery -->
+            {% if archive.photos.exists %}
+            <div class="mb-5">
+                <h2 class="fw-bold mb-4">Photo Gallery</h2>
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+                    {% for photo in archive.photos.all %}
+                    <div class="col">
+                        <div class="card border-0">
+                            <img src="{{ photo.image.url }}" class="card-img-top rounded" alt="{{ photo.caption }}" 
+                                 style="height: 150px; object-fit: cover;" data-bs-toggle="modal" data-bs-target="#photoModal{{ photo.id }}">
+                        </div>
+                        
+                        <!-- Photo Modal -->
+                        <div class="modal fade" id="photoModal{{ photo.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-lg modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">{{ photo.caption|default:"Photo" }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body text-center">
+                                        <img src="{{ photo.image.url }}" class="img-fluid" alt="{{ photo.caption }}">
+                                        {% if photo.caption %}
+                                        <p class="mt-3 text-muted">{{ photo.caption }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Video Gallery -->
+            {% if archive.videos.exists %}
+            <div class="mb-5">
+                <h2 class="fw-bold mb-4">Video Gallery</h2>
+                <div class="row row-cols-1 row-cols-md-2 g-4">
+                    {% for video in archive.videos.all %}
+                    <div class="col">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ video.title|default:"Video" }}</h5>
+                                {% if video.description %}
+                                <p class="card-text text-muted">{{ video.description }}</p>
+                                {% endif %}
+                                
+                                {% if video.video_file %}
+                                <video controls class="w-100 rounded">
+                                    <source src="{{ video.video_file.url }}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                                {% elif video.youtube_url %}
+                                <div class="ratio ratio-16x9">
+                                    <iframe src="{{ video.youtube_url }}" allowfullscreen></iframe>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Archive Information</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <strong>Created:</strong> {{ archive.created_at|date:"F d, Y" }}
+                        </li>
+                        {% if archive.ceremony %}
+                        <li class="mb-2">
+                            <strong>Ceremony:</strong> 
+                            <a href="{% url 'ceremonies:ceremony_detail' archive.ceremony.id %}" class="text-decoration-none">
+                                {{ archive.ceremony.name }}
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li class="mb-2">
+                            <strong>Status:</strong> 
+                            <span class="badge bg-success">Published</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Related Archives -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Related Archives</h5>
+                    {% if archive.ceremony %}
+                        {% for related in archive.ceremony.archives.all|slice:":3" %}
+                            {% if related.id != archive.id %}
+                            <div class="d-flex mb-3">
+                                {% if related.featured_image %}
+                                <img src="{{ related.featured_image.url }}" class="rounded me-3" 
+                                     style="width: 60px; height: 60px; object-fit: cover;" alt="{{ related.title }}">
+                                {% else %}
+                                <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                     style="width: 60px; height: 60px;">
+                                    <i class="fas fa-image text-muted"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <h6 class="mb-1">
+                                        <a href="{% url 'ceremonies:archive_detail' related.id %}" class="text-decoration-none">
+                                            {{ related.title|truncatechars:30 }}
+                                        </a>
+                                    </h6>
+                                    <small class="text-muted">{{ related.created_at|date:"M d, Y" }}</small>
+                                </div>
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                    <p class="text-muted">No related archives found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-5">
+        <a href="{% url 'ceremonies:archive_list' %}" class="btn btn-outline-primary btn-lg me-3">
+            <i class="fas fa-arrow-left me-2"></i>Back to Archives
+        </a>
+        <a href="{% url 'ceremonies:home' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="fas fa-home me-2"></i>Homepage
+        </a>
+    </div>
+</div>
+
+<!-- Image Edit Modal -->
+{% if user.is_authenticated %}
+<div class="modal fade" id="imageEditModal" tabindex="-1" aria-labelledby="imageEditModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageEditModalLabel">
+                    <i class="fas fa-camera text-primary me-2"></i>
+                    Update Featured Image
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="imageUpdateForm" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <!-- Current Image Preview -->
+                    {% if archive.featured_image %}
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-image text-primary me-2"></i>
+                            Current Image
+                        </h6>
+                        <div class="text-center">
+                            <img src="{{ archive.featured_image.url }}" 
+                                 class="img-fluid rounded shadow-sm" 
+                                 alt="{{ archive.title }}"
+                                 style="max-height: 200px; object-fit: cover;">
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- File Upload -->
+                    <div class="mb-4">
+                        <label for="featured_image" class="form-label fw-bold">
+                            <i class="fas fa-upload text-primary me-2"></i>
+                            Choose New Image
+                        </label>
+                        <input type="file" class="form-control" id="featured_image" name="featured_image" accept="image/*" required>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Recommended size: 800x600 pixels. Supported formats: JPG, PNG, GIF
+                        </div>
+                    </div>
+                    
+                    <!-- Image Preview -->
+                    <div id="imagePreview" class="mb-4" style="display: none;">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-eye text-primary me-2"></i>
+                            Preview
+                        </h6>
+                        <div class="text-center">
+                            <img id="previewImage" class="img-fluid rounded shadow-sm" style="max-height: 200px; object-fit: cover;">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Update Image
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Image preview functionality
+document.getElementById('featured_image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const previewDiv = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImage');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            previewDiv.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    } else {
+        previewDiv.style.display = 'none';
+    }
+});
+
+// Handle form submission
+document.getElementById('imageUpdateForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    
+    // Show loading state
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Updating...';
+    submitBtn.disabled = true;
+    
+    fetch('{% url "ceremonies:archive_update_image" archive.pk %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update the image on the page
+            const archiveImage = document.getElementById('archive-image');
+            if (archiveImage) {
+                archiveImage.src = data.image_url + '?t=' + new Date().getTime();
+            } else {
+                // If no image existed, reload the page to show the new image
+                location.reload();
+            }
+            
+            // Show success message
+            showAlert('success', 'Image updated successfully!');
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('imageEditModal'));
+            modal.hide();
+        } else {
+            showAlert('danger', data.error || 'Failed to update image');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('danger', 'An error occurred while updating the image');
+    })
+    .finally(() => {
+        // Reset button state
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    });
+});
+
+// Function to show alerts
+function showAlert(type, message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alertDiv.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(alertDiv);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+</script>
+{% endblock %}
+

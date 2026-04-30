@@ -1,0 +1,621 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Workflow Automation - Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    .workflow-automation {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+    
+    .management-header {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .management-title {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    .management-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        margin-bottom: 0;
+    }
+    
+    .stats-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .stats-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+        margin-bottom: 15px;
+    }
+    
+    .stats-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+    
+    .stats-label {
+        font-size: 0.9rem;
+        color: #718096;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .workflow-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .workflow-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .automation-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .automation-item:last-child {
+        border-bottom: none;
+    }
+    
+    .automation-info {
+        flex: 1;
+    }
+    
+    .automation-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+    
+    .automation-description {
+        font-size: 0.9rem;
+        color: #718096;
+    }
+    
+    .automation-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .status-toggle {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+    }
+    
+    .status-toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 34px;
+    }
+    
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+    }
+    
+    input:checked + .slider {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+    
+    input:checked + .slider:before {
+        transform: translateX(26px);
+    }
+    
+    .template-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .template-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .template-name {
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .template-type {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .template-subject {
+        font-size: 0.9rem;
+        color: #718096;
+        margin-bottom: 10px;
+    }
+    
+    .template-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .action-btn {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
+    
+    .btn-edit {
+        background: linear-gradient(135deg, #17a2b8, #138496);
+        color: white;
+    }
+    
+    .btn-edit:hover {
+        background: linear-gradient(135deg, #138496, #117a8b);
+        color: white;
+    }
+    
+    .btn-test {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+    }
+    
+    .btn-test:hover {
+        background: linear-gradient(135deg, #218838, #1e7e34);
+        color: white;
+    }
+    
+    .setting-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .setting-item:last-child {
+        border-bottom: none;
+    }
+    
+    .setting-info {
+        flex: 1;
+    }
+    
+    .setting-key {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+    
+    .setting-description {
+        font-size: 0.9rem;
+        color: #718096;
+    }
+    
+    .setting-control {
+        min-width: 200px;
+    }
+    
+    .form-control {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 10px;
+        padding: 10px 15px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .test-email-form {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    @media (max-width: 768px) {
+        .management-title {
+            font-size: 2rem;
+        }
+        
+        .stats-value {
+            font-size: 1.5rem;
+        }
+        
+        .workflow-card {
+            padding: 20px;
+        }
+        
+        .automation-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="workflow-automation">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="management-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="management-title">
+                        <i class="fas fa-cogs me-3"></i>Workflow Automation
+                    </h1>
+                    <p class="management-subtitle">
+                        Configure automated workflows, email templates, and system settings
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{% url 'admin:authentication_emailtemplate_add' %}" class="btn btn-light btn-lg">
+                        <i class="fas fa-plus me-2"></i>Add Template
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row">
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <div class="stats-value">{{ workflow_stats.total_automations }}</div>
+                    <div class="stats-label">Active Automations</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="stats-value">{{ workflow_stats.active_templates }}</div>
+                    <div class="stats-label">Email Templates</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="stats-value">{{ workflow_stats.pending_tasks }}</div>
+                    <div class="stats-label">Pending Tasks</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="stats-value">{{ workflow_stats.recent_audit_logs }}</div>
+                    <div class="stats-label">Recent Activities</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workflow Configuration -->
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="workflow-card">
+                    <h3 class="mb-4">
+                        <i class="fas fa-robot me-2 text-primary"></i>
+                        Automation Workflows
+                    </h3>
+                    
+                    <div class="automation-item">
+                        <div class="automation-info">
+                            <div class="automation-title">Email Notifications</div>
+                            <div class="automation-description">Automatically send emails for user registration, nomination updates, and payment confirmations</div>
+                        </div>
+                        <div class="automation-status">
+                            <label class="status-toggle">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="badge bg-success">Active</span>
+                        </div>
+                    </div>
+                    
+                    <div class="automation-item">
+                        <div class="automation-info">
+                            <div class="automation-title">Payment Processing</div>
+                            <div class="automation-description">Automated payment gateway integration and transaction processing</div>
+                        </div>
+                        <div class="automation-status">
+                            <label class="status-toggle">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="badge bg-success">Active</span>
+                        </div>
+                    </div>
+                    
+                    <div class="automation-item">
+                        <div class="automation-info">
+                            <div class="automation-title">Certificate Generation</div>
+                            <div class="automation-description">Automated certificate creation and delivery for winners</div>
+                        </div>
+                        <div class="automation-status">
+                            <label class="status-toggle">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                            <span class="badge bg-warning">Pending</span>
+                        </div>
+                    </div>
+                    
+                    <div class="automation-item">
+                        <div class="automation-info">
+                            <div class="automation-title">Audit Logging</div>
+                            <div class="automation-description">Automatic logging of all system activities and user actions</div>
+                        </div>
+                        <div class="automation-status">
+                            <label class="status-toggle">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="badge bg-success">Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="workflow-card">
+                    <h3 class="mb-4">
+                        <i class="fas fa-cog me-2 text-success"></i>
+                        System Settings
+                    </h3>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_workflow">
+                        
+                        {% for setting in workflow_settings %}
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-key">{{ setting.key|title }}</div>
+                                <div class="setting-description">{{ setting.description }}</div>
+                            </div>
+                            <div class="setting-control">
+                                {% if setting.setting_type == 'boolean' %}
+                                <select name="setting_{{ setting.key }}" class="form-control">
+                                    <option value="true" {% if setting.value == 'true' %}selected{% endif %}>Enabled</option>
+                                    <option value="false" {% if setting.value == 'false' %}selected{% endif %}>Disabled</option>
+                                </select>
+                                {% else %}
+                                <input type="text" name="setting_{{ setting.key }}" value="{{ setting.value }}" class="form-control">
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-cog fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No workflow settings configured.</p>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if workflow_settings %}
+                        <div class="text-end mt-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save Settings
+                            </button>
+                        </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email Templates -->
+        <div class="row">
+            <div class="col-12">
+                <div class="workflow-card">
+                    <h3 class="mb-4">
+                        <i class="fas fa-envelope me-2 text-info"></i>
+                        Email Templates
+                    </h3>
+                    
+                    {% for template in email_templates %}
+                    <div class="template-card">
+                        <div class="template-header">
+                            <div class="template-name">{{ template.name }}</div>
+                            <div class="template-type">{{ template.get_template_type_display }}</div>
+                        </div>
+                        <div class="template-subject">
+                            <strong>Subject:</strong> {{ template.subject }}
+                        </div>
+                        <div class="template-actions">
+                            <a href="{% url 'admin:authentication_emailtemplate_change' template.id %}" class="action-btn btn-edit">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <button type="button" class="action-btn btn-test" onclick="showTestEmailForm('{{ template.id }}', '{{ template.name }}')">
+                                <i class="fas fa-paper-plane"></i> Test
+                            </button>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-envelope fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No email templates found. Create templates to enable automated emails.</p>
+                        <a href="{% url 'admin:authentication_emailtemplate_add' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add First Template
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Email Form (Hidden by default) -->
+        <div class="row" id="test-email-section" style="display: none;">
+            <div class="col-12">
+                <div class="test-email-form">
+                    <h3 class="mb-4">
+                        <i class="fas fa-paper-plane me-2 text-success"></i>
+                        Test Email Template
+                    </h3>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="test_email">
+                        <input type="hidden" name="template_id" id="test-template-id">
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="test-email" class="form-label">Test Email Address</label>
+                                    <input type="email" name="test_email" id="test-email" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Template</label>
+                                    <input type="text" id="test-template-name" class="form-control" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-end">
+                            <button type="button" class="btn btn-secondary me-2" onclick="hideTestEmailForm()">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </button>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-paper-plane me-2"></i>Send Test Email
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle switch functionality
+    const toggles = document.querySelectorAll('.status-toggle input');
+    toggles.forEach(toggle => {
+        toggle.addEventListener('change', function() {
+            const badge = this.closest('.automation-item').querySelector('.badge');
+            if (this.checked) {
+                badge.className = 'badge bg-success';
+                badge.textContent = 'Active';
+            } else {
+                badge.className = 'badge bg-warning';
+                badge.textContent = 'Inactive';
+            }
+        });
+    });
+});
+
+function showTestEmailForm(templateId, templateName) {
+    document.getElementById('test-template-id').value = templateId;
+    document.getElementById('test-template-name').value = templateName;
+    document.getElementById('test-email-section').style.display = 'block';
+    
+    // Scroll to the form
+    document.getElementById('test-email-section').scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'start'
+    });
+}
+
+function hideTestEmailForm() {
+    document.getElementById('test-email-section').style.display = 'none';
+    document.getElementById('test-email').value = '';
+}
+</script>
+{% endblock %} 

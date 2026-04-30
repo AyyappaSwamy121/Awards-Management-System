@@ -1,0 +1,270 @@
+{% extends 'base/judge_base_with_sidebar.html' %}
+{% load static %}
+
+{% block title %}Judge Home - Awards Ceremony{% endblock %}
+
+{% block judge_content %}
+<!-- Fallback welcome content in case template doesn't load properly -->
+<div class="container-fluid py-4" style="min-height: 100vh;">
+
+    
+
+    
+    <!-- Hero Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-primary text-white" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #1d4ed8 100%); border: none; box-shadow: 0 8px 32px rgba(30, 58, 138, 0.3);">
+                <div class="card-body p-5">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="display-4 mb-4 fw-bold" style="text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);">
+                                <i class="fas fa-gavel me-3" style="color: #fbbf24;"></i>
+                                Welcome, Judge {{ user.get_full_name|default:user.username }}!
+                            </h1>
+                            <p class="lead mb-4 fs-5" style="text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);">
+                                You are part of our distinguished panel of judges for the CSC India Award System. 
+                                Your expertise and fair judgment help recognize excellence in various fields.
+                            </p>
+                            <div class="d-flex gap-3">
+                                <a href="{% url 'authentication:judge_dashboard' %}?filter=pending" class="btn btn-light btn-lg">
+                                    <i class="fas fa-clipboard-list me-2"></i>Review Nominations
+                                </a>
+                                <a href="{% url 'authentication:judge_my_scores' %}" class="btn btn-outline-light btn-lg">
+                                    <i class="fas fa-chart-bar me-2"></i>View My Scores
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex align-items-center justify-content-end">
+                                <div class="me-4 text-end">
+                                    <div class="bg-white bg-opacity-25 rounded p-3">
+                                        <small class="d-block text-white-50 mb-1">Last Login</small>
+                                        <strong class="fs-5">{{ user.last_login|date:"M d, Y H:i"|default:"First time" }}</strong>
+                                    </div>
+                                </div>
+                                {% if user.profile.profile_picture %}
+                                    <img src="{{ user.profile.profile_picture.url }}" alt="Profile" class="rounded-circle border border-white border-3" width="100" height="100">
+                                {% else %}
+                                    <div class="bg-white bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center border border-white border-3" style="width: 100px; height: 100px;">
+                                        <i class="fas fa-gavel fa-3x text-white"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Overview -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Assigned Nominations</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_assigned|default:0 }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-tasks fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Completed Reviews</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_completed|default:0 }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending Reviews</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_pending|default:0 }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Completion Rate</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ completion_rate|default:0|floatformat:1 }}%</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-percentage fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Action Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-tachometer-alt me-2"></i>Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'authentication:judge_dashboard' %}" class="btn btn-primary btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                                <i class="fas fa-gavel fa-3x mb-3"></i>
+                                <span class="h5 mb-0">Judge Dashboard</span>
+                                <small class="text-light">Access your complete judging interface</small>
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'authentication:judge_my_scores' %}" class="btn btn-success btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                                <i class="fas fa-list fa-3x mb-3"></i>
+                                <span class="h5 mb-0">My Scores</span>
+                                <small class="text-light">View and manage your submitted scores</small>
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'authentication:judge_analytics' %}" class="btn btn-info btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                                <i class="fas fa-chart-bar fa-3x mb-3"></i>
+                                <span class="h5 mb-0">Analytics</span>
+                                <small class="text-light">View your judging performance metrics</small>
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'authentication:judge_account' %}" class="btn btn-secondary btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                                <i class="fas fa-user-cog fa-3x mb-3"></i>
+                                <span class="h5 mb-0">Account Management</span>
+                                <small class="text-light">Manage your profile and preferences</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-bell me-2"></i>Recent Activity
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_activity %}
+                        <div class="list-group list-group-flush">
+                            {% for activity in recent_activity %}
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-{{ activity.icon }} text-{{ activity.color }}"></i>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="mb-1">{{ activity.title }}</h6>
+                                            <small class="text-muted">{{ activity.timestamp|timesince }} ago</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No recent activity</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Information -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-2"></i>System Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Judging Guidelines</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>Review all submitted documents thoroughly</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Score based on merit and achievements</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Provide constructive feedback when possible</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Maintain confidentiality of nomination details</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Submit scores within the specified deadline</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Support & Resources</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-question-circle text-info me-2"></i>Need help? Contact the admin team</li>
+                                <li><i class="fas fa-book text-info me-2"></i>Review judging criteria and guidelines</li>
+                                <li><i class="fas fa-calendar text-info me-2"></i>Check deadlines and important dates</li>
+                                <li><i class="fas fa-shield-alt text-info me-2"></i>Your privacy and data are protected</li>
+                                <li><i class="fas fa-headset text-info me-2"></i>Technical support available 24/7</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-refresh every 10 minutes
+    setTimeout(function() {
+        location.reload();
+    }, 600000);
+    
+    // Show welcome message for first-time visitors
+    if (!localStorage.getItem('judge_welcome_shown')) {
+        const toast = document.createElement('div');
+        toast.className = 'toast position-fixed top-0 end-0 m-3';
+        toast.innerHTML = `
+            <div class="toast-header bg-primary text-white">
+                <i class="fas fa-gavel me-2"></i>
+                <strong class="me-auto">Welcome, Judge!</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body">
+                Thank you for being part of our judging panel. Access your dashboard to start reviewing nominations.
+            </div>
+        `;
+        document.body.appendChild(toast);
+        new bootstrap.Toast(toast).show();
+        localStorage.setItem('judge_welcome_shown', 'true');
+    }
+});
+</script>
+{% endblock %} 

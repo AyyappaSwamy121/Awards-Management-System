@@ -1,0 +1,281 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} - Awards Ceremony Management System{% endblock %}
+
+{% block description %}{{ category.description }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Category Header with Image -->
+    <div class="row mb-5">
+        <div class="col-lg-8">
+            <!-- Category Image (if available) -->
+            {% if category.image %}
+            <div class="mb-4">
+                <img src="{{ category.image.url }}" alt="{{ category.name }}" class="img-fluid rounded shadow-sm" style="max-height: 300px; width: 100%; object-fit: cover;">
+            </div>
+            {% endif %}
+            
+            <h1 class="display-5 fw-bold mb-3">{{ category.name }}</h1>
+            <p class="lead text-muted">{{ category.description }}</p>
+            
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-tag text-primary me-3 fs-4"></i>
+                        <div>
+                            <h6 class="mb-0">Subcategory</h6>
+                            <span class="text-muted">{{ category.sector|default:"General" }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-rupee-sign text-primary me-3 fs-4"></i>
+                        <div>
+                            <h6 class="mb-0">Nomination Fee</h6>
+                            <span class="text-muted">₹{{ category.nomination_fee|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <span class="badge bg-{% if category.is_active %}success{% else %}danger{% endif %} fs-6">
+                    {% if category.is_active %}Active{% else %}Inactive{% endif %}
+                </span>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Submit Nomination</h5>
+                    <p class="text-muted">Ready to nominate for this category?</p>
+                    
+                    {% if category.is_active %}
+                    <div class="d-grid">
+                        <a href="{% url 'nominations:nomination_create' %}?category={{ category.id }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-file-alt me-2"></i>Nominate Now
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="d-grid">
+                        <button class="btn btn-secondary btn-lg" disabled>
+                            <i class="fas fa-lock me-2"></i>Category Inactive
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Statistics -->
+    <div class="row mb-5">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <i class="fas fa-file-alt text-primary fs-1 mb-3"></i>
+                    <h3 class="fw-bold">{{ nominations_stats.total }}</h3>
+                    <p class="text-muted mb-0">Total Nominations</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <i class="fas fa-clock text-warning fs-1 mb-3"></i>
+                    <h3 class="fw-bold">{{ nominations_stats.pending }}</h3>
+                    <p class="text-muted mb-0">Pending</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <i class="fas fa-check-circle text-success fs-1 mb-3"></i>
+                    <h3 class="fw-bold">{{ nominations_stats.approved }}</h3>
+                    <p class="text-muted mb-0">Approved</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <i class="fas fa-crown text-warning fs-1 mb-3"></i>
+                    <h3 class="fw-bold">{{ nominations_stats.winners }}</h3>
+                    <p class="text-muted mb-0">Winners</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Status Statistics -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h3 class="fw-bold mb-4">Payment Status Overview</h3>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm text-center">
+                        <div class="card-body">
+                            <i class="fas fa-clock text-warning fs-1 mb-3"></i>
+                            <h4 class="fw-bold">{{ payment_stats.pending_payment }}</h4>
+                            <p class="text-muted mb-0">Pending Payment</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm text-center">
+                        <div class="card-body">
+                            <i class="fas fa-check-circle text-success fs-1 mb-3"></i>
+                            <h4 class="fw-bold">{{ payment_stats.paid }}</h4>
+                            <p class="text-muted mb-0">Paid</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm text-center">
+                        <div class="card-body">
+                            <i class="fas fa-times-circle text-danger fs-1 mb-3"></i>
+                            <h4 class="fw-bold">{{ payment_stats.failed }}</h4>
+                            <p class="text-muted mb-0">Failed</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm text-center">
+                        <div class="card-body">
+                            <i class="fas fa-undo text-secondary fs-1 mb-3"></i>
+                            <h4 class="fw-bold">{{ payment_stats.refunded }}</h4>
+                            <p class="text-muted mb-0">Refunded</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Nominations Section -->
+    {% if all_nominations %}
+    <div class="mb-5">
+        <h2 class="fw-bold mb-4">
+            <i class="fas fa-users me-2"></i>All Nominations ({{ total_nominations }})
+        </h2>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th><i class="fas fa-user me-1"></i>Nominee Name</th>
+                                <th><i class="fas fa-envelope me-1"></i>Email</th>
+                                <th><i class="fas fa-user-tie me-1"></i>Nominator</th>
+                                <th><i class="fas fa-building me-1"></i>Institution</th>
+                                <th><i class="fas fa-calendar me-1"></i>Submission Date</th>
+                                <th><i class="fas fa-tag me-1"></i>Status</th>
+                                <th><i class="fas fa-credit-card me-1"></i>Payment</th>
+                                <th><i class="fas fa-trophy me-1"></i>Award</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for nomination in all_nominations %}
+                            <tr>
+                                <td>
+                                    <strong>{{ nomination.nominee_name }}</strong>
+                                </td>
+                                <td>
+                                    <a href="mailto:{{ nomination.nominee_email }}" class="text-decoration-none">
+                                        {{ nomination.nominee_email }}
+                                    </a>
+                                </td>
+                                <td>{{ nomination.nominator_name }}</td>
+                                <td>{{ nomination.institution }}</td>
+                                <td>{{ nomination.submitted_at|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    <span class="badge bg-{% if nomination.status == 'winner' %}warning{% elif nomination.status == 'approved' %}success{% elif nomination.status == 'rejected' %}danger{% else %}secondary{% endif %}">
+                                        {{ nomination.status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if nomination.payment_status == 'paid' %}success{% elif nomination.payment_status == 'failed' %}danger{% elif nomination.payment_status == 'refunded' %}secondary{% else %}warning{% endif %}">
+                                        {{ nomination.payment_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ nomination.award_name }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="mb-5">
+        <div class="alert alert-info text-center" role="alert">
+            <i class="fas fa-info-circle me-2"></i>No nominations have been submitted for this category yet.
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Nominations (for backward compatibility) -->
+    {% if recent_nominations %}
+    <div class="mb-5">
+        <h2 class="fw-bold mb-4">Recent Approved Nominations</h2>
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            {% for nomination in recent_nominations %}
+            <div class="col">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ nomination.award_name }}</h5>
+                        <p class="card-text text-muted">{{ nomination.description|truncatechars:100 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-{% if nomination.status == 'winner' %}warning{% elif nomination.status == 'approved' %}success{% else %}secondary{% endif %}">
+                                {{ nomination.get_status_display }}
+                            </span>
+                            <small class="text-muted">{{ nomination.submitted_at|date:"M d, Y" }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Criteria and Guidelines -->
+    <div class="mb-5">
+        <h2 class="fw-bold mb-4">Nomination Guidelines</h2>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Eligibility Criteria</h5>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success me-2"></i>Must be relevant to the {{ category.name }} category</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Nomination fee of ₹{{ category.nomination_fee|floatformat:2 }} required</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Supporting documents must be provided</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Nominations must be submitted before the deadline</li>
+                </ul>
+                
+                <h5 class="card-title mt-4">Required Documents</h5>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-file-pdf text-danger me-2"></i>Nomination form (PDF)</li>
+                    <li><i class="fas fa-file-image text-info me-2"></i>Supporting images or portfolio</li>
+                    <li><i class="fas fa-file-alt text-secondary me-2"></i>Additional documentation as required</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <a href="{% url 'ceremonies:category_list' %}" class="btn btn-outline-primary btn-lg me-3">
+            <i class="fas fa-arrow-left me-2"></i>Back to Categories
+        </a>
+        <a href="{% url 'ceremonies:home' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="fas fa-home me-2"></i>Homepage
+        </a>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,546 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Payment Review - {{ payment.transaction_id }}{% endblock %}
+
+{% block description %}Detailed payment review and approval interface{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-search me-2"></i>Payment Review
+                    </h1>
+                    <p class="text-muted">Transaction ID: {{ payment.transaction_id }}</p>
+                </div>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'payments:payment_approval' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to List
+                    </a>
+                    {% if payment.status == 'pending' %}
+                        <a href="{% url 'payments:payment_approval_action' payment.pk 'approve' %}" class="btn btn-success">
+                            <i class="fas fa-check me-2"></i>Approve
+                        </a>
+                        <a href="{% url 'payments:payment_approval_action' payment.pk 'reject' %}" class="btn btn-danger">
+                            <i class="fas fa-times me-2"></i>Reject
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Payment Status Banner -->
+            <div class="alert alert-{% if payment.status == 'pending' %}warning{% elif payment.status == 'approved' %}success{% elif payment.status == 'rejected' %}danger{% else %}info{% endif %} mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">
+                            {% if payment.status == 'pending' %}
+                                <i class="fas fa-clock me-2"></i>Payment Pending Review
+                            {% elif payment.status == 'approved' %}
+                                <i class="fas fa-check-circle me-2"></i>Payment Approved
+                            {% elif payment.status == 'rejected' %}
+                                <i class="fas fa-times-circle me-2"></i>Payment Rejected
+                            {% else %}
+                                <i class="fas fa-info-circle me-2"></i>{{ payment.get_status_display }}
+                            {% endif %}
+                        </h5>
+                        <p class="mb-0">
+                            {% if payment.status == 'pending' %}
+                                This payment is waiting for admin review and verification.
+                            {% elif payment.status == 'approved' %}
+                                This payment has been verified and approved on {{ payment.admin_decision_date|date:"M d, Y H:i" }}.
+                            {% elif payment.status == 'rejected' %}
+                                This payment was rejected on {{ payment.admin_decision_date|date:"M d, Y H:i" }}.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div>
+                        <span class="badge bg-{% if payment.status == 'pending' %}warning{% elif payment.status == 'approved' %}success{% elif payment.status == 'rejected' %}danger{% else %}secondary{% endif %} fs-6">
+                            {{ payment.get_status_display|upper }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Left Column - Payment Information -->
+                <div class="col-lg-8">
+                    <!-- Payment Details -->
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-info-circle me-2"></i>Payment Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Transaction ID:</strong></td>
+                                            <td>{{ payment.transaction_id }}</td>
+                                        </tr>
+                                        {% if payment.upi_transaction_id %}
+                                        <tr>
+                                            <td><strong>UPI Transaction ID:</strong></td>
+                                            <td>{{ payment.upi_transaction_id }}</td>
+                                        </tr>
+                                        {% endif %}
+                                        <tr>
+                                            <td><strong>Amount:</strong></td>
+                                            <td><strong class="text-success fs-5">₹{{ payment.amount|floatformat:2 }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Currency:</strong></td>
+                                            <td>{{ payment.currency }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Payment Method:</strong></td>
+                                            <td>
+                                                <span class="badge bg-{% if payment.payment_method == 'upi' %}primary{% elif payment.payment_method == 'stripe' %}success{% else %}secondary{% endif %}">
+                                                    {{ payment.get_payment_method_display }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Payment Type:</strong></td>
+                                            <td>
+                                                <span class="badge bg-info">{{ payment.get_payment_type_display }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Category:</strong></td>
+                                            <td>{{ payment.get_category_name|default:"N/A" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Submitted:</strong></td>
+                                            <td>{{ payment.created_at|date:"M d, Y H:i" }}</td>
+                                        </tr>
+                                        {% if payment.completed_at %}
+                                        <tr>
+                                            <td><strong>Completed:</strong></td>
+                                            <td>{{ payment.completed_at|date:"M d, Y H:i" }}</td>
+                                        </tr>
+                                        {% endif %}
+                                        {% if payment.admin_decision_date %}
+                                        <tr>
+                                            <td><strong>Decision Date:</strong></td>
+                                            <td>{{ payment.admin_decision_date|date:"M d, Y H:i" }}</td>
+                                        </tr>
+                                        {% endif %}
+                                        {% if payment.admin_decision_by %}
+                                        <tr>
+                                            <td><strong>Decision By:</strong></td>
+                                            <td>{{ payment.admin_decision_by.get_full_name|default:payment.admin_decision_by.username }}</td>
+                                        </tr>
+                                        {% endif %}
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Information -->
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-user me-2"></i>User Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Name:</strong></td>
+                                            <td>{{ payment.user.get_full_name|default:payment.user.username }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Email:</strong></td>
+                                            <td>{{ payment.user.email }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Username:</strong></td>
+                                            <td>{{ payment.user.username }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Date Joined:</strong></td>
+                                            <td>{{ payment.user.date_joined|date:"M d, Y" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Last Login:</strong></td>
+                                            <td>{{ payment.user.last_login|date:"M d, Y H:i"|default:"Never" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Status:</strong></td>
+                                            <td>
+                                                <span class="badge bg-{% if payment.user.is_active %}success{% else %}danger{% endif %}">
+                                                    {% if payment.user.is_active %}Active{% else %}Inactive{% endif %}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Related Information -->
+                    {% if nomination %}
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-trophy me-2"></i>Nomination Details
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Award Name:</strong></td>
+                                            <td>{{ nomination.award_name|default:"N/A" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Category:</strong></td>
+                                            <td>{{ nomination.category.name }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Nominee:</strong></td>
+                                            <td>{{ nomination.nominee_full_name|default:nomination.nominee.get_full_name }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Status:</strong></td>
+                                            <td>
+                                                <span class="badge bg-{% if nomination.status == 'submitted' %}warning{% elif nomination.status == 'approved' %}success{% elif nomination.status == 'rejected' %}danger{% else %}secondary{% endif %}">
+                                                    {{ nomination.get_status_display }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Submitted:</strong></td>
+                                            <td>{{ nomination.submitted_at|date:"M d, Y H:i" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Documents:</strong></td>
+                                            <td>{{ nomination_documents.count }} uploaded</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <a href="{% url 'nominations:nomination_detail' nomination.pk %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-eye me-2"></i>View Full Nomination
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if ticket_purchase %}
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-ticket-alt me-2"></i>Ticket Purchase Details
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Ticket Type:</strong></td>
+                                            <td>{{ ticket_purchase.ticket.ticket_type }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Quantity:</strong></td>
+                                            <td>{{ ticket_purchase.quantity }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Total Amount:</strong></td>
+                                            <td>₹{{ ticket_purchase.total_amount|floatformat:2 }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Event:</strong></td>
+                                            <td>{{ ticket_purchase.ticket.event.title }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Date:</strong></td>
+                                            <td>{{ ticket_purchase.ticket.event.date|date:"M d, Y" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Status:</strong></td>
+                                            <td>
+                                                <span class="badge bg-{% if ticket_purchase.status == 'confirmed' %}success{% else %}warning{% endif %}">
+                                                    {{ ticket_purchase.get_status_display }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Audit Trail -->
+                    {% if audit_trail %}
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-history me-2"></i>Audit Trail
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="timeline">
+                                {% for entry in audit_trail %}
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-{% if entry.action == 'approved' %}success{% elif entry.action == 'rejected' %}danger{% elif entry.action == 'submitted' %}primary{% else %}info{% endif %}"></div>
+                                    <div class="timeline-content">
+                                        <h6 class="mb-1">{{ entry.get_action_display }}</h6>
+                                        <p class="text-muted mb-1">{{ entry.performed_at|date:"M d, Y H:i" }}</p>
+                                        {% if entry.performed_by %}
+                                            <small class="text-muted">by {{ entry.performed_by.get_full_name|default:entry.performed_by.username }}</small>
+                                        {% endif %}
+                                        {% if entry.notes %}
+                                            <p class="mb-0 mt-2"><em>{{ entry.notes }}</em></p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Right Column - Screenshot and Actions -->
+                <div class="col-lg-4">
+                    <!-- Payment Screenshot -->
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-image me-2"></i>Payment Evidence
+                            </h5>
+                        </div>
+                        <div class="card-body text-center">
+                            {% if payment.payment_screenshot %}
+                                <div class="mb-3">
+                                    {% if payment.payment_screenshot.name|lower|slice:"-4:" == '.pdf' %}
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-file-pdf me-2"></i>
+                                            <strong>PDF Document Uploaded</strong>
+                                        </div>
+                                        <a href="{{ payment.payment_screenshot.url }}" target="_blank" class="btn btn-primary">
+                                            <i class="fas fa-download me-2"></i>Download PDF
+                                        </a>
+                                    {% else %}
+                                        <img src="{{ payment.payment_screenshot.url }}" alt="Payment Screenshot" class="img-fluid rounded" style="max-width: 100%; max-height: 300px;">
+                                    {% endif %}
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <a href="{{ payment.payment_screenshot.url }}" target="_blank" class="btn btn-outline-primary">
+                                        <i class="fas fa-external-link-alt me-2"></i>Open in New Tab
+                                    </a>
+                                    <a href="{{ payment.payment_screenshot.url }}" download class="btn btn-outline-secondary">
+                                        <i class="fas fa-download me-2"></i>Download
+                                    </a>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>No screenshot uploaded</strong>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Admin Notes -->
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-sticky-note me-2"></i>Admin Notes
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if payment.admin_notes %}
+                                <div class="mb-3">
+                                    <strong>Current Notes:</strong>
+                                    <p class="mb-0">{{ payment.admin_notes }}</p>
+                                </div>
+                            {% else %}
+                                <p class="text-muted mb-0">No admin notes available.</p>
+                            {% endif %}
+                            
+                            {% if payment.status == 'pending' %}
+                                <hr>
+                                <form method="post" action="{% url 'payments:add_admin_note' payment.pk %}" id="adminNoteForm">
+                                    {% csrf_token %}
+                                    <div class="mb-3">
+                                        <label for="note" class="form-label">Add Note:</label>
+                                        <textarea class="form-control" id="note" name="note" rows="3" placeholder="Add any notes about this payment..."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-save me-2"></i>Save Note
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Related Payments -->
+                    {% if user_payments %}
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-list me-2"></i>User's Other Payments
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% for other_payment in user_payments %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong>{{ other_payment.transaction_id }}</strong>
+                                    <br><small class="text-muted">₹{{ other_payment.amount|floatformat:2 }} - {{ other_payment.get_payment_type_display }}</small>
+                                </div>
+                                <div>
+                                    <span class="badge bg-{% if other_payment.status == 'pending' %}warning{% elif other_payment.status == 'approved' %}success{% elif other_payment.status == 'rejected' %}danger{% else %}secondary{% endif %}">
+                                        {{ other_payment.get_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Similar Payments -->
+                    {% if similar_payments %}
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-line me-2"></i>Similar Payments
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% for similar in similar_payments %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong>{{ similar.transaction_id }}</strong>
+                                    <br><small class="text-muted">₹{{ similar.amount|floatformat:2 }} - {{ similar.user.username }}</small>
+                                </div>
+                                <div>
+                                    <span class="badge bg-{% if similar.status == 'approved' %}success{% else %}danger{% endif %}">
+                                        {{ similar.get_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #e9ecef;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    margin-left: 10px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Admin note form submission
+    const adminNoteForm = document.getElementById('adminNoteForm');
+    if (adminNoteForm) {
+        adminNoteForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const note = formData.get('note').trim();
+            
+            if (!note) {
+                alert('Please enter a note before saving.');
+                return;
+            }
+            
+            fetch(this.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Failed to save note: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to save note. Please try again.');
+            });
+        });
+    }
+});
+</script>
+{% endblock %} 

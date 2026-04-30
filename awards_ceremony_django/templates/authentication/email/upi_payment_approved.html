@@ -1,0 +1,13 @@
+{% extends 'authentication/email/base_email_template.html' %}
+
+{% block email_title %}💳 Payment Update{% endblock %}
+
+{% block email_subtitle %}CSC India Awards{% endblock %}
+
+{% block content %}
+<p>Dear <strong>{{ user.get_full_name|default:user.username }}</strong>,</p>
+            
+            <div class="success-box">
+                <h3 style="margin-top: 0;">🎉 Congratulations!</h3>
+                <p>Your UPI payment for the <strong>{{ category_name }}</strong> category has been successfully verified and approved. Your nomination is now active and will proceed to the next stage of the awards process.</p>
+{% endblock %}

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Admin Action Buttons Demo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            padding: 20px;
+            margin: 0;
+        }
+        
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #2a2a2a;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ffffff;
+        }
+        
+        .demo-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #333333;
+            border-radius: 6px;
+        }
+        
+        .demo-section h2 {
+            margin-top: 0;
+            color: #ffffff;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        /* Enhanced Admin Action Buttons */
+        .admin-actions-container {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 6px !important;
+            min-width: 130px !important;
+            padding: 4px 0 !important;
+        }
+        
+        .admin-action-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            padding: 8px 12px !important;
+            text-decoration: none !important;
+            border-radius: 6px !important;
+            font-size: 11px !important;
+            font-weight: 500 !important;
+            border: none !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            white-space: nowrap !important;
+            margin: 0 !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+            position: relative !important;
+            overflow: hidden !important;
+        }
+        
+        .admin-action-btn::before {
+            content: '' !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: -100% !important;
+            width: 100% !important;
+            height: 100% !important;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent) !important;
+            transition: left 0.5s ease !important;
+        }
+        
+        .admin-action-btn:hover::before {
+            left: 100% !important;
+        }
+        
+        .admin-action-btn:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3) !important;
+            text-decoration: none !important;
+        }
+        
+        .admin-action-btn:active {
+            transform: translateY(0) !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+        }
+        
+        .admin-action-btn i {
+            font-size: 12px !important;
+            transition: transform 0.3s ease !important;
+            display: inline-block !important;
+            vertical-align: middle !important;
+        }
+        
+        .admin-action-btn:hover i {
+            transform: scale(1.1) !important;
+        }
+        
+        /* Button Variants */
+        .admin-btn-impersonate {
+            background: linear-gradient(135deg, #28a745, #20c997) !important;
+            color: white !important;
+            box-shadow: 0 2px 4px rgba(40, 167, 69, 0.2) !important;
+        }
+        
+        .admin-btn-impersonate:hover {
+            background: linear-gradient(135deg, #218838, #1e7e34) !important;
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3) !important;
+        }
+        
+        .admin-btn-profile {
+            background: linear-gradient(135deg, #007bff, #0056b3) !important;
+            color: white !important;
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2) !important;
+        }
+        
+        .admin-btn-profile:hover {
+            background: linear-gradient(135deg, #0056b3, #004085) !important;
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3) !important;
+        }
+        
+        .admin-btn-edit {
+            background: linear-gradient(135deg, #17a2b8, #138496) !important;
+            color: white !important;
+            box-shadow: 0 2px 4px rgba(23, 162, 184, 0.2) !important;
+        }
+        
+        .admin-btn-edit:hover {
+            background: linear-gradient(135deg, #138496, #117a8b) !important;
+            box-shadow: 0 4px 8px rgba(23, 162, 184, 0.3) !important;
+        }
+        
+        .admin-btn-tasks {
+            background: linear-gradient(135deg, #ffc107, #e0a800) !important;
+            color: #212529 !important;
+            box-shadow: 0 2px 4px rgba(255, 193, 7, 0.2) !important;
+        }
+        
+        .admin-btn-tasks:hover {
+            background: linear-gradient(135deg, #e0a800, #d39e00) !important;
+            box-shadow: 0 4px 8px rgba(255, 193, 7, 0.3) !important;
+        }
+        
+        .admin-btn-approve {
+            background: linear-gradient(135deg, #28a745, #20c997) !important;
+            color: white !important;
+            box-shadow: 0 2px 4px rgba(40, 167, 69, 0.2) !important;
+        }
+        
+        .admin-btn-approve:hover {
+            background: linear-gradient(135deg, #218838, #1e7e34) !important;
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3) !important;
+        }
+        
+        .admin-btn-reject {
+            background: linear-gradient(135deg, #dc3545, #c82333) !important;
+            color: white !important;
+            box-shadow: 0 2px 4px rgba(220, 53, 69, 0.2) !important;
+        }
+        
+        .admin-btn-reject:hover {
+            background: linear-gradient(135deg, #c82333, #bd2130) !important;
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3) !important;
+        }
+        
+        .admin-btn-pdf {
+            background: linear-gradient(135deg, #007bff, #0056b3) !important;
+            color: white !important;
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2) !important;
+        }
+        
+        .admin-btn-pdf:hover {
+            background: linear-gradient(135deg, #0056b3, #004085) !important;
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3) !important;
+        }
+        
+        .admin-btn-nominations {
+            background: linear-gradient(135deg, #007bff, #0056b3) !important;
+            color: white !important;
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2) !important;
+        }
+        
+        .admin-btn-nominations:hover {
+            background: linear-gradient(135deg, #0056b3, #004085) !important;
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3) !important;
+        }
+        
+        .admin-btn-media {
+            background: linear-gradient(135deg, #28a745, #20c997) !important;
+            color: white !important;
+            box-shadow: 0 2px 4px rgba(40, 167, 69, 0.2) !important;
+        }
+        
+        .admin-btn-media:hover {
+            background: linear-gradient(135deg, #218838, #1e7e34) !important;
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3) !important;
+        }
+        
+        .admin-btn-paid {
+            background: linear-gradient(135deg, #28a745, #20c997) !important;
+            color: white !important;
+            box-shadow: 0 2px 4px rgba(40, 167, 69, 0.2) !important;
+        }
+        
+        .admin-btn-paid:hover {
+            background: linear-gradient(135deg, #218838, #1e7e34) !important;
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3) !important;
+        }
+        
+        .admin-btn-receipt {
+            background: linear-gradient(135deg, #007bff, #0056b3) !important;
+            color: white !important;
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2) !important;
+        }
+        
+        .admin-btn-receipt:hover {
+            background: linear-gradient(135deg, #0056b3, #004085) !important;
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3) !important;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .admin-actions-container {
+                min-width: 100px !important;
+                gap: 4px !important;
+            }
+            
+            .admin-action-btn {
+                font-size: 10px !important;
+                padding: 6px 8px !important;
+                gap: 4px !important;
+                border-radius: 4px !important;
+            }
+            
+            .admin-action-btn i {
+                font-size: 10px !important;
+            }
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #444444;
+        }
+        
+        .comparison-table th {
+            background: #000000;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        
+        .comparison-table tr:hover {
+            background: #333333;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1>Enhanced Admin Action Buttons Demo</h1>
+        
+        <div class="demo-section">
+            <h2>User Management Actions</h2>
+            <div class="admin-actions-container">
+                <a href="#" class="admin-action-btn admin-btn-impersonate">
+                    <i class="fas fa-user-secret"></i> Impersonate
+                </a>
+                <a href="#" class="admin-action-btn admin-btn-profile">
+                    <i class="fas fa-eye"></i> View Profile
+                </a>
+                <a href="#" class="admin-action-btn admin-btn-edit">
+                    <i class="fas fa-edit"></i> Edit Profile
+                </a>
+                <a href="#" class="admin-action-btn admin-btn-tasks">
+                    <i class="fas fa-tasks"></i> Tasks
+                </a>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Nomination Management Actions</h2>
+            <div class="admin-actions-container">
+                <a href="#" class="admin-action-btn admin-btn-approve">
+                    <i class="fas fa-check-circle"></i> Approve
+                </a>
+                <a href="#" class="admin-action-btn admin-btn-reject">
+                    <i class="fas fa-times-circle"></i> Reject
+                </a>
+                <a href="#" class="admin-action-btn admin-btn-pdf">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </a>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Ceremony Management Actions</h2>
+            <div class="admin-actions-container">
+                <a href="#" class="admin-action-btn admin-btn-nominations">
+                    <i class="fas fa-clipboard-list"></i> Nominations
+                </a>
+                <a href="#" class="admin-action-btn admin-btn-media">
+                    <i class="fas fa-folder-open"></i> Media
+                </a>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Payment Management Actions</h2>
+            <div class="admin-actions-container">
+                <a href="#" class="admin-action-btn admin-btn-paid">
+                    <i class="fas fa-check-circle"></i> Mark Paid
+                </a>
+                <a href="#" class="admin-action-btn admin-btn-receipt">
+                    <i class="fas fa-receipt"></i> Receipt
+                </a>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Icon Comparison</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Old Icon (Emoji)</th>
+                        <th>New Icon (Font Awesome)</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Impersonate</td>
+                        <td>👤</td>
+                        <td><i class="fas fa-user-secret"></i></td>
+                        <td>User secret icon for impersonation</td>
+                    </tr>
+                    <tr>
+                        <td>View Profile</td>
+                        <td>👁️</td>
+                        <td><i class="fas fa-eye"></i></td>
+                        <td>Eye icon for viewing</td>
+                    </tr>
+                    <tr>
+                        <td>Edit Profile</td>
+                        <td>✏️</td>
+                        <td><i class="fas fa-edit"></i></td>
+                        <td>Edit/pencil icon</td>
+                    </tr>
+                    <tr>
+                        <td>Tasks</td>
+                        <td>📊</td>
+                        <td><i class="fas fa-tasks"></i></td>
+                        <td>Tasks checklist icon</td>
+                    </tr>
+                    <tr>
+                        <td>Approve</td>
+                        <td>✅</td>
+                        <td><i class="fas fa-check-circle"></i></td>
+                        <td>Check circle for approval</td>
+                    </tr>
+                    <tr>
+                        <td>Reject</td>
+                        <td>❌</td>
+                        <td><i class="fas fa-times-circle"></i></td>
+                        <td>Times circle for rejection</td>
+                    </tr>
+                    <tr>
+                        <td>PDF</td>
+                        <td>📄</td>
+                        <td><i class="fas fa-file-pdf"></i></td>
+                        <td>PDF file icon</td>
+                    </tr>
+                    <tr>
+                        <td>Nominations</td>
+                        <td>📋</td>
+                        <td><i class="fas fa-clipboard-list"></i></td>
+                        <td>Clipboard list icon</td>
+                    </tr>
+                    <tr>
+                        <td>Media</td>
+                        <td>📁</td>
+                        <td><i class="fas fa-folder-open"></i></td>
+                        <td>Open folder icon</td>
+                    </tr>
+                    <tr>
+                        <td>Receipt</td>
+                        <td>🧾</td>
+                        <td><i class="fas fa-receipt"></i></td>
+                        <td>Receipt icon</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Key Improvements</h2>
+            <ul>
+                <li><strong>Modern Icons:</strong> Replaced emoji icons with professional Font Awesome icons</li>
+                <li><strong>Gradient Backgrounds:</strong> Added beautiful gradient backgrounds for visual appeal</li>
+                <li><strong>Hover Effects:</strong> Enhanced hover animations with lift effect and icon scaling</li>
+                <li><strong>Shimmer Effect:</strong> Added subtle shimmer animation on hover</li>
+                <li><strong>Better Spacing:</strong> Improved button spacing and alignment</li>
+                <li><strong>Consistent Styling:</strong> Unified color scheme and design language</li>
+                <li><strong>Mobile Responsive:</strong> Optimized for mobile devices</li>
+                <li><strong>Accessibility:</strong> Better contrast and focus states</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html> 

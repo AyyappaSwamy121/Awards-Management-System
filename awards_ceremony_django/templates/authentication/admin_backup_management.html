@@ -1,0 +1,470 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Backup Management - Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    .backup-management {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+    
+    .management-header {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .management-title {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    .management-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        margin-bottom: 0;
+    }
+    
+    .backup-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .backup-actions {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .table {
+        margin-bottom: 0;
+    }
+    
+    .table th {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+    }
+    
+    .table td {
+        vertical-align: middle;
+        border-color: #e2e8f0;
+    }
+    
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .status-pending {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+    
+    .status-in_progress {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+    }
+    
+    .status-completed {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        color: white;
+    }
+    
+    .status-failed {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        color: white;
+    }
+    
+    .backup-type-badge {
+        padding: 4px 10px;
+        border-radius: 15px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .backup-type-manual {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .backup-type-scheduled {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+    
+    .backup-type-auto {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        color: white;
+    }
+    
+    .action-btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin: 2px;
+        display: inline-block;
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-2px);
+        text-decoration: none;
+    }
+    
+    .btn-create {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        color: white;
+    }
+    
+    .btn-restore {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+    }
+    
+    .btn-download {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+    
+    .btn-delete {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        color: white;
+    }
+    
+    .stats-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        text-align: center;
+    }
+    
+    .stats-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+    
+    .stats-label {
+        font-size: 0.9rem;
+        color: #718096;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .file-size {
+        font-family: monospace;
+        font-size: 0.85rem;
+        color: #666;
+    }
+    
+    @media (max-width: 768px) {
+        .management-title {
+            font-size: 2rem;
+        }
+        
+        .table-responsive {
+            font-size: 0.8rem;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="backup-management">
+    <div class="container-fluid">
+        <!-- Management Header -->
+        <div class="management-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="management-title">
+                        <i class="fas fa-database me-3"></i>Backup Management
+                    </h1>
+                    <p class="management-subtitle">
+                        Create, manage, and restore system backups to ensure data safety and recovery.
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="d-flex justify-content-end align-items-center">
+                        <div class="me-3">
+                            <small class="text-white-50">Total Backups</small><br>
+                            <span class="text-white h4">{{ backups.count }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Row -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-number text-primary">{{ backups.count }}</div>
+                    <div class="stats-label">Total Backups</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-number text-success">{{ backups|length|add:"0" }}</div>
+                    <div class="stats-label">Completed</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-number text-warning">{{ backups|length|add:"0" }}</div>
+                    <div class="stats-label">Pending</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-number text-danger">{{ backups|length|add:"0" }}</div>
+                    <div class="stats-label">Failed</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Backup Actions -->
+        <div class="backup-actions">
+            <h5 class="mb-3">
+                <i class="fas fa-tools me-2"></i>Backup Actions
+            </h5>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" name="action" value="create_backup" class="btn btn-success me-3">
+                    <i class="fas fa-plus me-2"></i>Create New Backup
+                </button>
+                <button type="button" class="btn btn-info me-3" onclick="scheduleBackup()">
+                    <i class="fas fa-clock me-2"></i>Schedule Backup
+                </button>
+                <button type="button" class="btn btn-warning me-3" onclick="configureAutoBackup()">
+                    <i class="fas fa-cog me-2"></i>Configure Auto Backup
+                </button>
+            </form>
+        </div>
+
+        <!-- Backup Records Table -->
+        <div class="backup-card">
+            <h5 class="mb-3">
+                <i class="fas fa-list me-2"></i>Backup Records
+            </h5>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Created By</th>
+                            <th>Started At</th>
+                            <th>Completed At</th>
+                            <th>File Size</th>
+                            <th>Description</th>
+                            <th width="200">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for backup in backups %}
+                        <tr>
+                            <td>
+                                <span class="backup-type-badge backup-type-{{ backup.backup_type }}">
+                                    {{ backup.get_backup_type_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ backup.status }}">
+                                    {{ backup.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if backup.created_by %}
+                                    {{ backup.created_by.get_full_name|default:backup.created_by.username }}
+                                {% else %}
+                                    <span class="text-muted">System</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ backup.started_at|date:"M d, Y H:i" }}</td>
+                            <td>
+                                {% if backup.completed_at %}
+                                    {{ backup.completed_at|date:"M d, Y H:i" }}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if backup.file_size %}
+                                    <span class="file-size">{{ backup.file_size|filesizeformat }}</span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if backup.description %}
+                                    {{ backup.description|truncatechars:50 }}
+                                {% else %}
+                                    <span class="text-muted">No description</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    {% if backup.status == 'completed' and backup.file_path %}
+                                        <button type="button" class="action-btn btn-download" 
+                                                onclick="downloadBackup({{ backup.id }})" title="Download">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button type="button" class="action-btn btn-restore" 
+                                                onclick="restoreBackup({{ backup.id }})" title="Restore">
+                                            <i class="fas fa-undo"></i>
+                                        </button>
+                                    {% endif %}
+                                    <button type="button" class="action-btn btn-delete" 
+                                            onclick="deleteBackup({{ backup.id }})" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <i class="fas fa-database fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No backup records found.</p>
+                                <p class="text-muted">Create your first backup to get started.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Backup Configuration -->
+        <div class="backup-card">
+            <h5 class="mb-3">
+                <i class="fas fa-cog me-2"></i>Backup Configuration
+            </h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title">Auto Backup Settings</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Backup Frequency</label>
+                                <select class="form-select">
+                                    <option>Daily</option>
+                                    <option>Weekly</option>
+                                    <option>Monthly</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Retention Period</label>
+                                <select class="form-select">
+                                    <option>7 days</option>
+                                    <option>30 days</option>
+                                    <option>90 days</option>
+                                    <option>1 year</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary">Save Settings</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title">Storage Settings</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Backup Location</label>
+                                <input type="text" class="form-control" value="/backups/" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Max File Size</label>
+                                <select class="form-select">
+                                    <option>100 MB</option>
+                                    <option>500 MB</option>
+                                    <option>1 GB</option>
+                                    <option>5 GB</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary">Update Storage</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Download backup
+function downloadBackup(backupId) {
+    if (confirm('Are you sure you want to download this backup?')) {
+        // Implement download functionality
+        alert('Download functionality would be implemented here.');
+    }
+}
+
+// Restore backup
+function restoreBackup(backupId) {
+    if (confirm('Are you sure you want to restore from this backup? This action cannot be undone.')) {
+        // Implement restore functionality
+        alert('Restore functionality would be implemented here.');
+    }
+}
+
+// Delete backup
+function deleteBackup(backupId) {
+    if (confirm('Are you sure you want to delete this backup? This action cannot be undone.')) {
+        // Implement delete functionality
+        alert('Delete functionality would be implemented here.');
+    }
+}
+
+// Schedule backup
+function scheduleBackup() {
+    alert('Schedule backup functionality would be implemented here.');
+}
+
+// Configure auto backup
+function configureAutoBackup() {
+    alert('Auto backup configuration would be implemented here.');
+}
+</script>
+{% endblock %} 

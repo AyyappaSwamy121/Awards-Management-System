@@ -1,0 +1,281 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - Awards Ceremony Management System{% endblock %}
+
+{% block description %}Administrative dashboard for managing awards ceremonies.{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-6 fw-bold mb-4">
+                <i class="fas fa-tachometer-alt text-primary me-3"></i>
+                Admin Dashboard
+            </h1>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-trophy text-primary fs-1"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h3 class="fw-bold mb-0">{{ stats.total_ceremonies }}</h3>
+                            <p class="text-muted mb-0">Total Ceremonies</p>
+                            <small class="text-success">{{ stats.active_ceremonies }} active</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-list-alt text-success fs-1"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h3 class="fw-bold mb-0">{{ stats.total_categories }}</h3>
+                            <p class="text-muted mb-0">Award Categories</p>
+                            <small class="text-success">{{ stats.active_categories }} active</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-file-alt text-info fs-1"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h3 class="fw-bold mb-0">{{ stats.total_nominations }}</h3>
+                            <p class="text-muted mb-0">Total Nominations</p>
+                            <small class="text-info">{{ stats.recent_nominations }} this month</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-dollar-sign text-warning fs-1"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h3 class="fw-bold mb-0">₹{{ stats.total_revenue|floatformat:0 }}</h3>
+                            <p class="text-muted mb-0">Total Revenue</p>
+                            <small class="text-warning">{{ stats.completed_payments }} payments</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Nominations by Status -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Nominations by Status</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="nominationsChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payments by Status -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Payments by Status</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="paymentsChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Nominations -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Recent Nominations</h5>
+                    <a href="{% url 'admin:nominations_nomination_changelist' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for nomination in recent_nominations %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'admin:nominations_nomination_change' nomination.id %}" class="text-decoration-none">
+                                            {{ nomination.award_name|truncatechars:30 }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if nomination.status == 'winner' %}warning{% elif nomination.status == 'approved' %}success{% elif nomination.status == 'rejected' %}danger{% else %}secondary{% endif %}">
+                                            {{ nomination.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ nomination.submitted_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">No nominations found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Payments -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Recent Payments</h5>
+                    <a href="{% url 'admin:payments_payment_changelist' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in recent_payments %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'admin:payments_payment_change' payment.id %}" class="text-decoration-none">
+                                            {{ payment.transaction_id|truncatechars:15 }}
+                                        </a>
+                                    </td>
+                                    <td>₹{{ payment.amount|floatformat:2 }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if payment.status == 'completed' %}success{% elif payment.status == 'failed' %}danger{% else %}warning{% endif %}">
+                                            {{ payment.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ payment.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No payments found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a href="{% url 'admin:ceremonies_ceremony_add' %}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-plus me-2"></i>Add Ceremony
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'admin:ceremonies_category_add' %}" class="btn btn-outline-success w-100">
+                                <i class="fas fa-plus me-2"></i>Add Category
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'admin:nominations_nomination_changelist' %}" class="btn btn-outline-info w-100">
+                                <i class="fas fa-list me-2"></i>Manage Nominations
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'admin:certificates_certificate_changelist' %}" class="btn btn-outline-warning w-100">
+                                <i class="fas fa-certificate me-2"></i>Manage Certificates
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Nominations Chart
+const nominationsCtx = document.getElementById('nominationsChart').getContext('2d');
+const nominationsChart = new Chart(nominationsCtx, {
+    type: 'doughnut',
+    data: {
+        labels: [{% for status, count in nominations_by_status.items %}'{{ status|title }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for status, count in nominations_by_status.items %}{{ count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            backgroundColor: ['#28a745', '#ffc107', '#dc3545', '#6c757d', '#17a2b8']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+
+// Payments Chart
+const paymentsCtx = document.getElementById('paymentsChart').getContext('2d');
+const paymentsChart = new Chart(paymentsCtx, {
+    type: 'doughnut',
+    data: {
+        labels: [{% for status, count in payments_by_status.items %}'{{ status|title }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for status, count in payments_by_status.items %}{{ count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            backgroundColor: ['#28a745', '#ffc107', '#dc3545', '#6c757d']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+</script>
+{% endblock %}
+

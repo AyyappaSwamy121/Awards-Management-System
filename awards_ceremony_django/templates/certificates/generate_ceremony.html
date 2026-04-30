@@ -1,0 +1,58 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Generate Certificates for {{ ceremony.name }} - Awards Ceremony Management System{% endblock %}
+
+{% block description %}Initiate certificate generation for winners of {{ ceremony.name }}.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold mb-3">Generate Certificates for {{ ceremony.name }}</h1>
+                <p class="lead text-muted">Select a template and confirm generation for all winners.</p>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Generation Options</h5>
+                </div>
+                <div class="card-body">
+                    {% if winner_nominations %}
+                        <p class="mb-3">Found <strong>{{ winner_nominations.count }}</strong> winner(s) for this ceremony.</p>
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="templateSelect" class="form-label">Select Certificate Template</label>
+                                <select class="form-select" id="templateSelect" name="template" required>
+                                    <option value="">-- Choose a template --</option>
+                                    {% for template in templates %}
+                                        <option value="{{ template.id }}">{{ template.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-award me-2"></i>Generate Certificates
+                                </button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-info" role="alert">
+                            No winner nominations found for this ceremony yet. Certificates can only be generated for winners.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'ceremonies:ceremony_detail' ceremony.id %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Ceremony Details
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

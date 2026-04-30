@@ -1,0 +1,30 @@
+Subject: Complete Your Nomination – Payment Required for {{ award_name }}
+
+Dear {{ nominee_prefix }} {{ nominee_full_name }},
+Designation: {{ nominee_designation }}
+
+Greetings from the Award Committee of Council for Skills and Competencies (CSC India).
+
+Thank you for submitting your nomination for the {{ award_name }}, proposed by {{ proposer_name }}. We are pleased to inform you that your application has been successfully received.
+
+To proceed with the evaluation process, we kindly request you to complete the payment using the secure link below:
+
+Payment Link: {{ payment_url }}
+
+Payment Details:
+Application ID: {{ application_id }}
+Award Name: {{ award_name }}
+Amount Payable: ₹{{ amount }}
+Last Date for Payment: {{ due_date }}
+
+Please ensure the payment is completed on or before the due date to avoid disqualification or processing delays.
+
+Once your payment is successfully processed, your application will be forwarded to the Selection Committee for review and shortlisting.
+
+If you encounter any issues during the payment process or need assistance, feel free to contact us at the details below.
+
+Warm regards,
+Council for Skills and Competencies (CSC India)
+Email: awards@cscindia.org.in
+Website: www.cscindia.org.in
+Phone: +91 96665 00222

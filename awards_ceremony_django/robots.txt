@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+Disallow: /media/nominations/
+Disallow: /media/uploads/
+Allow: /media/gallery/
+Allow: /media/certificates/
+
+Sitemap: https://your-domain.com/sitemap.xml
+

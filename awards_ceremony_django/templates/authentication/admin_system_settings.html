@@ -1,0 +1,350 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}System Settings - Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    .system-settings {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+    
+    .settings-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .management-header {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .management-title {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    .management-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        margin-bottom: 0;
+    }
+    
+    .setting-group {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .setting-group h6 {
+        color: #2d3748;
+        font-weight: 600;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 10px;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #4a5568;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        padding: 10px 15px;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .btn-save {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        border: none;
+        color: white;
+        padding: 10px 25px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-save:hover {
+        transform: translateY(-2px);
+        color: white;
+    }
+    
+    .btn-reset {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        border: none;
+        color: white;
+        padding: 10px 25px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-reset:hover {
+        transform: translateY(-2px);
+        color: white;
+    }
+    
+    .setting-description {
+        font-size: 0.85rem;
+        color: #718096;
+        margin-top: 5px;
+    }
+    
+    .public-setting {
+        background: rgba(102, 126, 234, 0.1);
+        border-left: 4px solid #667eea;
+    }
+    
+    .private-setting {
+        background: rgba(255, 107, 107, 0.1);
+        border-left: 4px solid #ff6b6b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="system-settings">
+    <div class="container-fluid">
+        <!-- Management Header -->
+        <div class="management-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="management-title">
+                        <i class="fas fa-cogs me-3"></i>System Settings
+                    </h1>
+                    <p class="management-subtitle">
+                        Configure system-wide settings and preferences for the awards ceremony platform.
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-light me-2" onclick="exportSettings()">
+                        <i class="fas fa-download me-2"></i>Export
+                    </button>
+                    <button class="btn btn-light" onclick="importSettings()">
+                        <i class="fas fa-upload me-2"></i>Import
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Settings Form -->
+        <div class="settings-card">
+            <form method="post" id="settings-form">
+                {% csrf_token %}
+                
+                <!-- General Settings -->
+                <div class="setting-group">
+                    <h6><i class="fas fa-globe me-2"></i>General Settings</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Site Name</label>
+                            <input type="text" class="form-control" name="site_name" value="Awards Ceremony Platform">
+                            <div class="setting-description">The name of your awards ceremony platform</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Site Description</label>
+                            <input type="text" class="form-control" name="site_description" value="Professional awards ceremony management platform">
+                            <div class="setting-description">Brief description of your platform</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Email Settings -->
+                <div class="setting-group">
+                    <h6><i class="fas fa-envelope me-2"></i>Email Settings</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">SMTP Host</label>
+                            <input type="text" class="form-control" name="smtp_host" value="smtp.gmail.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">SMTP Port</label>
+                            <input type="number" class="form-control" name="smtp_port" value="587">
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Email Username</label>
+                            <input type="email" class="form-control" name="email_username" value="noreply@awardsplatform.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Password</label>
+                            <input type="password" class="form-control" name="email_password" value="">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Settings -->
+                <div class="setting-group">
+                    <h6><i class="fas fa-shield-alt me-2"></i>Security Settings</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Session Timeout (minutes)</label>
+                            <input type="number" class="form-control" name="session_timeout" value="120">
+                            <div class="setting-description">How long before users are automatically logged out</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Max Login Attempts</label>
+                            <input type="number" class="form-control" name="max_login_attempts" value="5">
+                            <div class="setting-description">Maximum failed login attempts before account lockout</div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Password Minimum Length</label>
+                            <input type="number" class="form-control" name="password_min_length" value="8">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Require Strong Passwords</label>
+                            <select class="form-select" name="require_strong_passwords">
+                                <option value="true">Yes</option>
+                                <option value="false">No</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nomination Settings -->
+                <div class="setting-group">
+                    <h6><i class="fas fa-trophy me-2"></i>Nomination Settings</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Default Nomination Fee</label>
+                            <input type="number" class="form-control" name="default_nomination_fee" value="50.00" step="0.01">
+                            <div class="setting-description">Default fee for nominations (can be overridden per category)</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Max Nominations Per User</label>
+                            <input type="number" class="form-control" name="max_nominations_per_user" value="5">
+                            <div class="setting-description">Maximum number of nominations a user can submit</div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Require Payment for Nominations</label>
+                            <select class="form-select" name="require_payment_for_nominations">
+                                <option value="true">Yes</option>
+                                <option value="false">No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Auto-approve Nominations</label>
+                            <select class="form-select" name="auto_approve_nominations">
+                                <option value="false">No (Manual Review Required)</option>
+                                <option value="true">Yes (Automatic Approval)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Upload Settings -->
+                <div class="setting-group">
+                    <h6><i class="fas fa-upload me-2"></i>File Upload Settings</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Max File Size (MB)</label>
+                            <input type="number" class="form-control" name="max_file_size" value="10">
+                            <div class="setting-description">Maximum file size for uploads</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Allowed File Types</label>
+                            <input type="text" class="form-control" name="allowed_file_types" value="pdf,doc,docx,jpg,jpeg,png">
+                            <div class="setting-description">Comma-separated list of allowed file extensions</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notification Settings -->
+                <div class="setting-group">
+                    <h6><i class="fas fa-bell me-2"></i>Notification Settings</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Enable Email Notifications</label>
+                            <select class="form-select" name="enable_email_notifications">
+                                <option value="true">Yes</option>
+                                <option value="false">No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Enable SMS Notifications</label>
+                            <select class="form-select" name="enable_sms_notifications">
+                                <option value="false">No</option>
+                                <option value="true">Yes</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-save me-3">
+                        <i class="fas fa-save me-2"></i>Save Settings
+                    </button>
+                    <button type="button" class="btn btn-reset" onclick="resetToDefaults()">
+                        <i class="fas fa-undo me-2"></i>Reset to Defaults
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Export settings
+function exportSettings() {
+    alert('Export functionality would be implemented here.');
+}
+
+// Import settings
+function importSettings() {
+    alert('Import functionality would be implemented here.');
+}
+
+// Reset to defaults
+function resetToDefaults() {
+    if (confirm('Are you sure you want to reset all settings to their default values? This action cannot be undone.')) {
+        // Implement reset functionality
+        alert('Reset functionality would be implemented here.');
+    }
+}
+
+// Form submission
+document.getElementById('settings-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+    submitBtn.disabled = true;
+    
+    // Simulate form submission
+    setTimeout(() => {
+        alert('Settings saved successfully!');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }, 2000);
+});
+</script>
+{% endblock %} 

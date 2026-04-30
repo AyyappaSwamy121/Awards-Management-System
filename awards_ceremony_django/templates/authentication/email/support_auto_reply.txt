@@ -1,0 +1,43 @@
+SUPPORT TICKET RECEIVED - CSC India Awards
+
+Thank you for contacting CSC India Awards Support. Your request has been received and will be addressed shortly.
+
+TICKET SUMMARY:
+Ticket ID: {{ ticket.ticket_id }}
+Subject: {{ ticket.subject }}
+Priority: {{ ticket.priority|title }}
+Issue Type: {{ ticket.get_issue_type_display }}
+Submitted: {{ ticket.created_at|date:"F d, Y H:i" }}
+
+EXPECTED RESPONSE TIME:
+{% if ticket.priority == 'urgent' %}
+🚨 1-2 hours
+{% elif ticket.priority == 'high' %}
+⚠️ 2-6 hours
+{% elif ticket.priority == 'normal' %}
+📧 12-24 hours
+{% else %}
+📝 24-48 hours
+{% endif %}
+
+We will review your request and respond within the timeframe based on your priority level.
+
+WHAT HAPPENS NEXT?
+• Our support team will review your ticket
+• We may contact you for additional information if needed
+• You'll receive updates on the status of your request
+• Once resolved, we'll mark the ticket as completed
+
+NEED IMMEDIATE ASSISTANCE?
+Phone: +91 96665 00222
+Email: awards@cscindia.org.in
+Business Hours: Monday - Friday, 9:00 AM - 6:00 PM IST
+
+LINKS:
+View Ticket Details: {{ request.scheme }}://{{ request.get_host }}/payments/support-ticket/{{ ticket.id }}/
+My Support Tickets: {{ request.scheme }}://{{ request.get_host }}/payments/support-tickets/
+
+---
+CSC India Awards Support System
+This is an automated confirmation. Please do not reply to this email.
+If you have additional information, please update your ticket through the support portal. 

@@ -1,0 +1,805 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Submit Nomination - Awards Ceremony Management System{% endblock %}
+
+{% block description %}Submit your nomination for an award category.{% endblock %}
+
+{% block content %}
+<div class="nomination-bg">
+    <div class="nominations-container">
+        <div class="nominations-header">
+            <img src="{% static 'images/csclogo.png' %}" alt="CSC Logo" class="mb-3" style="max-width: 200px; height: auto;">
+            <h1>Submit Your Nomination</h1>
+            <p class="lead">Fill out the form below to submit your nomination.</p>
+        </div>
+
+        <div class="nomination-card">
+            {% if form.errors %}
+                <div class="validation-summary alert-validation-animate" id="validation-summary">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Please fix the following errors:</h6>
+                    <ul>
+                        {% for field_name, field_errors in form.errors.items %}
+                            {% if field_name != '__all__' %}
+                                {% for error in field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+            
+            <div class="alert alert-info mb-4">
+                <strong>Kindly provide accurate and complete details regarding the category and award for which the nomination is being submitted.</strong> This information is essential for the proper evaluation and processing of your application.<br><br>
+                <strong>Please note:</strong> Inaccurate or incomplete information may lead to the rejection of your nomination.
+            </div>
+            
+            {% if form.initial.ceremony %}
+            <div class="alert alert-success mb-4">
+                <i class="fas fa-check-circle me-2"></i>
+                <strong>Ceremony Pre-selected:</strong> You are submitting a nomination for <strong>{{ form.initial.ceremony.name }}</strong>
+            </div>
+            {% endif %}
+            
+            {% if form.initial.category %}
+            <div class="alert alert-success mb-4">
+                <i class="fas fa-check-circle me-2"></i>
+                <strong>Category Pre-selected:</strong> You are submitting a nomination for <strong>{{ form.initial.category.name }}</strong>
+            </div>
+            {% endif %}
+            
+            {% if user_nominations %}
+            <div class="alert alert-warning mb-4">
+                <h6><i class="fas fa-info-circle me-2"></i>Existing Nominations</h6>
+                <p>You already have the following nominations. You cannot submit multiple nominations for the same category in the same ceremony.</p>
+                <ul class="mb-0">
+                    {% for nomination in user_nominations %}
+                    <li>
+                        <strong>{{ nomination.category.name }}</strong> in <strong>{{ nomination.ceremony.name }}</strong>
+                        <a href="{% url 'nominations:nomination_detail' nomination.pk %}" class="btn btn-sm btn-outline-primary ms-2">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        {% if nomination.status == 'pending' %}
+                        <a href="{% url 'nominations:nomination_edit' nomination.pk %}" class="btn btn-sm btn-outline-secondary ms-1">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Section 1: Category / Industry / Award -->
+                <div class="nomination-section-card">
+                    <div class="card-header">
+                        <i class="fas fa-layer-group"></i>
+                        <h1 style="all: unset; color:black; font-weight: bold; font-size: x-large;">CATEGORY  & AWARD INFORMATION</h1>
+                    </div>
+                    <div class="card-body">
+                        <div class="nomination-form-grid">
+                            {% for field in form.visible_fields %}
+                                {% if field.name in 'ceremony category industry proposer_type' %}
+                                    <div class="form-field-group" id="field-{{ field.name }}">
+                                        <label for="{{ field.id_for_label }}" class="form-label">
+                                            {{ field.label }}{% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                        </label>
+                                        {{ field }}
+                                        {% if field.help_text %}
+                                            <div class="form-text">{{ field.help_text }}</div>
+                                        {% endif %}
+                                        {% if field.errors %}
+                                            <div class="field-error field-error-highlight">{{ field.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Award Proposer Details -->
+                <div class="nomination-section-card">
+                    <div class="card-header">
+                        <i class="fas fa-user-tie"></i>
+                        <!-- <h5>Award Proposer Details</h5> -->
+                        <h1 style="all: unset; color:black; font-weight: bold; font-size: x-large;">AWARD PROPOSER DETAILS</h1>
+
+                    </div>
+                    <div class="card-body">
+                        <div class="nomination-form-grid">
+                            {% for field in form.visible_fields %}
+                                {% if field.name in 'proposer_prefix proposer_full_name proposer_position proposer_institution proposer_whatsapp proposer_email' %}
+                                    <div class="form-field-group" id="field-{{ field.name }}">
+                                        <label for="{{ field.id_for_label }}" class="form-label">
+                                            {{ field.label }}{% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                        </label>
+                                        {{ field }}
+                                        {% if field.help_text %}
+                                            <div class="form-text">{{ field.help_text }}</div>
+                                        {% endif %}
+                                        {% if field.errors %}
+                                            <div class="field-error field-error-highlight">{{ field.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Nominee Details -->
+                <div class="nomination-section-card">
+                    <div class="card-header">
+                        <i class="fas fa-user-graduate"></i>
+                        <!-- <h5>Nominee Details</h5> -->
+                        <h1 style="all: unset; color:black; font-weight: bold; font-size: x-large;">NOMINEE DETAILS</h1>
+
+                    </div>
+                    <div class="card-body">
+                        <div class="nomination-form-grid">
+                            {% for field in form.visible_fields %}
+                                {% if field.name in 'nominee_prefix nominee_full_name nominee_gender nominee_position nominee_designation nominee_institution nominee_mobile nominee_email nominee_experience_year nominee_experience_month nominee_address nominee_city nominee_district nominee_state nominee_pincode' %}
+                                    <div class="form-field-group" id="field-{{ field.name }}">
+                                        <label for="{{ field.id_for_label }}" class="form-label">
+                                            {{ field.label }}{% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                        </label>
+                                        {{ field }}
+                                        {% if field.help_text %}
+                                            <div class="form-text">{{ field.help_text }}</div>
+                                        {% endif %}
+                                        {% if field.errors %}
+                                            <div class="field-error field-error-highlight">{{ field.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Documents -->
+                <div class="nomination-section-card">
+                    <div class="card-header">
+                        <i class="fas fa-upload"></i>
+                     
+                        <h1 style="all: unset; color:black; font-weight: bold; font-size: x-large;">DOCUMENTS</h1>
+
+                    </div>
+                    <div class="card-body">
+                        <div class="nomination-form-grid">
+                            {% for field in form.visible_fields %}
+                                {% if field.name in 'nominee_photo nominee_resume' %}
+                                    <div class="form-field-group" id="field-{{ field.name }}">
+                                        <label for="{{ field.id_for_label }}" class="form-label">
+                                            {{ field.label }}{% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                        </label>
+                                        {{ field }}
+                                        {% if field.help_text %}
+                                            <div class="form-text">{{ field.help_text }}</div>
+                                        {% endif %}
+                                        {% if field.errors %}
+                                            <div class="field-error field-error-highlight">{{ field.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 5: Justification -->
+                <div class="nomination-section-card">
+                    <div class="card-header">
+                        <i class="fas fa-comment-dots"></i>
+                        <!-- <h5>Justification for Nomination</h5> -->
+                        <h1 style="all: unset; color:black; font-weight: bold; font-size: x-large;">JUSIFICATION FOR NOMINATION</h1>
+
+                    </div>
+                    <div class="card-body">
+                        <div class="nomination-form-grid">
+                            {% for field in form.visible_fields %}
+                                {% if field.name == 'justification_video_link' %}
+                                    <div class="form-field-group video-link-field" id="field-{{ field.name }}">
+                                        <label for="{{ field.id_for_label }}" class="form-label">
+                                            <i class="fas fa-video me-2"></i>{{ field.label }}{% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                        </label>
+                                        {{ field }}
+                                        {% if field.help_text %}
+                                            <div class="form-text">{{ field.help_text }}</div>
+                                        {% endif %}
+                                        
+                                        <!-- Platform Icons -->
+                                        <div class="platform-icons mt-2">
+                                            <span class="platform-badge youtube-badge">
+                                                <i class="fab fa-youtube"></i> YouTube
+                                            </span>
+                                            <span class="platform-badge drive-badge">
+                                                <i class="fab fa-google-drive"></i> Google Drive
+                                            </span>
+                                        </div>
+                                        
+                                        <!-- Link Format Examples -->
+                                        <div class="link-examples mt-2">
+                                            <small class="text-muted">
+                                                <!-- <strong>Examples:</strong><br> -->
+                                                YouTube: <code>https://youtube.com/watch?v=VIDEO_ID</code><br>
+                                                Google Drive: <code>https://drive.google.com/file/d/FILE_ID/view</code>
+                                            </small>
+                                        </div>
+                                        
+                                        {% if field.errors %}
+                                            <div class="field-error field-error-highlight">{{ field.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% elif field.name == 'justification_statement' %}
+                                    <div class="form-field-group" id="field-{{ field.name }}">
+                                        <label for="{{ field.id_for_label }}" class="form-label">
+                                            {{ field.label }}{% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                        </label>
+                                        {{ field }}
+                                      
+                                        {% if field.errors %}
+                                            <div class="field-error field-error-highlight">{{ field.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 6: Other Information -->
+                <div class="nomination-section-card">
+                    <div class="card-header">
+                        <i class="fas fa-info-circle"></i>
+                        <!-- <h5>Other Information (Optional)</h5> -->
+                        <h1 style="all: unset; color:black; font-weight: bold; font-size: x-large;">OTHER INFORMATION</h1>
+
+                    </div>
+                    <div class="card-body">
+                        <div class="nomination-form-grid">
+                            {% for field in form.visible_fields %}
+                                {% if field.name in 'other_awards other_achievements' %}
+                                    <div class="form-field-group" id="field-{{ field.name }}">
+                                        <label for="{{ field.id_for_label }}" class="form-label">
+                                            {{ field.label }}
+                                        </label>
+                                        {{ field }}
+                                       
+                                        {% if field.errors %}
+                                            <div class="field-error field-error-highlight">{{ field.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="nomination-actions">
+                    <button type="submit" class="btn btn-primary nomination-form-btn">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Nomination
+                    </button>
+                    <a href="{% url 'nominations:nomination_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<script>
+    // Enhanced form validation and auto-scrolling
+    document.addEventListener('DOMContentLoaded', function() {
+        var form = document.querySelector('form');
+        var btn = document.querySelector('.nomination-form-btn'); // Updated selector
+        var btnText = btn.querySelector('span#submit-btn-text'); // Updated selector
+        var btnSpinner = btn.querySelector('span#submit-btn-spinner'); // Updated selector
+        
+        // Auto-scroll to first error field
+        function scrollToFirstError() {
+            var firstErrorField = document.querySelector('.field-error-highlight');
+            if (firstErrorField) {
+                firstErrorField.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+                
+                // Add a brief highlight animation
+                firstErrorField.style.animation = 'fieldErrorPulse 2s ease-in-out';
+                setTimeout(() => {
+                    firstErrorField.style.animation = '';
+                }, 2000);
+            }
+        }
+        
+        // Real-time validation
+        function validateField(field) {
+            var fieldContainer = field.closest('.form-field-group'); // Updated selector
+            var errorDiv = fieldContainer.querySelector('.field-error');
+            
+            // Remove existing validation classes
+            field.classList.remove('is-invalid', 'is-valid');
+            
+            // Check if field is required and empty
+            if (field.hasAttribute('required') || field.classList.contains('required')) {
+                var value = field.value.trim();
+                if (!value) {
+                    field.classList.add('is-invalid');
+                    if (!errorDiv) {
+                        errorDiv = document.createElement('div');
+                        errorDiv.className = 'field-error';
+                        errorDiv.textContent = field.getAttribute('data-error-message') || 'This field is required.';
+                        fieldContainer.appendChild(errorDiv);
+                    }
+                    return false;
+                } else {
+                    field.classList.add('is-valid');
+                    if (errorDiv) {
+                        errorDiv.remove();
+                    }
+                }
+            }
+            
+            // Special validation for email fields
+            if (field.type === 'email' && field.value) {
+                var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(field.value)) {
+                    field.classList.add('is-invalid');
+                    if (!errorDiv) {
+                        errorDiv = document.createElement('div');
+                        errorDiv.className = 'field-error';
+                        errorDiv.textContent = 'Please enter a valid email address.';
+                        fieldContainer.appendChild(errorDiv);
+                    }
+                    return false;
+                }
+            }
+            
+            // Special validation for mobile numbers
+            if (field.id && (field.id.includes('whatsapp') || field.id.includes('mobile'))) {
+                var mobileValue = field.value.replace(/\D/g, '');
+                if (mobileValue && mobileValue.length !== 10) {
+                    field.classList.add('is-invalid');
+                    if (!errorDiv) {
+                        errorDiv = document.createElement('div');
+                        errorDiv.className = 'field-error';
+                        errorDiv.textContent = 'Mobile number must be exactly 10 digits.';
+                        fieldContainer.appendChild(errorDiv);
+                    }
+                    return false;
+                }
+            }
+            
+            // Special validation for video links (YouTube and Google Drive only)
+            if (field.id && field.id.includes('justification_video_link') && field.value.trim()) {
+                var linkValue = field.value.toLowerCase().trim();
+                
+                // YouTube link patterns
+                var youtubePatterns = [
+                    'youtube.com/watch',
+                    'youtu.be/',
+                    'youtube.com/embed/',
+                    'youtube.com/v/',
+                    'youtube.com/shorts/'
+                ];
+                
+                // Google Drive link patterns
+                var drivePatterns = [
+                    'drive.google.com/file/d/',
+                    'drive.google.com/open?id=',
+                    'drive.google.com/uc?export=download&id=',
+                    'drive.google.com/uc?id='
+                ];
+                
+                var isYoutube = youtubePatterns.some(function(pattern) {
+                    return linkValue.includes(pattern);
+                });
+                
+                var isDrive = drivePatterns.some(function(pattern) {
+                    return linkValue.includes(pattern);
+                });
+                
+                if (!isYoutube && !isDrive) {
+                    field.classList.add('is-invalid');
+                    if (!errorDiv) {
+                        errorDiv = document.createElement('div');
+                        errorDiv.className = 'field-error';
+                        errorDiv.textContent = 'Only YouTube and Google Drive links are accepted.';
+                        fieldContainer.appendChild(errorDiv);
+                    }
+                    return false;
+                }
+                
+                // Additional validation for YouTube links
+                if (isYoutube) {
+                    var youtubeIdPattern = /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/;
+                    if (!youtubeIdPattern.test(linkValue)) {
+                        field.classList.add('is-invalid');
+                        if (!errorDiv) {
+                            errorDiv = document.createElement('div');
+                            errorDiv.className = 'field-error';
+                            errorDiv.textContent = 'Invalid YouTube link format.';
+                            fieldContainer.appendChild(errorDiv);
+                        }
+                        return false;
+                    }
+                }
+                
+                // Additional validation for Google Drive links
+                if (isDrive) {
+                    var driveIdPattern = /(?:drive\.google\.com\/file\/d\/|drive\.google\.com\/open\?id=|drive\.google\.com\/uc\?export=download&id=|drive\.google\.com\/uc\?id=)([a-zA-Z0-9_-]{25,})/;
+                    if (!driveIdPattern.test(linkValue)) {
+                        field.classList.add('is-invalid');
+                        if (!errorDiv) {
+                            errorDiv = document.createElement('div');
+                            errorDiv.className = 'field-error';
+                            errorDiv.textContent = 'Invalid Google Drive link format.';
+                            fieldContainer.appendChild(errorDiv);
+                        }
+                        return false;
+                    }
+                }
+            }
+            
+            return true;
+        }
+        
+        // Form submission handling
+        if (form && btn && btnText && btnSpinner) {
+            form.addEventListener('submit', function(e) {
+                var hasErrors = false;
+                var firstErrorField = null;
+                
+                // Validate all required fields
+                var requiredFields = form.querySelectorAll('input[required], select[required], textarea[required]');
+                requiredFields.forEach(function(field) {
+                    if (!validateField(field)) {
+                        hasErrors = true;
+                        if (!firstErrorField) {
+                            firstErrorField = field;
+                        }
+                    }
+                });
+                
+                if (hasErrors) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // Scroll to first error
+                    if (firstErrorField) {
+                        firstErrorField.scrollIntoView({ 
+                            behavior: 'smooth', 
+                            block: 'center' 
+                        });
+                        
+                        // Add highlight animation
+                        var fieldContainer = firstErrorField.closest('.form-field-group'); // Updated selector
+                        fieldContainer.classList.add('field-error-highlight');
+                        setTimeout(() => {
+                            fieldContainer.classList.remove('field-error-highlight');
+                        }, 2000);
+                    }
+                    
+                    // Show validation summary
+                    var validationSummary = document.getElementById('validation-summary');
+                    if (validationSummary) {
+                        validationSummary.scrollIntoView({ 
+                            behavior: 'smooth', 
+                            block: 'start' 
+                        });
+                    }
+                    
+                    return false;
+                }
+                
+                // If no errors, proceed with submission
+                btn.disabled = true;
+                btnSpinner.classList.remove('d-none');
+                btnText.classList.add('opacity-50');
+            });
+        }
+        
+        // Auto-scroll to first error on page load if there are validation errors
+        if (document.querySelector('.field-error-highlight')) {
+            setTimeout(scrollToFirstError, 500);
+        }
+        
+        // Real-time validation on field blur
+        var allFields = form.querySelectorAll('input, select, textarea');
+        allFields.forEach(function(field) {
+            field.addEventListener('blur', function() {
+                validateField(this);
+            });
+            
+            field.addEventListener('input', function() {
+                // Remove error state when user starts typing
+                if (this.classList.contains('is-invalid')) {
+                    var fieldContainer = this.closest('.form-field-group'); // Updated selector
+                    var errorDiv = fieldContainer.querySelector('.field-error');
+                    if (errorDiv) {
+                        errorDiv.remove();
+                    }
+                    this.classList.remove('is-invalid');
+                }
+            });
+        });
+
+        // Auto-capitalize function for name fields
+        function autoCapitalizeWords(input) {
+            input.addEventListener('input', function() {
+                var value = this.value;
+                var capitalized = value.replace(/\b\w/g, function(char) {
+                    return char.toUpperCase();
+                });
+                this.value = capitalized;
+            });
+
+            // Also handle paste events
+            input.addEventListener('paste', function() {
+                setTimeout(() => {
+                    var value = this.value;
+                    var capitalized = value.replace(/\b\w/g, function(char) {
+                        return char.toUpperCase();
+                    });
+                    this.value = capitalized;
+                }, 10);
+            });
+        }
+
+        // Apply auto-capitalization to name fields
+        var nameFields = [
+            'id_proposer_full_name',
+            'id_proposer_position', 
+            'id_proposer_institution',
+            'id_nominee_full_name',
+            'id_nominee_position',
+            'id_nominee_designation',
+            'id_nominee_institution',
+            'id_nominee_city',
+            'id_nominee_district'
+        ];
+
+        nameFields.forEach(function(fieldId) {
+            var field = document.getElementById(fieldId);
+            if (field) {
+                autoCapitalizeWords(field);
+            }
+        });
+        
+        // Enhanced word count validation for justification statement
+        var justificationField = document.getElementById('id_justification_statement');
+        if (justificationField) {
+            justificationField.addEventListener('input', function() {
+                var text = this.value;
+                var wordCount = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+                var minWords = 500;
+                
+                // Update help text or show validation
+                var helpText = this.parentNode.querySelector('.form-text');
+                if (helpText) {
+                    if (wordCount < minWords) {
+                        helpText.innerHTML = `<span class="text-warning">⚠ Minimum 500 words required. Current: ${wordCount} words.</span>`;
+                        this.classList.add('is-invalid');
+                    } else {
+                        helpText.innerHTML = `<span class="text-success">✓ Word count: ${wordCount} words</span>`;
+                        this.classList.remove('is-invalid');
+                        this.classList.add('is-valid');
+                    }
+                }
+            });
+        }
+        
+        // Enhanced mobile number validation
+        var mobileFields = ['id_proposer_whatsapp', 'id_nominee_mobile'];
+        mobileFields.forEach(function(fieldId) {
+            var field = document.getElementById(fieldId);
+            if (field) {
+                field.addEventListener('input', function() {
+                    var value = this.value.replace(/\D/g, ''); // Remove non-digits
+                    if (value.length > 10) {
+                        value = value.substring(0, 10);
+                    }
+                    this.value = value;
+                    
+                    // Real-time validation
+                    if (value.length === 10) {
+                        this.classList.remove('is-invalid');
+                        this.classList.add('is-valid');
+                    } else if (value.length > 0) {
+                        this.classList.add('is-invalid');
+                        this.classList.remove('is-valid');
+                    }
+                });
+            }
+        });
+        
+        // Video link field enhancements
+        var videoLinkField = document.getElementById('id_justification_video_link');
+        if (videoLinkField) {
+            videoLinkField.addEventListener('input', function() {
+                var value = this.value.toLowerCase().trim();
+                var platformIcons = this.parentNode.querySelector('.platform-icons');
+                
+                if (platformIcons) {
+                    var youtubeBadge = platformIcons.querySelector('.youtube-badge');
+                    var driveBadge = platformIcons.querySelector('.drive-badge');
+                    
+                    // Reset all badges
+                    youtubeBadge.classList.remove('active');
+                    driveBadge.classList.remove('active');
+                    
+                    // Check for YouTube
+                    if (value.includes('youtube.com') || value.includes('youtu.be')) {
+                        youtubeBadge.classList.add('active');
+                    }
+                    
+                    // Check for Google Drive
+                    if (value.includes('drive.google.com')) {
+                        driveBadge.classList.add('active');
+                    }
+                }
+            });
+        }
+    });
+    
+    // Enhanced pre-selection experience
+    document.addEventListener('DOMContentLoaded', function() {
+        // Category pre-selection enhancement
+        const categoryField = document.getElementById('id_category');
+        if (categoryField && categoryField.value) {
+            // Add visual indication that category is pre-selected
+            const categoryFieldGroup = categoryField.closest('.form-field-group');
+            if (categoryFieldGroup) {
+                categoryFieldGroup.style.border = '2px solid #28a745';
+                categoryFieldGroup.style.backgroundColor = '#f8fff9';
+                categoryFieldGroup.style.borderRadius = '8px';
+                categoryFieldGroup.style.padding = '1rem';
+                
+                // Add a success message
+                const successMessage = document.createElement('div');
+                successMessage.className = 'alert alert-success mt-2';
+                successMessage.innerHTML = '<i class="fas fa-check-circle me-2"></i>Category pre-selected from your previous selection';
+                categoryFieldGroup.appendChild(successMessage);
+                
+                // Add smooth animation
+                categoryFieldGroup.style.animation = 'categoryPreselected 0.5s ease-in-out';
+            }
+        }
+        
+        // Ceremony pre-selection enhancement
+        const ceremonyField = document.getElementById('id_ceremony');
+        if (ceremonyField && ceremonyField.value) {
+            // Add visual indication that ceremony is pre-selected
+            const ceremonyFieldGroup = ceremonyField.closest('.form-field-group');
+            if (ceremonyFieldGroup) {
+                ceremonyFieldGroup.style.border = '2px solid #007bff';
+                ceremonyFieldGroup.style.backgroundColor = '#f0f8ff';
+                ceremonyFieldGroup.style.borderRadius = '8px';
+                ceremonyFieldGroup.style.padding = '1rem';
+                
+                // Add a success message
+                const successMessage = document.createElement('div');
+                successMessage.className = 'alert alert-info mt-2';
+                successMessage.innerHTML = '<i class="fas fa-calendar-check me-2"></i>Ceremony pre-selected from ceremony details page';
+                ceremonyFieldGroup.appendChild(successMessage);
+                
+                // Add smooth animation
+                ceremonyFieldGroup.style.animation = 'ceremonyPreselected 0.5s ease-in-out';
+            }
+        }
+    });
+</script>
+
+<style>
+@keyframes categoryPreselected {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+
+@keyframes ceremonyPreselected {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+
+<style>
+/* Video Link Field Enhancements */
+.video-link-field {
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1rem;
+    background: #f9fafb;
+}
+
+.video-link-field:focus-within {
+    border-color: #3b82f6;
+    background: #f0f9ff;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.platform-icons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.platform-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    opacity: 0.6;
+    transition: all 0.2s ease;
+}
+
+.platform-badge.active {
+    opacity: 1;
+    transform: scale(1.05);
+}
+
+.youtube-badge {
+    background: #ff0000;
+    color: white;
+}
+
+.drive-badge {
+    background: #4285f4;
+    color: white;
+}
+
+.link-examples {
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    padding: 0.5rem;
+}
+
+.link-examples code {
+    background: #e5e7eb;
+    padding: 0.125rem 0.25rem;
+    border-radius: 2px;
+    font-size: 0.75rem;
+}
+
+/* Enhanced validation styling */
+.field-error {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+    padding: 0.5rem;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+}
+
+.field-error-highlight {
+    animation: fieldErrorPulse 2s ease-in-out;
+}
+
+@keyframes fieldErrorPulse {
+    0%, 100% { background-color: #f8d7da; }
+    50% { background-color: #f1b0b7; }
+}
+</style>
+

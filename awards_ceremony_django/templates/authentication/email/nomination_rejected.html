@@ -1,0 +1,95 @@
+{% extends "authentication/email/base_email_template.html" %}
+
+{% block content %}
+<div class="greeting">
+    Dear {{ nomination.nominee.get_full_name|default:nomination.nominee.username }},
+</div>
+
+<div class="message">
+    <p>Thank you for your interest in the <strong>{{ nomination.award_name }}</strong> and for taking the time to submit your nomination to the Council for Skills and Competencies (CSC India).</p>
+</div>
+
+<div class="warning-box">
+    <p><strong>📋 Application Status Update</strong></p>
+    <p>After careful review by our selection committee, we regret to inform you that your nomination has not been selected for further evaluation at this time.</p>
+</div>
+
+<div class="highlight-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">📋 Nomination Details</h3>
+    <div class="nomination-details">
+        <div class="detail-row">
+            <span class="detail-label">Award Category:</span>
+            <span class="detail-value">{{ nomination.award_name }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Ceremony:</span>
+            <span class="detail-value">{{ nomination.ceremony.name }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Application ID:</span>
+            <span class="detail-value">#{{ nomination.id }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Review Date:</span>
+            <span class="detail-value">{{ nomination.reviewed_at|date:"F j, Y" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Status:</span>
+            <span class="detail-value">
+                <span style="color: #dc3545;">❌ Not Selected</span>
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="info-box">
+    <h4 style="margin-top: 0;">💡 Important Information</h4>
+    <ul style="margin: 10px 0; padding-left: 20px;">
+        <li>This decision does not reflect on your professional capabilities or achievements</li>
+        <li>We receive many high-quality nominations each year</li>
+        <li>Selection criteria are based on specific award requirements</li>
+        <li>We encourage you to apply for future award cycles</li>
+    </ul>
+</div>
+
+<div class="highlight-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">🔄 Future Opportunities</h3>
+    <p>We encourage you to:</p>
+    <ul style="margin: 10px 0; padding-left: 20px;">
+        <li>Apply for other award categories that may be more suitable</li>
+        <li>Consider applying in future award cycles</li>
+        <li>Stay updated with our upcoming award programs</li>
+        <li>Continue your excellent work in your field</li>
+    </ul>
+</div>
+
+<div class="success-box">
+    <p><strong>🌟 Stay Connected</strong></p>
+    <p>We value your interest in CSC India Awards and encourage you to:</p>
+    <ul style="margin: 10px 0; padding-left: 20px;">
+        <li>Follow us for updates on future award programs</li>
+        <li>Participate in our professional development initiatives</li>
+        <li>Network with other professionals in your field</li>
+        <li>Share your expertise and contribute to the community</li>
+    </ul>
+</div>
+
+<div class="warning-box">
+    <p><strong>📞 Questions or Feedback?</strong></p>
+    <p>If you have any questions about this decision or would like feedback on your application, please don't hesitate to contact our support team. We're here to help!</p>
+</div>
+
+<div class="message">
+    <p>We appreciate your interest in CSC India Awards and wish you continued success in your professional endeavors.</p>
+    
+    <p>Best regards,<br>
+    <strong>The Award Committee</strong><br>
+    Council for Skills and Competencies (CSC India)</p>
+</div>
+
+<div style="text-align: center; margin: 30px 0;">
+    <a href="{{ site_url }}{% url 'ceremonies:home' %}" class="button">
+        View Other Awards
+    </a>
+</div>
+{% endblock %} 

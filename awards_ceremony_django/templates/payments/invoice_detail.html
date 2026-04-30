@@ -1,0 +1,69 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Invoice Details - Awards Ceremony Management System{% endblock %}
+
+{% block description %}View details of your invoice.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold mb-3">Invoice Details</h1>
+                <p class="lead text-muted">Invoice Number: <strong>{{ invoice.invoice_number }}</strong></p>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Invoice Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Amount:</strong> ₹{{ invoice.amount|floatformat:2 }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Status:</strong> 
+                            <span class="badge bg-{% if invoice.status == 'paid' %}success{% elif invoice.status == 'pending' %}warning{% else %}danger{% endif %}">
+                                {{ invoice.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Issued At:</strong> {{ invoice.issued_at|date:"F d, Y H:i" }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Due Date:</strong> {{ invoice.due_date|date:"F d, Y" }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <strong>Description:</strong> {{ invoice.description }}
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    <h6>Related Payment:</h6>
+                    <p>
+                        <a href="{% url 'payments:payment_detail' invoice.payment.id %}">
+                            {{ invoice.payment.transaction_id }} ({{ invoice.payment.get_status_display }})
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'payments:invoice_download' invoice.id %}" class="btn btn-success btn-lg me-3">
+                    <i class="fas fa-download me-2"></i>Download Invoice PDF
+                </a>
+                <a href="{% url 'payments:my_payments' %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i>Back to My Payments
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

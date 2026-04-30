@@ -1,0 +1,78 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Certificate Verification - Awards Ceremony Management System{% endblock %}
+
+{% block description %}Verify the authenticity of your award certificate.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold mb-3">Certificate Verification</h1>
+                <p class="lead text-muted">Details for Certificate ID: <strong>{{ certificate.certificate_id }}</strong></p>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Certificate Information</h5>
+                </div>
+                <div class="card-body">
+                    {% if certificate.is_valid %}
+                        <div class="alert alert-success text-center" role="alert">
+                            <i class="fas fa-check-circle fa-2x mb-2"></i><br>
+                            This certificate is **VALID** and authentic.
+                        </div>
+                    {% else %}
+                        <div class="alert alert-danger text-center" role="alert">
+                            <i class="fas fa-times-circle fa-2x mb-2"></i><br>
+                            This certificate is **INVALID** or could not be verified.
+                        </div>
+                    {% endif %}
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Recipient Name:</strong> {{ certificate.recipient_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Award Title:</strong> {{ certificate.award_title }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Ceremony Name:</strong> {{ certificate.ceremony_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Ceremony Date:</strong> {{ certificate.ceremony_date|date:"F d, Y" }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Issued Date:</strong> {{ certificate.created_at|date:"F d, Y H:i" }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Certificate ID:</strong> {{ certificate.certificate_id }}
+                        </div>
+                    </div>
+                    
+                    {% if certificate.pdf_file %}
+                    <div class="d-grid mt-4">
+                        <a href="{% url 'certificates:certificate_download' certificate.id %}" class="btn btn-success btn-lg">
+                            <i class="fas fa-download me-2"></i>Download Certificate PDF
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'certificates:verify' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Verify Another Certificate
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

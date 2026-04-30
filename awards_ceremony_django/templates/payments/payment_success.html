@@ -1,0 +1,97 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Payment Successful - Awards Ceremony Management System{% endblock %}
+
+{% block description %}Your payment was successful.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold mb-3 text-success">
+                    <i class="fas fa-check-circle me-3"></i>Payment Successful!
+                </h1>
+                <p class="lead text-muted">Thank you for your payment. Your transaction has been completed successfully. The correct amount is now displayed in your dashboard under the "My Payments" section.</p>
+                {% if payment.payment_method == 'stripe_demo' %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Demo Payment:</strong> This was a demonstration payment. No actual charges were made.
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Transaction Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Transaction ID:</strong> {{ payment.transaction_id }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Amount Paid:</strong> ₹{{ payment.amount|floatformat:2 }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Payment Type:</strong> {{ payment.get_payment_type_display }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Payment Method:</strong> {{ payment.get_payment_method_display }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Date:</strong> {{ payment.completed_at|date:"F d, Y H:i" }}
+                        </div>
+                    </div>
+
+                    {% if payment.payment_type == 'nomination' and payment.nomination %}
+                    <hr>
+                    <h6>Related Nomination:</h6>
+                    <p>
+                        <a href="{% url 'nominations:nomination_detail' payment.nomination.id %}">
+                            {{ payment.nomination.award_name }}
+                        </a>
+                    </p>
+                    {% elif payment.payment_type == 'ticket' and payment.ticket_purchase %}
+                    <hr>
+                    <h6>Related Ticket Purchase:</h6>
+                    <p>
+                        <a href="{% url 'ceremonies:ticket_detail' payment.ticket_purchase.id %}">
+                            {{ payment.ticket_purchase.ticket.ticket_type }} ({{ payment.ticket_purchase.quantity }} tickets)
+                        </a>
+                    </p>
+                    {% endif %}
+
+                    {% if payment.invoice %}
+                    <hr>
+                    <h6>Invoice:</h6>
+                    <p>
+                        <a href="{% url 'payments:invoice_detail' payment.invoice.id %}">
+                            View Invoice #{{ payment.invoice.invoice_number }}
+                        </a>
+                        <a href="{% url 'payments:invoice_download' payment.invoice.id %}" class="btn btn-sm btn-outline-primary ms-2">
+                            <i class="fas fa-download"></i> Download
+                        </a>
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'ceremonies:home' %}" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-home me-2"></i>Go to Homepage
+                </a>
+                <a href="{% url 'payments:my_payments' %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-receipt me-2"></i>View My Payments
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,392 @@
+{% extends 'base/judge_base.html' %}
+{% load static %}
+
+{% block title %}Score Nomination - {{ nomination.award_name }}{% endblock %}
+
+{% block judge_content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-star me-2"></i>Score Nomination
+                    </h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{% url 'authentication:judge_dashboard' %}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{% url 'authentication:judge_dashboard' %}?filter=pending">Pending Reviews</a></li>
+                            <li class="breadcrumb-item active">Score</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'authentication:judge_dashboard' %}?filter=pending" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Pending
+                    </a>
+                    <a href="{% url 'authentication:judge_my_scores' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-chart-bar me-1"></i>My Scores
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Alert -->
+    {% if existing_score %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Existing Score:</strong> You have already scored this nomination. You can modify your scores anytime.
+                    <a href="{% url 'authentication:judge_my_scores' %}" class="alert-link">View all your scores</a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- Nomination Summary -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-2"></i>Nomination Summary
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        {% if nomination.nominee_photo %}
+                            <img src="{{ nomination.nominee_photo.url }}" alt="Nominee" class="img-fluid rounded" style="max-width: 120px;">
+                        {% else %}
+                            <div class="bg-secondary rounded d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px;">
+                                <i class="fas fa-user fa-3x text-white"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <h5 class="text-center mb-3">{{ nomination.nominee_full_name|default:nomination.nominee.get_full_name }}</h5>
+                    <p class="text-muted text-center mb-3">{{ nomination.award_name }}</p>
+                    
+                    <div class="row text-center mb-3">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <h6 class="text-muted mb-1">Category</h6>
+                                <p class="mb-0">{{ nomination.category.name }}</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-muted mb-1">Ceremony</h6>
+                            <p class="mb-0">{{ nomination.ceremony.name }}</p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h6 class="text-muted mb-1">Total Scores</h6>
+                            <p class="mb-0 text-primary">{{ total_scores }}</p>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-muted mb-1">Average Score</h6>
+                            <p class="mb-0 text-success">{{ average_score|floatformat:1 }}/10</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scoring Form -->
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-star me-2"></i>Scoring Criteria
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="scoring-form">
+                        {% csrf_token %}
+                        
+                        <!-- 4-Parameter Scoring System -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="parameter_1_score" class="form-label">
+                                        <i class="fas fa-bullseye me-2"></i>Parameter 1 Score
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="parameter_1_score" 
+                                               name="parameter_1_score" 
+                                               min="0" 
+                                               max="10" 
+                                               step="0.1"
+                                               value="{{ existing_score.parameter_1_score|default:'' }}"
+                                               onchange="calculateFinalScore()">
+                                        <span class="input-group-text">/10</span>
+                                    </div>
+                                    <div class="form-text">Score for the first evaluation parameter (0-10)</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="parameter_2_score" class="form-label">
+                                        <i class="fas fa-lightbulb me-2"></i>Parameter 2 Score
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="parameter_2_score" 
+                                               name="parameter_2_score" 
+                                               min="0" 
+                                               max="10" 
+                                               step="0.1"
+                                               value="{{ existing_score.parameter_2_score|default:'' }}"
+                                               onchange="calculateFinalScore()">
+                                        <span class="input-group-text">/10</span>
+                                    </div>
+                                    <div class="form-text">Score for the second evaluation parameter (0-10)</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="parameter_3_score" class="form-label">
+                                        <i class="fas fa-cogs me-2"></i>Parameter 3 Score
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="parameter_3_score" 
+                                               name="parameter_3_score" 
+                                               min="0" 
+                                               max="10" 
+                                               step="0.1"
+                                               value="{{ existing_score.parameter_3_score|default:'' }}"
+                                               onchange="calculateFinalScore()">
+                                        <span class="input-group-text">/10</span>
+                                    </div>
+                                    <div class="form-text">Score for the third evaluation parameter (0-10)</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="parameter_4_score" class="form-label">
+                                        <i class="fas fa-file-alt me-2"></i>Parameter 4 Score
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="parameter_4_score" 
+                                               name="parameter_4_score" 
+                                               min="0" 
+                                               max="10" 
+                                               step="0.1"
+                                               value="{{ existing_score.parameter_4_score|default:'' }}"
+                                               onchange="calculateFinalScore()">
+                                        <span class="input-group-text">/10</span>
+                                    </div>
+                                    <div class="form-text">Score for the fourth evaluation parameter (0-10)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Final Score Display -->
+                        <div class="alert alert-info text-center mb-3">
+                            <h5 class="mb-0">Final Score: <span id="final_score_display">{{ existing_score.final_score|default:0|floatformat:1 }}</span>/10</h5>
+                            <small>Automatically calculated as average of all parameters</small>
+                        </div>
+
+                        <!-- Comments -->
+                        <div class="mb-3">
+                            <label for="comments" class="form-label">
+                                <i class="fas fa-comment me-2"></i>Comments
+                            </label>
+                            <textarea class="form-control" 
+                                      id="comments" 
+                                      name="comments" 
+                                      rows="3" 
+                                      placeholder="Provide your comments and feedback...">{{ existing_score.comments|default:'' }}</textarea>
+                        </div>
+
+                        <!-- Additional Feedback -->
+                        <div class="mb-3">
+                            <label for="text_feedback" class="form-label">
+                                <i class="fas fa-file-text me-2"></i>Additional Feedback
+                            </label>
+                            <textarea class="form-control" 
+                                      id="text_feedback" 
+                                      name="text_feedback" 
+                                      rows="4" 
+                                      placeholder="Provide additional detailed feedback (optional)...">{{ existing_score.text_feedback|default:'' }}</textarea>
+                        </div>
+
+                        <!-- Conflict of Interest -->
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input type="checkbox" 
+                                       class="form-check-input" 
+                                       id="conflict_of_interest_declared" 
+                                       name="conflict_of_interest_declared"
+                                       {% if existing_score.conflict_of_interest_declared %}checked{% endif %}>
+                                <label class="form-check-label" for="conflict_of_interest_declared">
+                                    I declare a conflict of interest with this nominee
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3" id="conflict-details-section" style="display: none;">
+                            <label for="conflict_of_interest_details" class="form-label">
+                                Conflict of Interest Details
+                            </label>
+                            <textarea class="form-control" 
+                                      id="conflict_of_interest_details" 
+                                      name="conflict_of_interest_details" 
+                                      rows="3" 
+                                      placeholder="Please provide details about the conflict of interest...">{{ existing_score.conflict_of_interest_details|default:'' }}</textarea>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Save Score
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Calculate final score from 4 parameters
+    function calculateFinalScore() {
+        const param1 = parseFloat(document.getElementById('parameter_1_score').value) || 0;
+        const param2 = parseFloat(document.getElementById('parameter_2_score').value) || 0;
+        const param3 = parseFloat(document.getElementById('parameter_3_score').value) || 0;
+        const param4 = parseFloat(document.getElementById('parameter_4_score').value) || 0;
+        
+        // Count how many parameters have been scored
+        const scoredParams = [param1, param2, param3, param4].filter(score => score > 0).length;
+        
+        let finalScore = 0;
+        if (scoredParams > 0) {
+            const total = param1 + param2 + param3 + param4;
+            finalScore = total / scoredParams;
+        }
+        
+        // Update display
+        const finalScoreDisplay = document.getElementById('final_score_display');
+        if (finalScoreDisplay) {
+            finalScoreDisplay.textContent = finalScore.toFixed(1);
+        }
+        
+        return finalScore;
+    }
+    
+    // Initialize final score calculation
+    calculateFinalScore();
+    
+    // Conflict of interest toggle
+    const conflictCheckbox = document.getElementById('conflict_of_interest_declared');
+    const conflictDetailsSection = document.getElementById('conflict-details-section');
+    
+    if (conflictCheckbox) {
+        conflictCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                conflictDetailsSection.style.display = 'block';
+            } else {
+                conflictDetailsSection.style.display = 'none';
+                document.getElementById('conflict_of_interest_details').value = '';
+            }
+        });
+        
+        // Show on page load if already checked
+        if (conflictCheckbox.checked) {
+            conflictDetailsSection.style.display = 'block';
+        }
+    }
+    
+    // Form validation
+    document.getElementById('scoring-form').addEventListener('submit', function(e) {
+        const param1 = parseFloat(document.getElementById('parameter_1_score').value) || 0;
+        const param2 = parseFloat(document.getElementById('parameter_2_score').value) || 0;
+        const param3 = parseFloat(document.getElementById('parameter_3_score').value) || 0;
+        const param4 = parseFloat(document.getElementById('parameter_4_score').value) || 0;
+        
+        // Check if at least one parameter is scored
+        if (param1 === 0 && param2 === 0 && param3 === 0 && param4 === 0) {
+            e.preventDefault();
+            alert('Please score at least one parameter before submitting.');
+            return;
+        }
+        
+        // Check if all scores are within valid range
+        const scores = [param1, param2, param3, param4];
+        for (let i = 0; i < scores.length; i++) {
+            if (scores[i] > 0 && (scores[i] < 0 || scores[i] > 10)) {
+                e.preventDefault();
+                alert(`Parameter ${i + 1} score must be between 0 and 10.`);
+                return;
+            }
+        }
+        
+        const comments = document.getElementById('comments').value.trim();
+        if (!comments) {
+            e.preventDefault();
+            alert('Please provide comments before submitting.');
+            document.getElementById('comments').focus();
+            return;
+        }
+        
+        const conflictDeclared = document.getElementById('conflict_of_interest_declared').checked;
+        const conflictDetails = document.getElementById('conflict_of_interest_details').value.trim();
+        if (conflictDeclared && !conflictDetails) {
+            e.preventDefault();
+            alert('Please provide details about the conflict of interest.');
+            document.getElementById('conflict_of_interest_details').focus();
+            return;
+        }
+    });
+});
+
+// Global function for calculating final score (called from onchange events)
+function calculateFinalScore() {
+    const param1 = parseFloat(document.getElementById('parameter_1_score').value) || 0;
+    const param2 = parseFloat(document.getElementById('parameter_2_score').value) || 0;
+    const param3 = parseFloat(document.getElementById('parameter_3_score').value) || 0;
+    const param4 = parseFloat(document.getElementById('parameter_4_score').value) || 0;
+    
+    // Count how many parameters have been scored
+    const scoredParams = [param1, param2, param3, param4].filter(score => score > 0).length;
+    
+    let finalScore = 0;
+    if (scoredParams > 0) {
+        const total = param1 + param2 + param3 + param4;
+        finalScore = total / scoredParams;
+    }
+    
+    // Update display
+    const finalScoreDisplay = document.getElementById('final_score_display');
+    if (finalScoreDisplay) {
+        finalScoreDisplay.textContent = finalScore.toFixed(1);
+    }
+    
+    return finalScore;
+}
+</script>
+{% endblock %} 

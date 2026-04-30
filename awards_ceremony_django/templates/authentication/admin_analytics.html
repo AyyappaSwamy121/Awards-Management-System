@@ -1,0 +1,405 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Admin Analytics - Awards Ceremony{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="mb-2">
+                                <i class="fas fa-chart-line me-3"></i>
+                                Admin Analytics Dashboard
+                            </h1>
+                            <p class="mb-0 fs-5">Comprehensive insights and analytics for platform management</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex align-items-center justify-content-end">
+                                <div class="me-4">
+                                    <div class="fs-6 opacity-75">Period</div>
+                                    <div class="fs-4 fw-bold">{{ days }} Days</div>
+                                </div>
+                                <i class="fas fa-analytics fa-4x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Users</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_users }}</div>
+                            <small class="text-success">+{{ new_users_this_period }} this period</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Active Users</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_users }}</div>
+                            <small class="text-info">{{ active_users|floatformat:1 }}% of total</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Total Nominations</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_nominations }}</div>
+                            <small class="text-success">+{{ nominations_this_period }} this period</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-trophy fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Payments</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_payments }}</div>
+                            <small class="text-success">+{{ payments_this_period }} this period</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-credit-card fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <!-- User Role Distribution -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">User Role Distribution</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie pt-4 pb-2">
+                        <canvas id="roleDistributionChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center small">
+                        {% for role in role_distribution %}
+                        <span class="mr-2">
+                            <i class="fas fa-circle text-{{ forloop.counter0|yesno:'primary,success,warning' }}"></i> {{ role.role|title }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Completion Status -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Task Completion Status</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie pt-4 pb-2">
+                        <canvas id="taskCompletionChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center small">
+                        <span class="mr-2">
+                            <i class="fas fa-circle text-success"></i> Completed
+                        </span>
+                        <span class="mr-2">
+                            <i class="fas fa-circle text-warning"></i> In Progress
+                        </span>
+                        <span class="mr-2">
+                            <i class="fas fa-circle text-secondary"></i> Pending
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Analytics -->
+    <div class="row mb-4">
+        <!-- Nomination Status Distribution -->
+        <div class="col-xl-4 col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Nomination Status</h6>
+                </div>
+                <div class="card-body">
+                    {% for status in nomination_status_distribution %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-sm font-weight-bold">{{ status.status|title }}</span>
+                        <span class="badge bg-{{ status.status|yesno:'success,warning,danger' }}">{{ status.count }}</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar bg-{{ status.status|yesno:'success,warning,danger' }}" 
+                             style="width: {{ status.count|floatformat:1 }}%"></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Status Distribution -->
+        <div class="col-xl-4 col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Payment Status</h6>
+                </div>
+                <div class="card-body">
+                    {% for status in payment_status_distribution %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-sm font-weight-bold">{{ status.status|title }}</span>
+                        <span class="badge bg-{{ status.status|yesno:'success,warning,danger' }}">{{ status.count }}</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar bg-{{ status.status|yesno:'success,warning,danger' }}" 
+                             style="width: {{ status.count|floatformat:1 }}%"></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- System Health -->
+        <div class="col-xl-4 col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">System Health</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-sm font-weight-bold">Ceremonies</span>
+                        <span class="badge bg-info">{{ total_ceremonies }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-sm font-weight-bold">Upcoming Events</span>
+                        <span class="badge bg-warning">{{ upcoming_ceremonies }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-sm font-weight-bold">System Status</span>
+                        <span class="badge bg-success">Healthy</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Activity</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Details</th>
+                                    <th>IP Address</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for activity in recent_activities %}
+                                <tr>
+                                    <td>
+                                        {% if activity.user %}
+                                            <i class="fas fa-user me-1"></i>{{ activity.user.username }}
+                                        {% else %}
+                                            <i class="fas fa-cog me-1"></i>System
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ activity.action|yesno:'success,warning,info' }}">
+                                            {{ activity.get_action_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ activity.object_repr|default:"N/A" }}</td>
+                                    <td>{{ activity.ip_address|default:"N/A" }}</td>
+                                    <td>{{ activity.timestamp|date:"M d, Y H:i" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center">No recent activity</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'authentication:admin_user_management' %}" class="btn btn-primary w-100">
+                                <i class="fas fa-users me-2"></i>User Management
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'authentication:admin_audit_logs' %}" class="btn btn-info w-100">
+                                <i class="fas fa-history me-2"></i>Audit Logs
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'authentication:admin_system_settings' %}" class="btn btn-warning w-100">
+                                <i class="fas fa-cog me-2"></i>System Settings
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'authentication:admin_backup_management' %}" class="btn btn-success w-100">
+                                <i class="fas fa-database me-2"></i>Backup Management
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Role Distribution Chart
+const roleCtx = document.getElementById('roleDistributionChart').getContext('2d');
+const roleChart = new Chart(roleCtx, {
+    type: 'doughnut',
+    data: {
+        labels: [{% for role in role_distribution %}'{{ role.role|title }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for role in role_distribution %}{{ role.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+            backgroundColor: ['#4e73df', '#1cc88a', '#f6c23e'],
+            hoverBackgroundColor: ['#2e59d9', '#17a673', '#f4b619'],
+            hoverBorderColor: "rgba(234, 236, 244, 1)",
+        }],
+    },
+    options: {
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        cutout: '70%',
+    },
+});
+
+// Task Completion Chart
+const taskCtx = document.getElementById('taskCompletionChart').getContext('2d');
+const taskChart = new Chart(taskCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Completed', 'In Progress', 'Pending'],
+        datasets: [{
+            data: [{% for task in task_completion %}{% if task.status == 'completed' %}{{ task.count }}{% endif %}{% endfor %}, 
+                   {% for task in task_completion %}{% if task.status == 'in_progress' %}{{ task.count }}{% endif %}{% endfor %}, 
+                   {% for task in task_completion %}{% if task.status == 'pending' %}{{ task.count }}{% endif %}{% endfor %}],
+            backgroundColor: ['#1cc88a', '#f6c23e', '#858796'],
+            hoverBackgroundColor: ['#17a673', '#f4b619', '#6e707e'],
+            hoverBorderColor: "rgba(234, 236, 244, 1)",
+        }],
+    },
+    options: {
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        cutout: '70%',
+    },
+});
+
+// Auto-refresh analytics every 5 minutes
+setInterval(function() {
+    location.reload();
+}, 300000);
+</script>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.border-left-primary {
+    border-left: 4px solid #4e73df !important;
+}
+
+.border-left-success {
+    border-left: 4px solid #1cc88a !important;
+}
+
+.border-left-warning {
+    border-left: 4px solid #f6c23e !important;
+}
+
+.border-left-info {
+    border-left: 4px solid #36b9cc !important;
+}
+
+.text-gray-800 {
+    color: #5a5c69 !important;
+}
+
+.text-gray-300 {
+    color: #dddfeb !important;
+}
+
+.chart-pie {
+    position: relative;
+    height: 15rem;
+}
+</style>
+{% endblock %} 

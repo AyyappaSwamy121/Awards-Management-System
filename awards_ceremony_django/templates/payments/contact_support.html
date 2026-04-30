@@ -1,0 +1,887 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% load payment_filters %}
+
+{% block title %}Contact Support - Awards Ceremony Management System{% endblock %}
+
+{% block description %}Get help with your payment or nomination. Submit a support ticket with detailed information and attachments.{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+    .support-card {
+        transition: transform 0.2s;
+    }
+    
+    .support-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .priority-badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .form-floating {
+        margin-bottom: 1rem;
+    }
+    
+    .character-count {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+    
+    .character-count.warning {
+        color: #ffc107;
+    }
+    
+    .character-count.danger {
+        color: #dc3545;
+    }
+    
+    .file-upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 0.375rem;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s;
+        background-color: #f8f9fa;
+    }
+    
+    .file-upload-area:hover {
+        border-color: #007bff;
+        background-color: #e7f3ff;
+    }
+    
+    .file-upload-area.dragover {
+        border-color: #007bff;
+        background-color: #e7f3ff;
+    }
+    
+    .file-preview {
+        display: flex;
+        align-items: center;
+        padding: 0.5rem;
+        margin: 0.25rem 0;
+        background: #f8f9fa;
+        border-radius: 0.25rem;
+        border: 1px solid #dee2e6;
+    }
+    
+    .file-preview .file-info {
+        flex: 1;
+        margin-left: 0.5rem;
+    }
+    
+    .file-preview .remove-file {
+        color: #dc3545;
+        cursor: pointer;
+        padding: 0.25rem;
+    }
+    
+    .issue-type-card {
+        border: 2px solid transparent;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    
+    .issue-type-card:hover {
+        border-color: #007bff;
+        transform: translateY(-2px);
+    }
+    
+    .issue-type-card.selected {
+        border-color: #007bff;
+        background-color: #e7f3ff;
+    }
+    
+    .sticky-form {
+        position: sticky;
+        top: 2rem;
+    }
+    
+    .progress-indicator {
+        height: 4px;
+        background: #e9ecef;
+        border-radius: 2px;
+        overflow: hidden;
+        margin-bottom: 1rem;
+    }
+    
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #007bff, #28a745);
+        transition: width 0.3s;
+    }
+    
+    .form-step {
+        display: none;
+    }
+    
+    .form-step.active {
+        display: block;
+    }
+    
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2rem;
+    }
+    
+    .step {
+        display: flex;
+        align-items: center;
+        margin: 0 1rem;
+    }
+    
+    .step-number {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        background: #e9ecef;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 0.5rem;
+    }
+    
+    .step.active .step-number {
+        background: #007bff;
+        color: white;
+    }
+    
+    .step.completed .step-number {
+        background: #28a745;
+        color: white;
+    }
+    
+    .help-text {
+        font-size: 0.875rem;
+        color: #6c757d;
+        margin-top: 0.25rem;
+    }
+    
+    .error-feedback {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    
+    .success-animation {
+        animation: successPulse 0.6s ease-in-out;
+    }
+    
+    @keyframes successPulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold mb-3">Contact Support</h1>
+        <p class="lead text-muted">Need help with your payment or nomination? We're here to assist you.</p>
+        <div class="alert alert-info d-inline-block">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Direct Contact:</strong> +91 96665 00222 | awards@cscindia.org.in
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row">
+        <!-- Contact Form -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm sticky-form">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-headset me-2"></i>Submit Support Request
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Progress Indicator -->
+                    <div class="progress-indicator">
+                        <div class="progress-bar" id="formProgress" style="width: 25%"></div>
+                    </div>
+                    
+                    <!-- Step Indicator -->
+                    <div class="step-indicator">
+                        <div class="step active" id="step1">
+                            <div class="step-number">1</div>
+                            <span>Issue Type</span>
+                        </div>
+                        <div class="step" id="step2">
+                            <div class="step-number">2</div>
+                            <span>Details</span>
+                        </div>
+                        <div class="step" id="step3">
+                            <div class="step-number">3</div>
+                            <span>Attachments</span>
+                        </div>
+                        <div class="step" id="step4">
+                            <div class="step-number">4</div>
+                            <span>Submit</span>
+                        </div>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data" id="supportForm">
+                        {% csrf_token %}
+                        
+                        <!-- Payment Context -->
+                        <div class="alert alert-info mb-4">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-info-circle me-3 fs-4"></i>
+                                <div>
+                                    <h6 class="mb-1">Payment Context</h6>
+                                    <p class="mb-0">
+                                        <strong>Transaction ID:</strong> {{ payment.transaction_id }}<br>
+                                        <strong>Amount:</strong> ₹{{ payment.amount|floatformat:2 }}<br>
+                                        {% if nomination %}
+                                        <strong>Nomination:</strong> {{ nomination.award_name|default:nomination.category.name }}
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 1: Issue Type -->
+                        <div class="form-step active" id="step1-content">
+                            <h6 class="mb-3">What type of issue are you experiencing?</h6>
+                            
+                            <div class="row">
+                                {% for value, label in form.issue_type.field.choices %}
+                                {% if value %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card issue-type-card" data-issue-type="{{ value }}">
+                                        <div class="card-body text-center">
+                                            <i class="fas {{ form.issue_type.field.choices|get_issue_icon:value }} fs-2 mb-2 text-primary"></i>
+                                            <h6 class="card-title">{{ label|split_issue_label }}</h6>
+                                            <small class="text-muted">{{ label|get_issue_description }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                            
+                            <input type="hidden" name="issue_type" id="issue_type_input" required>
+                            <div class="error-feedback" id="issue_type_error"></div>
+                            
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-secondary" disabled>Previous</button>
+                                <button type="button" class="btn btn-primary" onclick="nextStep()">Next</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2: Details -->
+                        <div class="form-step" id="step2-content">
+                            <h6 class="mb-3">Provide details about your issue</h6>
+                            
+                            <!-- Subject -->
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="subject" name="subject" 
+                                       placeholder="Subject" required maxlength="200">
+                                <label for="subject">Subject *</label>
+                                <div class="character-count" id="subjectCount">0/200</div>
+                                <div class="error-feedback" id="subject_error"></div>
+                            </div>
+                            
+                            <!-- Priority -->
+                            <div class="mb-3">
+                                <label class="form-label">Priority Level *</label>
+                                <div class="row">
+                                    {% for value, label in form.priority.field.choices %}
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="priority" 
+                                                   id="priority{{ value|title }}" value="{{ value }}" 
+                                                   {% if value == 'normal' %}checked{% endif %}>
+                                            <label class="form-check-label" for="priority{{ value|title }}">
+                                                <span class="badge bg-{{ value|get_priority_color }} priority-badge">{{ value|title }}</span>
+                                                {{ label|get_priority_description }}
+                                            </label>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="error-feedback" id="priority_error"></div>
+                            </div>
+                            
+                            <!-- Message -->
+                            <div class="form-floating">
+                                <textarea class="form-control" id="message" name="message" 
+                                          placeholder="Your message" style="height: 200px" 
+                                          required maxlength="2000"></textarea>
+                                <label for="message">Detailed Message *</label>
+                                <div class="character-count" id="messageCount">0/2000</div>
+                                <div class="help-text">Please provide as much detail as possible to help us resolve your issue quickly.</div>
+                                <div class="error-feedback" id="message_error"></div>
+                            </div>
+                            
+                            <!-- Phone Number -->
+                            <div class="form-floating">
+                                <input type="tel" class="form-control" id="phone_number" name="phone_number" 
+                                       placeholder="Phone Number" pattern="^[\+]?[0-9\s\-\(\)]{10,15}$">
+                                <label for="phone_number">Phone Number (Optional)</label>
+                                <div class="help-text">Include your phone number for faster resolution</div>
+                                <div class="error-feedback" id="phone_number_error"></div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-secondary" onclick="previousStep()">Previous</button>
+                                <button type="button" class="btn btn-primary" onclick="nextStep()">Next</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Attachments -->
+                        <div class="form-step" id="step3-content">
+                            <h6 class="mb-3">Upload supporting documents (optional)</h6>
+                            
+                            <div class="file-upload-area" id="fileUploadArea">
+                                <i class="fas fa-cloud-upload-alt fs-1 text-muted mb-3"></i>
+                                <h6>Drag & drop files here or click to browse</h6>
+                                <p class="text-muted mb-3">Upload screenshots, receipts, or other supporting documents</p>
+                                <input type="file" id="evidence_files" name="evidence_files" multiple 
+                                       accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt" style="display: none;">
+                                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('evidence_files').click()">
+                                    <i class="fas fa-folder-open me-2"></i>Choose Files
+                                </button>
+                                <div class="help-text mt-2">Maximum 5 files, 5MB each. Supported: PDF, Images, Documents</div>
+                            </div>
+                            
+                            <div id="filePreview" class="mt-3"></div>
+                            <div class="error-feedback" id="evidence_files_error"></div>
+                            
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-secondary" onclick="previousStep()">Previous</button>
+                                <button type="button" class="btn btn-primary" onclick="nextStep()">Next</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 4: Review & Submit -->
+                        <div class="form-step" id="step4-content">
+                            <h6 class="mb-3">Review your support request</h6>
+                            
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h6>Issue Summary</h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <strong>Issue Type:</strong> <span id="review_issue_type"></span><br>
+                                            <strong>Priority:</strong> <span id="review_priority"></span><br>
+                                            <strong>Subject:</strong> <span id="review_subject"></span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <strong>Files:</strong> <span id="review_files"></span><br>
+                                            <strong>Phone:</strong> <span id="review_phone"></span>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <strong>Message:</strong><br>
+                                    <div id="review_message" class="mt-2 p-2 bg-light rounded"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>What happens next?</strong><br>
+                                • You'll receive an auto-reply with your ticket number<br>
+                                • Our support team will review your request<br>
+                                • We'll respond within the timeframe based on your priority level
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-secondary" onclick="previousStep()">Previous</button>
+                                <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+                                    <i class="fas fa-paper-plane me-2"></i>Submit Support Request
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Support Information -->
+        <div class="col-lg-4">
+            <!-- Previous Tickets -->
+            {% if previous_tickets %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Your Previous Tickets
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% for ticket in previous_tickets %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <small class="text-muted">{{ ticket.ticket_id }}</small><br>
+                            <strong>{{ ticket.subject|truncatechars:30 }}</strong>
+                        </div>
+                        <span class="badge bg-{{ ticket.get_status_color }}">{{ ticket.get_status_display }}</span>
+                    </div>
+                    {% endfor %}
+                    <a href="{% url 'payments:my_support_tickets' %}" class="btn btn-outline-warning btn-sm w-100">
+                        <i class="fas fa-list me-1"></i>View All Tickets
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Quick Help -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-question-circle me-2"></i>Quick Help
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item border-0 px-0">
+                            <h6 class="mb-2">
+                                <i class="fas fa-credit-card text-primary me-2"></i>Payment Issues
+                            </h6>
+                            <small class="text-muted">
+                                Payment failed, refund requests, or transaction problems
+                            </small>
+                        </div>
+                        <div class="list-group-item border-0 px-0">
+                            <h6 class="mb-2">
+                                <i class="fas fa-file-alt text-success me-2"></i>Document Upload
+                            </h6>
+                            <small class="text-muted">
+                                Problems uploading supporting documents
+                            </small>
+                        </div>
+                        <div class="list-group-item border-0 px-0">
+                            <h6 class="mb-2">
+                                <i class="fas fa-trophy text-warning me-2"></i>Nomination Status
+                            </h6>
+                            <small class="text-muted">
+                                Questions about nomination review process
+                            </small>
+                        </div>
+                        <div class="list-group-item border-0 px-0">
+                            <h6 class="mb-2">
+                                <i class="fas fa-certificate text-info me-2"></i>Certificate Issues
+                            </h6>
+                            <small class="text-muted">
+                                Certificate generation or verification problems
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-address-book me-2"></i>Other Ways to Contact
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-envelope text-primary me-3"></i>
+                        <div>
+                            <strong>Email</strong><br>
+                            <small class="text-muted">awards@cscindia.org.in</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-phone text-success me-3"></i>
+                        <div>
+                            <strong>Phone</strong><br>
+                            <small class="text-muted">+91 96665 00222</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-clock text-warning me-3"></i>
+                        <div>
+                            <strong>Business Hours</strong><br>
+                            <small class="text-muted">Mon-Fri: 9AM-6PM IST</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Response Time -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Expected Response Time
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="border-end">
+                                    <h6 class="text-secondary mb-1">Low</h6>
+                                    <small class="text-muted">24-48 hours</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="border-end">
+                                    <h6 class="text-primary mb-1">Normal</h6>
+                                    <small class="text-muted">12-24 hours</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <h6 class="text-warning mb-1">High</h6>
+                                <small class="text-muted">2-6 hours</small>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="text-center">
+                            <h6 class="text-danger mb-1">Urgent</h6>
+                            <small class="text-muted">1-2 hours</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentStep = 1;
+const totalSteps = 4;
+let uploadedFiles = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Character counting
+    const subject = document.getElementById('subject');
+    const message = document.getElementById('message');
+    const subjectCount = document.getElementById('subjectCount');
+    const messageCount = document.getElementById('messageCount');
+    
+    subject.addEventListener('input', function() {
+        const count = this.value.length;
+        const max = 200;
+        subjectCount.textContent = `${count}/${max}`;
+        
+        if (count > max * 0.9) {
+            subjectCount.className = 'character-count warning';
+        } else if (count > max) {
+            subjectCount.className = 'character-count danger';
+        } else {
+            subjectCount.className = 'character-count';
+        }
+    });
+    
+    message.addEventListener('input', function() {
+        const count = this.value.length;
+        const max = 2000;
+        messageCount.textContent = `${count}/${max}`;
+        
+        if (count > max * 0.9) {
+            messageCount.className = 'character-count warning';
+        } else if (count > max) {
+            messageCount.className = 'character-count danger';
+        } else {
+            messageCount.className = 'character-count';
+        }
+    });
+    
+    // Issue type selection
+    document.querySelectorAll('.issue-type-card').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.issue-type-card').forEach(c => c.classList.remove('selected'));
+            this.classList.add('selected');
+            document.getElementById('issue_type_input').value = this.dataset.issueType;
+        });
+    });
+    
+    // File upload handling
+    const fileInput = document.getElementById('evidence_files');
+    const fileUploadArea = document.getElementById('fileUploadArea');
+    const filePreview = document.getElementById('filePreview');
+    
+    fileInput.addEventListener('change', handleFileSelect);
+    
+    // Drag and drop
+    fileUploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('dragover');
+    });
+    
+    fileUploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+    });
+    
+    fileUploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        handleFiles(files);
+    });
+    
+    // Form submission
+    document.getElementById('supportForm').addEventListener('submit', function(e) {
+        // Validate all steps before submission
+        if (!validateAllSteps()) {
+            e.preventDefault();
+            return false;
+        }
+        
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Submitting...';
+        
+        // Allow form to submit naturally
+        return true;
+    });
+});
+
+function handleFileSelect(e) {
+    const files = Array.from(e.target.files);
+    handleFiles(files);
+}
+
+function handleFiles(files) {
+    files.forEach(file => {
+        if (uploadedFiles.length >= 5) {
+            alert('Maximum 5 files allowed');
+            return;
+        }
+        
+        if (file.size > 5 * 1024 * 1024) {
+            alert(`File ${file.name} is too large. Maximum size is 5MB.`);
+            return;
+        }
+        
+        const allowedTypes = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'txt'];
+        const fileExtension = file.name.split('.').pop().toLowerCase();
+        
+        if (!allowedTypes.includes(fileExtension)) {
+            alert(`File type ${fileExtension} is not supported.`);
+            return;
+        }
+        
+        uploadedFiles.push(file);
+        displayFilePreview(file);
+    });
+}
+
+function displayFilePreview(file) {
+    const preview = document.createElement('div');
+    preview.className = 'file-preview';
+    preview.innerHTML = `
+        <i class="fas fa-file text-primary"></i>
+        <div class="file-info">
+            <strong>${file.name}</strong><br>
+            <small class="text-muted">${(file.size / 1024 / 1024).toFixed(2)} MB</small>
+        </div>
+        <i class="fas fa-times remove-file" onclick="removeFile('${file.name}')"></i>
+    `;
+    document.getElementById('filePreview').appendChild(preview);
+}
+
+function removeFile(fileName) {
+    uploadedFiles = uploadedFiles.filter(file => file.name !== fileName);
+    updateFilePreview();
+}
+
+function updateFilePreview() {
+    const preview = document.getElementById('filePreview');
+    preview.innerHTML = '';
+    uploadedFiles.forEach(file => displayFilePreview(file));
+}
+
+function nextStep() {
+    if (validateCurrentStep()) {
+        if (currentStep < totalSteps) {
+            currentStep++;
+            updateStepDisplay();
+        }
+    }
+}
+
+function previousStep() {
+    if (currentStep > 1) {
+        currentStep--;
+        updateStepDisplay();
+    }
+}
+
+function updateStepDisplay() {
+    // Update progress bar
+    const progress = (currentStep / totalSteps) * 100;
+    document.getElementById('formProgress').style.width = progress + '%';
+    
+    // Update step indicators
+    for (let i = 1; i <= totalSteps; i++) {
+        const step = document.getElementById(`step${i}`);
+        const content = document.getElementById(`step${i}-content`);
+        
+        if (i < currentStep) {
+            step.className = 'step completed';
+            content.className = 'form-step';
+        } else if (i === currentStep) {
+            step.className = 'step active';
+            content.className = 'form-step active';
+        } else {
+            step.className = 'step';
+            content.className = 'form-step';
+        }
+    }
+    
+    // Update review section
+    if (currentStep === 4) {
+        updateReviewSection();
+    }
+}
+
+function validateCurrentStep() {
+    clearErrors();
+    
+    switch (currentStep) {
+        case 1:
+            const issueType = document.getElementById('issue_type_input').value;
+            if (!issueType) {
+                showError('issue_type_error', 'Please select an issue type');
+                return false;
+            }
+            break;
+            
+        case 2:
+            const subject = document.getElementById('subject').value.trim();
+            const message = document.getElementById('message').value.trim();
+            const priority = document.querySelector('input[name="priority"]:checked');
+            
+            if (!subject) {
+                showError('subject_error', 'Please enter a subject');
+                return false;
+            }
+            if (subject.length < 5) {
+                showError('subject_error', 'Subject must be at least 5 characters');
+                return false;
+            }
+            if (!message) {
+                showError('message_error', 'Please enter a message');
+                return false;
+            }
+            if (message.length < 20) {
+                showError('message_error', 'Message must be at least 20 characters');
+                return false;
+            }
+            if (!priority) {
+                showError('priority_error', 'Please select a priority level');
+                return false;
+            }
+            break;
+    }
+    
+    return true;
+}
+
+function validateAllSteps() {
+    clearErrors();
+    let isValid = true;
+    
+    // Validate Step 1: Issue Type
+    const issueType = document.getElementById('issue_type_input').value;
+    if (!issueType) {
+        showError('issue_type_error', 'Please select an issue type');
+        isValid = false;
+    }
+    
+    // Validate Step 2: Details
+    const subject = document.getElementById('subject').value.trim();
+    const message = document.getElementById('message').value.trim();
+    const priority = document.querySelector('input[name="priority"]:checked');
+    
+    if (!subject) {
+        showError('subject_error', 'Please enter a subject');
+        isValid = false;
+    } else if (subject.length < 5) {
+        showError('subject_error', 'Subject must be at least 5 characters');
+        isValid = false;
+    }
+    
+    if (!message) {
+        showError('message_error', 'Please enter a message');
+        isValid = false;
+    } else if (message.length < 20) {
+        showError('message_error', 'Message must be at least 20 characters');
+        isValid = false;
+    }
+    
+    if (!priority) {
+        showError('priority_error', 'Please select a priority level');
+        isValid = false;
+    }
+    
+    // If validation fails, go to the first step with an error
+    if (!isValid) {
+        if (!issueType) {
+            currentStep = 1;
+        } else {
+            currentStep = 2;
+        }
+        updateStepDisplay();
+    }
+    
+    return isValid;
+}
+
+function validateForm() {
+    return validateAllSteps();
+}
+
+function showError(elementId, message) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        element.textContent = message;
+        element.style.display = 'block';
+    }
+}
+
+function clearErrors() {
+    document.querySelectorAll('.error-feedback').forEach(element => {
+        element.textContent = '';
+        element.style.display = 'none';
+    });
+}
+
+function updateReviewSection() {
+    const issueType = document.getElementById('issue_type_input').value;
+    const subject = document.getElementById('subject').value;
+    const message = document.getElementById('message').value;
+    const priority = document.querySelector('input[name="priority"]:checked');
+    const phone = document.getElementById('phone_number').value;
+    
+    document.getElementById('review_issue_type').textContent = issueType.replace('_', ' ').toUpperCase();
+    document.getElementById('review_subject').textContent = subject;
+    document.getElementById('review_message').textContent = message;
+    document.getElementById('review_priority').textContent = priority ? priority.value.toUpperCase() : 'Not selected';
+    document.getElementById('review_phone').textContent = phone || 'Not provided';
+    document.getElementById('review_files').textContent = uploadedFiles.length > 0 ? `${uploadedFiles.length} file(s)` : 'No files';
+}
+
+// Auto-resize textarea
+document.getElementById('message').addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 300) + 'px';
+});
+</script>
+{% endblock %} 

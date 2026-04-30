@@ -1,0 +1,484 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Edit Payment - {{ payment.transaction_id }}{% endblock %}
+
+{% block description %}Edit your pending UPI payment details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .edit-counter {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+    
+    .file-preview {
+        max-width: 100%;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .current-file {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .smart-tip {
+        position: relative;
+        cursor: help;
+    }
+    
+    .smart-tip:hover::after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #333;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 12px;
+        white-space: nowrap;
+        z-index: 1000;
+    }
+    
+    .edit-history {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .edit-history-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .edit-history-item:last-child {
+        border-bottom: none;
+    }
+    
+    @media (max-width: 768px) {
+        .form-control {
+            font-size: 16px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            font-size: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Edit Header -->
+            <div class="edit-header text-center">
+                <h1 class="mb-3"><i class="fas fa-edit me-2"></i>Edit Payment</h1>
+                <p class="mb-3">Update your UPI payment details</p>
+                <div class="edit-counter">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Edits used: {{ edit_count }}/{{ max_edits }} | Remaining: {{ remaining_edits }}
+                </div>
+            </div>
+
+            <!-- Payment Details Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Payment Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>Transaction ID:</strong> {{ payment.transaction_id }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Amount:</strong> ₹{{ payment.amount|floatformat:2 }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Category:</strong> {{ category_name|default:"N/A" }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>Current Status:</strong> 
+                                <span class="badge bg-warning">{{ payment.get_status_display }}</span>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Created:</strong> {{ payment.created_at|date:"M j, Y, g:i a" }}
+                            </div>
+                            {% if payment.last_edited_at %}
+                            <div class="mb-3">
+                                <strong>Last Edited:</strong> {{ payment.last_edited_at|date:"M j, Y, g:i a" }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Payment Details -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-eye me-2"></i>Current Payment Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>UPI Transaction ID:</strong><br>
+                                <code class="bg-light p-2 rounded">{{ payment.upi_transaction_id|default:"Not provided" }}</code>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>Payment Screenshot:</strong><br>
+                                {% if payment.payment_screenshot %}
+                                    <div class="current-file">
+                                        <img src="{{ payment.payment_screenshot.url }}" alt="Current Screenshot" class="file-preview" style="max-height: 150px;">
+                                        <div class="mt-2">
+                                            <small class="text-muted">{{ payment.payment_screenshot.name|split:"/"|last }}</small>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">No screenshot uploaded</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Form -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Update Payment Details</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="payment-edit-form">
+                        {% csrf_token %}
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Note:</strong> You can update either the transaction ID, screenshot, or both. Leave fields unchanged if you don't want to update them.
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.upi_transaction_id.id_for_label }}" class="form-label">
+                                        <strong>UPI Transaction ID</strong>
+                                        <span class="smart-tip" data-tip="Leave unchanged if not updating the transaction ID">
+                                            <i class="fas fa-question-circle text-muted ms-1"></i>
+                                        </span>
+                                    </label>
+                                    {{ form.upi_transaction_id }}
+                                    {% if form.upi_transaction_id.errors %}
+                                        <div class="text-danger mt-1">
+                                            {% for error in form.upi_transaction_id.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    {% if form.upi_transaction_id.help_text %}
+                                        <div class="form-text">{{ form.upi_transaction_id.help_text }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.payment_screenshot.id_for_label }}" class="form-label">
+                                        <strong>Payment Screenshot</strong>
+                                        <span class="smart-tip" data-tip="Leave unchanged if not updating the screenshot">
+                                            <i class="fas fa-question-circle text-muted ms-1"></i>
+                                        </span>
+                                    </label>
+                                    {{ form.payment_screenshot }}
+                                    {% if form.payment_screenshot.errors %}
+                                        <div class="text-danger mt-1">
+                                            {% for error in form.payment_screenshot.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    {% if form.payment_screenshot.help_text %}
+                                        <div class="form-text">{{ form.payment_screenshot.help_text }}</div>
+                                    {% endif %}
+                                    
+                                    <!-- File Preview -->
+                                    <div id="file-preview" class="mt-3" style="display: none;">
+                                        <div class="card">
+                                            <div class="card-body p-2">
+                                                <img id="preview-image" class="file-preview" style="max-height: 200px;">
+                                                <div class="mt-2">
+                                                    <small class="text-muted" id="file-info"></small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Confirmation Checkbox -->
+                        {% if form.confirm_submission %}
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.confirm_submission }}
+                                <label class="form-check-label" for="{{ form.confirm_submission.id_for_label }}">
+                                    {{ form.confirm_submission.help_text }}
+                                </label>
+                            </div>
+                            {% if form.confirm_submission.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.confirm_submission.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Important:</strong> 
+                            <ul class="mb-0 mt-2">
+                                <li>Only update the fields that need correction</li>
+                                <li>Ensure the screenshot clearly shows transaction details</li>
+                                <li>You have {{ remaining_edits }} edit(s) remaining</li>
+                                <li>After {{ max_edits }} edits, you'll need to contact support for further changes</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'payments:payment_detail' payment.pk %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="fas fa-save me-2"></i>Update Payment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Edit History -->
+            {% if payment.audit_trail.exists %}
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Edit History</h5>
+                </div>
+                <div class="card-body">
+                    <div class="edit-history">
+                        {% for audit in payment.audit_trail.all|slice:":5" %}
+                        <div class="edit-history-item">
+                            <div>
+                                <strong>{{ audit.get_action_display }}</strong><br>
+                                <small class="text-muted">{{ audit.performed_at|date:"M j, Y, g:i a" }}</small>
+                                {% if audit.notes %}
+                                <br><small class="text-muted">{{ audit.notes }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="text-end">
+                                {% if audit.performed_by %}
+                                <small class="text-muted">{{ audit.performed_by.get_full_name }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Help Section -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-question-circle me-2"></i>Need Help?</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-phone me-2"></i>Contact Support</h6>
+                            <p class="mb-2">If you need assistance with payment updates:</p>
+                            <a href="{% url 'payments:contact_support' payment.pk %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-headset me-2"></i>Contact Support
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-file-alt me-2"></i>View Payment Details</h6>
+                            <p class="mb-2">Return to payment details page:</p>
+                            <a href="{% url 'payments:payment_detail' payment.pk %}" class="btn btn-outline-info btn-sm">
+                                <i class="fas fa-eye me-2"></i>View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const form = document.getElementById('payment-edit-form');
+    const transactionIdField = document.getElementById('{{ form.upi_transaction_id.id_for_label }}');
+    const screenshotField = document.getElementById('{{ form.payment_screenshot.id_for_label }}');
+    const filePreview = document.getElementById('file-preview');
+    const previewImage = document.getElementById('preview-image');
+    const fileInfo = document.getElementById('file-info');
+    
+    // File preview functionality
+    screenshotField.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            // Show file info
+            fileInfo.textContent = `File: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+            
+            // Preview image if it's an image file
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    filePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                filePreview.style.display = 'none';
+            }
+        } else {
+            filePreview.style.display = 'none';
+        }
+    });
+    
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        let hasChanges = false;
+        
+        // Check if at least one field has changes
+        const currentTransactionId = '{{ payment.upi_transaction_id|default:"" }}';
+        const newTransactionId = transactionIdField.value.trim();
+        
+        if (newTransactionId && newTransactionId !== currentTransactionId) {
+            hasChanges = true;
+            // Validate transaction ID format
+            if (!/^[A-Za-z0-9]{8,50}$/.test(newTransactionId)) {
+                showError(transactionIdField, 'Transaction ID should be 8-50 characters long');
+                isValid = false;
+            } else {
+                clearError(transactionIdField);
+            }
+        }
+        
+        if (screenshotField.files.length > 0) {
+            hasChanges = true;
+            const file = screenshotField.files[0];
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+            const maxSize = 5 * 1024 * 1024; // 5MB
+            
+            if (!allowedTypes.includes(file.type)) {
+                showError(screenshotField, 'Please upload only JPG, PNG, or PDF files');
+                isValid = false;
+            } else if (file.size > maxSize) {
+                showError(screenshotField, 'File size must be less than 5MB');
+                isValid = false;
+            } else {
+                clearError(screenshotField);
+            }
+        }
+        
+        // Validate confirmation checkbox
+        const confirmCheckbox = document.getElementById('{{ form.confirm_submission.id_for_label }}');
+        if (confirmCheckbox && !confirmCheckbox.checked) {
+            showError(confirmCheckbox, 'You must confirm the submission');
+            isValid = false;
+        } else if (confirmCheckbox) {
+            clearError(confirmCheckbox);
+        }
+        
+        if (!hasChanges) {
+            showError(form, 'Please make at least one change to update the payment');
+            isValid = false;
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+        } else {
+            // Show loading state
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Updating...';
+            submitBtn.disabled = true;
+        }
+    });
+    
+    function showError(field, message) {
+        clearError(field);
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'text-danger mt-1';
+        errorDiv.innerHTML = `<small>${message}</small>`;
+        field.parentNode.appendChild(errorDiv);
+        field.classList.add('is-invalid');
+    }
+    
+    function clearError(field) {
+        const errorDiv = field.parentNode.querySelector('.text-danger');
+        if (errorDiv) {
+            errorDiv.remove();
+        }
+        field.classList.remove('is-invalid');
+    }
+    
+    // Real-time transaction ID validation
+    transactionIdField.addEventListener('blur', function() {
+        const transactionId = this.value.trim();
+        if (transactionId && /^[A-Za-z0-9]{8,50}$/.test(transactionId)) {
+            // Check for duplicate transaction ID (exclude current payment)
+            fetch(`/payments/check-transaction-id/?transaction_id=${encodeURIComponent(transactionId)}&exclude_payment={{ payment.pk }}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.exists) {
+                        showError(this, 'This transaction ID has already been used');
+                    } else {
+                        clearError(this);
+                        this.classList.add('is-valid');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking transaction ID:', error);
+                });
+        }
+    });
+    
+    // Initialize tooltips
+    if (typeof bootstrap !== 'undefined') {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    }
+});
+</script>
+{% endblock %} 

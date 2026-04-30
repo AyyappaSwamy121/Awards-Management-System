@@ -1,0 +1,40 @@
+{% extends 'authentication/email/base_email_template.html' %}
+
+{% block email_title %}🎉 Nomination Accepted{% endblock %}
+
+{% block email_subtitle %}{{ award_name }} • CSC India Awards{% endblock %}
+
+{% block content %}
+<div class="greeting">
+    Dear {{ nominee_prefix }} {{ nominee_full_name }},<br>
+    <strong>Designation:</strong> {{ nominee_designation }}
+</div>
+
+<div class="message">
+    <p>Greetings from the Award Committee of <strong>Council for Skills and Competencies (CSC India)</strong>.</p>
+
+    <p>We are pleased to inform you that your nomination for the prestigious <strong>{{ award_name }}</strong>, proposed by <strong>{{ proposer_name }}</strong>, has been successfully accepted following a thorough evaluation by our Selection Committee.</p>
+
+    <div class="highlight-box">
+        <p><strong>Your remarkable achievements and contributions have been duly recognized, and your application will now proceed to the next phase of the award process.</strong></p>
+    </div>
+
+    <p>We appreciate the effort and dedication you demonstrated in preparing your nomination. Further details regarding the final evaluation, event schedule, or any next steps will be shared with you shortly.</p>
+
+    <p>Should we require any further information or clarification, our team will contact you directly.</p>
+
+    <p>Thank you once again for your valued participation. We extend our warm wishes and look forward to your continued involvement.</p>
+</div>
+
+<div class="highlight-box">
+    <h3>Contact Information</h3>
+    <p><strong>📧 Email:</strong> awards@cscindia.org.in</p>
+    <p><strong>🌐 Website:</strong> www.cscindia.org.in</p>
+    <p><strong>📞 Phone:</strong> +91 96665 00222</p>
+</div>
+
+<div class="message">
+    <p>Warm regards,<br>
+    <strong>Council for Skills and Competencies (CSC India)</strong></p>
+</div>
+{% endblock %} 

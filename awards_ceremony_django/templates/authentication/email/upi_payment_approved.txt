@@ -1,0 +1,43 @@
+Payment Approved - CSC India Awards
+===================================
+
+Dear {{ user.get_full_name|default:user.username }},
+
+🎉 Congratulations! Your UPI payment for the {{ category_name }} category has been successfully verified and approved. Your nomination is now active and will proceed to the next stage of the awards process.
+
+PAYMENT DETAILS:
+================
+Transaction ID: {{ payment.transaction_id }}
+UPI Transaction ID: {{ payment.upi_transaction_id|default:"Not provided" }}
+Amount: ₹{{ payment.amount|floatformat:2 }}
+Category: {{ category_name|default:"N/A" }}
+Status: ✅ Approved
+Approved: {{ payment.admin_decision_date|date:"M d, Y H:i" }}
+
+WHAT'S NEXT?
+============
+1. Nomination Review: Your nomination will now be reviewed by our expert panel of judges.
+2. Evaluation Process: The judging panel will evaluate your nomination based on the criteria for your category.
+3. Results Notification: You will be notified about the final results once the evaluation is complete.
+
+IMPORTANT INFORMATION:
+======================
+- Your nomination is now officially registered and under review
+- The evaluation process typically takes 2-3 weeks
+- You will receive updates on your nomination status via email
+- Keep your payment receipt and transaction details for your records
+
+VIEW YOUR DETAILS:
+==================
+Payment Details: {{ request.scheme }}://{{ request.get_host }}{% url 'payments:payment_detail' payment.pk %}
+View Nomination: {{ request.scheme }}://{{ request.get_host }}{% url 'nominations:nomination_detail' payment.nomination.pk %}
+
+If you have any questions about your nomination or the awards process, please don't hesitate to contact our support team.
+
+Best regards,
+CSC India Awards Team
+
+---
+© 2024 CSC India Awards. All rights reserved.
+This is an automated email. Please do not reply to this message.
+For support, contact: awards@cscindia.org.in 

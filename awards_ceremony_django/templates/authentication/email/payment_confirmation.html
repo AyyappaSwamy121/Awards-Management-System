@@ -1,0 +1,109 @@
+{% extends "authentication/email/base_email_template.html" %}
+
+{% block content %}
+<div class="greeting">
+    Dear {{ payment.user.get_full_name|default:payment.user.username }},
+</div>
+
+<div class="message">
+    <p>Thank you for your payment! We are pleased to confirm that your payment for the <strong>{{ payment.nomination.award_name }}</strong> has been successfully processed.</p>
+</div>
+
+<div class="success-box">
+    <p><strong>✅ Payment Status: Successfully Completed</strong></p>
+    <p>Your payment has been received and your nomination is now under review by our selection committee.</p>
+</div>
+
+<div class="highlight-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">💰 Payment Details</h3>
+    <div class="nomination-details">
+        <div class="detail-row">
+            <span class="detail-label">Transaction ID:</span>
+            <span class="detail-value">{{ payment.transaction_id }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Amount Paid:</span>
+            <span class="detail-value">₹{{ payment.amount }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Payment Method:</span>
+            <span class="detail-value">{{ payment.get_payment_method_display }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Payment Date:</span>
+            <span class="detail-value">{{ payment.payment_date|date:"F j, Y" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Status:</span>
+            <span class="detail-value">
+                {% if payment.status == 'completed' %}
+                    <span style="color: #28a745;">✅ Completed</span>
+                {% elif payment.status == 'pending' %}
+                    <span style="color: #ffc107;">⏳ Pending</span>
+                {% elif payment.status == 'failed' %}
+                    <span style="color: #dc3545;">❌ Failed</span>
+                {% else %}
+                    {{ payment.get_status_display }}
+                {% endif %}
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="highlight-box">
+    <h3 style="margin-top: 0; color: #1e3c72;">📋 Nomination Details</h3>
+    <div class="nomination-details">
+        <div class="detail-row">
+            <span class="detail-label">Award Category:</span>
+            <span class="detail-value">{{ payment.nomination.award_name }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Ceremony:</span>
+            <span class="detail-value">{{ payment.nomination.ceremony.name }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Application ID:</span>
+            <span class="detail-value">#{{ payment.nomination.id }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Nominee:</span>
+            <span class="detail-value">{{ payment.nomination.nominee.get_full_name|default:payment.nomination.nominee.username }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="info-box">
+    <h4 style="margin-top: 0;">📋 What Happens Next?</h4>
+    <ul style="margin: 10px 0; padding-left: 20px;">
+        <li>Your nomination will be reviewed by our expert selection committee</li>
+        <li>You will receive updates on the evaluation process</li>
+        <li>Shortlisted candidates will be notified for further rounds</li>
+        <li>Final winners will be announced at the ceremony</li>
+    </ul>
+</div>
+
+<div class="warning-box">
+    <p><strong>📞 Need Support?</strong></p>
+    <p>If you have any questions about your payment or nomination, please don't hesitate to contact our support team. We're here to help!</p>
+</div>
+
+<div class="message">
+    <p>Thank you for choosing CSC India Awards. We wish you the very best in your nomination!</p>
+    
+    <p>Best regards,<br>
+    <strong>The Award Committee</strong><br>
+    Council for Skills and Competencies (CSC India)</p>
+</div>
+
+<div style="text-align: center; margin: 30px 0;">
+    <a href="{{ site_url }}{% url 'nominations:nomination_detail' payment.nomination.id %}" class="button">
+        View My Nomination
+    </a>
+</div>
+
+<div style="text-align: center; margin: 20px 0;">
+    <a href="{{ site_url }}{% url 'payments:payment_receipt' payment.id %}" class="button" style="background: #6c757d;">
+        Download Receipt
+    </a>
+</div>
+{% endblock %} 

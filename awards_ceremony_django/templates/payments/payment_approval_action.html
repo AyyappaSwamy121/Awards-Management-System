@@ -1,0 +1,367 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ action|title }} Payment - {{ payment.transaction_id }}{% endblock %}
+
+{% block description %}Confirm {{ action }} for payment{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold mb-3">
+                    {% if action == 'approve' %}
+                        <i class="fas fa-check-circle text-success me-2"></i>Approve Payment
+                    {% else %}
+                        <i class="fas fa-times-circle text-danger me-2"></i>Reject Payment
+                    {% endif %}
+                </h1>
+                <p class="lead text-muted">Confirm your decision for payment {{ payment.transaction_id }}</p>
+            </div>
+
+            <!-- Payment Summary -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-{% if action == 'approve' %}success{% else %}danger{% endif %} text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Payment Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>Transaction ID:</strong> {{ payment.transaction_id }}
+                            </div>
+                            {% if payment.upi_transaction_id %}
+                            <div class="mb-3">
+                                <strong>UPI Transaction ID:</strong> {{ payment.upi_transaction_id }}
+                            </div>
+                            {% endif %}
+                            <div class="mb-3">
+                                <strong>Amount:</strong> <span class="text-success fs-5">₹{{ payment.amount|floatformat:2 }}</span>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Payment Method:</strong> 
+                                <span class="badge bg-{% if payment.payment_method == 'upi' %}primary{% elif payment.payment_method == 'stripe' %}success{% else %}secondary{% endif %}">
+                                    {{ payment.get_payment_method_display }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>User:</strong> {{ payment.user.get_full_name|default:payment.user.username }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Email:</strong> {{ payment.user.email }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Category:</strong> {{ payment.get_category_name|default:"N/A" }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Submitted:</strong> {{ payment.created_at|date:"M d, Y H:i" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Screenshot Preview -->
+            {% if payment.payment_screenshot %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-image me-2"></i>Payment Evidence</h5>
+                </div>
+                <div class="card-body text-center">
+                    {% if payment.payment_screenshot.name|lower|slice:"-4:" == '.pdf' %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-file-pdf me-2"></i>
+                            <strong>PDF Document Uploaded</strong>
+                        </div>
+                        <a href="{{ payment.payment_screenshot.url }}" target="_blank" class="btn btn-primary">
+                            <i class="fas fa-download me-2"></i>View PDF
+                        </a>
+                    {% else %}
+                        <img src="{{ payment.payment_screenshot.url }}" alt="Payment Screenshot" class="img-fluid rounded" style="max-width: 100%; max-height: 400px;">
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Related Information -->
+            {% if nomination %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Related Nomination</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <strong>Award Name:</strong> {{ nomination.award_name|default:"N/A" }}
+                            </div>
+                            <div class="mb-2">
+                                <strong>Category:</strong> {{ nomination.category.name }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <strong>Nominee:</strong> {{ nomination.nominee_full_name|default:nomination.nominee.get_full_name }}
+                            </div>
+                            <div class="mb-2">
+                                <strong>Current Status:</strong> 
+                                <span class="badge bg-{% if nomination.status == 'submitted' %}warning{% elif nomination.status == 'approved' %}success{% elif nomination.status == 'rejected' %}danger{% else %}secondary{% endif %}">
+                                    {{ nomination.get_status_display }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if ticket_purchase %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-ticket-alt me-2"></i>Related Ticket Purchase</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <strong>Ticket Type:</strong> {{ ticket_purchase.ticket.ticket_type }}
+                            </div>
+                            <div class="mb-2">
+                                <strong>Quantity:</strong> {{ ticket_purchase.quantity }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <strong>Event:</strong> {{ ticket_purchase.ticket.event.title }}
+                            </div>
+                            <div class="mb-2">
+                                <strong>Event Date:</strong> {{ ticket_purchase.ticket.event.date|date:"M d, Y" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Approval Guidelines -->
+            {% if approval_guidelines %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clipboard-check me-2"></i>Approval Guidelines
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-success">
+                                <i class="fas fa-check-circle me-2"></i>Approve if:
+                            </h6>
+                            <ul class="list-unstyled">
+                                {% for guideline in approval_guidelines.approve %}
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>{{ guideline }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-danger">
+                                <i class="fas fa-times-circle me-2"></i>Reject if:
+                            </h6>
+                            <ul class="list-unstyled">
+                                {% for guideline in approval_guidelines.reject %}
+                                <li class="mb-2">
+                                    <i class="fas fa-times text-danger me-2"></i>{{ guideline }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Confirmation -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-{% if action == 'approve' %}success{% else %}danger{% endif %} text-white">
+                    <h5 class="mb-0">
+                        {% if action == 'approve' %}
+                            <i class="fas fa-check-circle me-2"></i>Approve Payment
+                        {% else %}
+                            <i class="fas fa-times-circle me-2"></i>Reject Payment
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-{% if action == 'approve' %}success{% else %}danger{% endif %}">
+                        <h6 class="alert-heading">
+                            {% if action == 'approve' %}
+                                <i class="fas fa-check-circle me-2"></i>Confirm Approval
+                            {% else %}
+                                <i class="fas fa-times-circle me-2"></i>Confirm Rejection
+                            {% endif %}
+                        </h6>
+                        <p class="mb-0">
+                            {% if action == 'approve' %}
+                                Are you sure you want to approve this payment? This will:
+                                <ul class="mb-0 mt-2">
+                                    <li>Mark the payment as approved</li>
+                                    <li>Update the nomination status to paid (if applicable)</li>
+                                    <li>Send an approval email to the user</li>
+                                    <li>Allow the nomination to proceed to the next stage</li>
+                                    <li>Generate payment receipt</li>
+                                </ul>
+                            {% else %}
+                                Are you sure you want to reject this payment? This will:
+                                <ul class="mb-0 mt-2">
+                                    <li>Mark the payment as rejected</li>
+                                    <li>Send a rejection email to the user with your notes</li>
+                                    <li>Require the user to submit a new payment</li>
+                                    <li>Keep the nomination in pending status</li>
+                                </ul>
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <form method="post" id="approvalForm">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">
+                                <strong>Admin Notes {% if action == 'reject' %}(Required){% else %}(Optional){% endif %}:</strong>
+                            </label>
+                            <textarea class="form-control" id="notes" name="notes" rows="4" 
+                                placeholder="{% if action == 'approve' %}Add any notes about the approval...{% else %}Please provide a reason for rejection...{% endif %}"
+                                {% if action == 'reject' %}required{% endif %}></textarea>
+                            <div class="form-text">
+                                {% if action == 'approve' %}
+                                    These notes will be stored for internal reference and may be included in the approval email.
+                                {% else %}
+                                    These notes will be included in the rejection email to the user and are required for rejection.
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'payments:payment_approval_detail' payment.pk %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-{% if action == 'approve' %}success{% else %}danger{% endif %} btn-lg" id="submitBtn">
+                                {% if action == 'approve' %}
+                                    <i class="fas fa-check me-2"></i>Approve Payment
+                                {% else %}
+                                    <i class="fas fa-times me-2"></i>Reject Payment
+                                {% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-question-circle me-2"></i>Need Help?</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-eye me-2"></i>Review Payment</h6>
+                            <p class="mb-2">Take another look at the payment details:</p>
+                            <a href="{% url 'payments:payment_approval_detail' payment.pk %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye me-2"></i>View Details
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-list me-2"></i>All Payments</h6>
+                            <p class="mb-2">Return to the payment approval list:</p>
+                            <a href="{% url 'payments:payment_approval' %}" class="btn btn-outline-info btn-sm">
+                                <i class="fas fa-list me-2"></i>Payment List
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-chart-bar me-2"></i>Analytics</h6>
+                            <p class="mb-2">View payment analytics and trends:</p>
+                            <a href="{% url 'payments:analytics' %}" class="btn btn-outline-success btn-sm">
+                                <i class="fas fa-chart-bar me-2"></i>Analytics
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('approvalForm');
+    const submitButton = document.getElementById('submitBtn');
+    const notesField = document.getElementById('notes');
+    
+    // For rejection, make notes required
+    {% if action == 'reject' %}
+    form.addEventListener('submit', function(e) {
+        const notes = notesField.value.trim();
+        if (!notes) {
+            e.preventDefault();
+            alert('Please provide a reason for rejection.');
+            notesField.focus();
+            return false;
+        }
+        
+        // Confirm rejection
+        if (!confirm('Are you sure you want to reject this payment? This action cannot be undone and will require the user to submit a new payment.')) {
+            e.preventDefault();
+            return false;
+        }
+    });
+    {% else %}
+    // For approval, confirm action
+    form.addEventListener('submit', function(e) {
+        if (!confirm('Are you sure you want to approve this payment? This will mark the payment as approved and send a confirmation email to the user.')) {
+            e.preventDefault();
+            return false;
+        }
+    });
+    {% endif %}
+    
+    // Disable submit button on form submission to prevent double-click
+    form.addEventListener('submit', function() {
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+    });
+    
+    // Character counter for notes
+    notesField.addEventListener('input', function() {
+        const maxLength = 500;
+        const currentLength = this.value.length;
+        const remaining = maxLength - currentLength;
+        
+        // Update character count display
+        let counter = document.getElementById('charCounter');
+        if (!counter) {
+            counter = document.createElement('div');
+            counter.id = 'charCounter';
+            counter.className = 'form-text';
+            this.parentNode.appendChild(counter);
+        }
+        
+        counter.textContent = `${currentLength}/${maxLength} characters`;
+        
+        if (remaining < 50) {
+            counter.className = 'form-text text-warning';
+        } else if (remaining < 0) {
+            counter.className = 'form-text text-danger';
+        } else {
+            counter.className = 'form-text';
+        }
+    });
+});
+</script>
+{% endblock %} 

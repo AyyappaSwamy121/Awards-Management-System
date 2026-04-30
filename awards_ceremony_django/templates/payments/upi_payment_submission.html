@@ -1,0 +1,696 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}UPI Payment - {{ payment.transaction_id }}{% endblock %}
+
+{% block description %}Complete your UPI payment for {{ payment.get_description }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .deadline-warning {
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
+    }
+    
+    .file-preview {
+        max-width: 100%;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .qr-code-container {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .qr-code-container img {
+        transition: transform 0.3s ease;
+    }
+    
+    .qr-code-container:hover img {
+        transform: scale(1.05);
+    }
+    
+    .mobile-optimized {
+        touch-action: manipulation;
+    }
+    
+    .smart-tip {
+        position: relative;
+        cursor: help;
+    }
+    
+    .smart-tip:hover::after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #333;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 12px;
+        white-space: nowrap;
+        z-index: 1000;
+    }
+    
+    .edit-info {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .deadline-status {
+        padding: 10px 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+    }
+    
+    .deadline-status.normal {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    
+    .deadline-status.approaching {
+        background-color: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+    }
+    
+    .deadline-status.passed {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    
+    .captcha-container {
+        margin: 20px 0;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+    }
+    
+    @media (max-width: 768px) {
+        .qr-code-container img {
+            max-width: 250px;
+        }
+        
+        .form-control {
+            font-size: 16px; /* Prevents zoom on iOS */
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            font-size: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold mb-3">UPI Payment</h1>
+                <p class="lead text-muted">Complete your payment using any UPI app</p>
+            </div>
+
+            <!-- Smart Features - Deadline Warning -->
+            {% if deadline_status != 'normal' %}
+            <div class="deadline-status {{ deadline_status }} deadline-warning">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-clock me-3 fs-4"></i>
+                    <div>
+                        {% if deadline_status == 'approaching' %}
+                            <strong>⚠️ Payment Deadline Approaching!</strong><br>
+                            Your payment deadline is within 24 hours. Please complete your payment soon.
+                        {% elif deadline_status == 'passed' %}
+                            <strong>🚨 Payment Deadline Passed!</strong><br>
+                            Your payment deadline has passed. Please contact support if you need assistance.
+                        {% endif %}
+                        {% if payment.payment_deadline %}
+                            <small>Deadline: {{ payment.payment_deadline|date:"F j, Y, g:i a" }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Edit Information -->
+            {% if payment.status == 'pending' and payment.upi_transaction_id %}
+            <div class="edit-info">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="mb-1"><i class="fas fa-edit me-2"></i>Editing Payment</h6>
+                        <p class="mb-0">You can update your payment details. Edits used: {{ edit_count }}/{{ max_edits }}</p>
+                    </div>
+                    <div class="text-end">
+                        <small>Remaining edits: {{ max_edits|add:"-1"|add:"-"|add:edit_count }}</small>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Payment Details Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Payment Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>Transaction ID:</strong> {{ payment.transaction_id }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Amount:</strong> ₹{{ payment.amount|floatformat:2 }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Description:</strong> {{ payment.get_description }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>Category:</strong> {{ category_name|default:"N/A" }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Payment Method:</strong> UPI
+                            </div>
+                            <div class="mb-3">
+                                <strong>Status:</strong> 
+                                <span class="badge bg-warning">{{ payment.get_status_display }}</span>
+                            </div>
+                            {% if payment.payment_deadline %}
+                            <div class="mb-3">
+                                <strong>Deadline:</strong> 
+                                <span class="{% if deadline_passed %}text-danger{% elif deadline_approaching %}text-warning{% else %}text-success{% endif %}">
+                                    {{ payment.payment_deadline|date:"M j, Y" }}
+                                </span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Code and Instructions -->
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="fas fa-qrcode me-2"></i>Scan QR Code</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="qr-code-container mb-3">
+                                <img src="{% static 'images/qrcode.jpg' %}" alt="UPI QR Code" class="img-fluid mobile-optimized" style="max-width: 300px;">
+                            </div>
+                            <div class="alert alert-info">
+                                <i class="fas fa-mobile-alt me-2"></i>
+                                <strong>Scan with any UPI app:</strong><br>
+                                PhonePe, Google Pay, Paytm, BHIM, etc.
+                            </div>
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>Important:</strong> Enter the exact amount: <strong>₹{{ payment.amount|floatformat:2 }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0"><i class="fas fa-list-ol me-2"></i>Payment Instructions</h5>
+                        </div>
+                        <div class="card-body">
+                            <ol class="mb-0">
+                                <li class="mb-2">Open any UPI app on your phone</li>
+                                <li class="mb-2">Scan the QR code shown on the left</li>
+                                <li class="mb-2">Enter the amount: <strong>₹{{ payment.amount|floatformat:2 }}</strong></li>
+                                <li class="mb-2">Complete the payment</li>
+                                <li class="mb-2">Note down the transaction ID</li>
+                                <li class="mb-2">Take a screenshot of the payment confirmation</li>
+                                <li class="mb-2">Fill the form below and submit</li>
+                            </ol>
+                            
+                            <div class="alert alert-warning mt-3">
+                                <i class="fas fa-clock me-2"></i>
+                                <strong>Processing Time:</strong> Payment will be verified within 24-48 hours.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Submission Form -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-upload me-2"></i>Submit Payment Details</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="upi-payment-form">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.upi_transaction_id.id_for_label }}" class="form-label">
+                                        <strong>UPI Transaction ID *</strong>
+                                        <span class="smart-tip" data-tip="Enter the transaction ID from your UPI payment app (8-50 characters)">
+                                            <i class="fas fa-question-circle text-muted ms-1"></i>
+                                        </span>
+                                    </label>
+                                    {{ form.upi_transaction_id }}
+                                    {% if form.upi_transaction_id.errors %}
+                                        <div class="text-danger mt-1">
+                                            {% for error in form.upi_transaction_id.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    {% if form.upi_transaction_id.help_text %}
+                                        <div class="form-text">{{ form.upi_transaction_id.help_text }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.payment_screenshot.id_for_label }}" class="form-label">
+                                        <strong>Payment Screenshot *</strong>
+                                        <span class="smart-tip" data-tip="Upload a clear screenshot showing transaction details">
+                                            <i class="fas fa-question-circle text-muted ms-1"></i>
+                                        </span>
+                                    </label>
+                                    {{ form.payment_screenshot }}
+                                    {% if form.payment_screenshot.errors %}
+                                        <div class="text-danger mt-1">
+                                            {% for error in form.payment_screenshot.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    {% if form.payment_screenshot.help_text %}
+                                        <div class="form-text">{{ form.payment_screenshot.help_text }}</div>
+                                    {% endif %}
+                                    
+                                    <!-- File Preview -->
+                                    <div id="file-preview" class="mt-3" style="display: none;">
+                                        <div class="card">
+                                            <div class="card-body p-2">
+                                                <img id="preview-image" class="file-preview" style="max-height: 200px;">
+                                                <div class="mt-2">
+                                                    <small class="text-muted" id="file-info"></small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                                                 <!-- CAPTCHA Section -->
+                         {% comment %}
+                         {% if form.captcha_token %}
+                         <div class="captcha-container">
+                             <div class="g-recaptcha" data-sitekey="YOUR_RECAPTCHA_SITE_KEY"></div>
+                             {{ form.captcha_token }}
+                         </div>
+                         {% endif %}
+                         {% endcomment %}
+                        
+                        <!-- Confirmation Checkbox -->
+                        {% if form.confirm_submission %}
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.confirm_submission }}
+                                <label class="form-check-label" for="{{ form.confirm_submission.id_for_label }}">
+                                    {{ form.confirm_submission.help_text }}
+                                </label>
+                            </div>
+                            {% if form.confirm_submission.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.confirm_submission.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Important:</strong> Please ensure the screenshot clearly shows:
+                            <ul class="mb-0 mt-2">
+                                <li>Transaction ID</li>
+                                <li>Payment amount (₹{{ payment.amount|floatformat:2 }})</li>
+                                <li>Payment status (Success/Completed)</li>
+                                <li>Date and time of transaction</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'payments:payment_detail' payment.pk %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-2"></i>Back
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg mobile-optimized">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Payment Details
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-question-circle me-2"></i>Need Help?</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-phone me-2"></i>Contact Support</h6>
+                            <p class="mb-2">If you face any issues with payment:</p>
+                            <a href="{% url 'payments:contact_support' payment.pk %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-headset me-2"></i>Contact Support
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-file-alt me-2"></i>Payment History</h6>
+                            <p class="mb-2">View all your payment submissions:</p>
+                            <a href="{% url 'payments:my_payments' %}" class="btn btn-outline-info btn-sm">
+                                <i class="fas fa-history me-2"></i>My Payments
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    let duplicateCheckTimeout;
+    const transactionIdField = $('#{{ form.upi_transaction_id.id_for_label }}');
+    const submitButton = $('button[type="submit"]');
+    const form = $('#upi-payment-form');
+    
+    // Real-time duplicate transaction ID detection
+    transactionIdField.on('input', function() {
+        const transactionId = $(this).val().trim();
+        
+        // Clear previous timeout
+        clearTimeout(duplicateCheckTimeout);
+        
+        // Remove previous status indicators
+        $('.transaction-id-status').remove();
+        
+        if (transactionId.length >= 8) {
+            // Add loading indicator
+            $(this).after('<div class="transaction-id-status mt-2"><div class="spinner-border spinner-border-sm text-primary" role="status"><span class="visually-hidden">Checking...</span></div> <small class="text-muted">Checking transaction ID...</small></div>');
+            
+            // Debounce the check to avoid too many requests
+            duplicateCheckTimeout = setTimeout(function() {
+                checkTransactionId(transactionId);
+            }, 500);
+        }
+    });
+    
+    function checkTransactionId(transactionId) {
+        $.ajax({
+            url: '{% url "payments:check_transaction_id" %}',
+            method: 'GET',
+            data: { transaction_id: transactionId },
+            success: function(response) {
+                $('.transaction-id-status').remove();
+                
+                if (response.status === 'duplicate') {
+                    // Show duplicate warning
+                    transactionIdField.after(`
+                        <div class="transaction-id-status mt-2">
+                            <div class="alert alert-danger border-danger">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <div>
+                                        <strong>⚠️ Duplicate Transaction ID Detected</strong>
+                                        <p class="mb-1">This Transaction ID has already been used for a payment submission and is currently under review.</p>
+                                        <small class="text-muted">
+                                            <strong>Existing Payment:</strong> ID ${response.details.existing_payment_id} | 
+                                            User: ${response.details.existing_user} | 
+                                            Status: ${response.details.existing_status} | 
+                                            Date: ${response.details.existing_date}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        <strong>Important:</strong> You cannot resubmit the same ID again. If you believe this is an error, please contact our support team.
+                                    </small>
+                                </div>
+                                <div class="mt-2">
+                                    <small class="text-info">
+                                        <i class="fas fa-bell me-1"></i>
+                                        <strong>Alert:</strong> An alert has been sent to your registered email.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                    
+                    // Disable submit button
+                    submitButton.prop('disabled', true).addClass('btn-secondary').removeClass('btn-success');
+                    submitButton.html('<i class="fas fa-ban me-2"></i>Duplicate Transaction ID - Cannot Submit');
+                    
+                    // Add visual feedback to the field
+                    transactionIdField.addClass('is-invalid border-danger');
+                    
+                } else if (response.status === 'available') {
+                    // Show success indicator
+                    transactionIdField.after(`
+                        <div class="transaction-id-status mt-2">
+                            <div class="alert alert-success border-success">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    <div>
+                                        <strong>✅ Transaction ID Available</strong>
+                                        <p class="mb-0">This transaction ID is available for submission.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                    
+                    // Enable submit button
+                    submitButton.prop('disabled', false).removeClass('btn-secondary').addClass('btn-success');
+                    submitButton.html('<i class="fas fa-paper-plane me-2"></i>Submit Payment Details');
+                    
+                    // Remove error styling
+                    transactionIdField.removeClass('is-invalid border-danger').addClass('is-valid border-success');
+                    
+                } else if (response.status === 'error') {
+                    // Show error message
+                    transactionIdField.after(`
+                        <div class="transaction-id-status mt-2">
+                            <div class="alert alert-warning border-warning">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                    <div>
+                                        <strong>⚠️ Validation Error</strong>
+                                        <p class="mb-0">${response.error}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                    
+                    // Keep submit button enabled but with warning
+                    submitButton.prop('disabled', false).removeClass('btn-secondary').addClass('btn-warning');
+                    submitButton.html('<i class="fas fa-exclamation-triangle me-2"></i>Submit Payment Details (Check Format)');
+                }
+            },
+            error: function() {
+                $('.transaction-id-status').remove();
+                transactionIdField.after(`
+                    <div class="transaction-id-status mt-2">
+                        <div class="alert alert-warning border-warning">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                                <div>
+                                    <strong>⚠️ Connection Error</strong>
+                                    <p class="mb-0">Unable to verify transaction ID. Please try again.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `);
+            }
+        });
+    }
+    
+    // Form submission prevention for duplicate IDs
+    form.on('submit', function(e) {
+        const transactionId = transactionIdField.val().trim();
+        
+        // Check if there's a duplicate warning
+        if ($('.alert-danger').length > 0) {
+            e.preventDefault();
+            
+            // Show modal with detailed information
+            showDuplicateWarningModal(transactionId);
+            return false;
+        }
+    });
+    
+    function showDuplicateWarningModal(transactionId) {
+        const modal = $(`
+            <div class="modal fade" id="duplicateWarningModal" tabindex="-1" aria-labelledby="duplicateWarningModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header bg-danger text-white">
+                            <h5 class="modal-title" id="duplicateWarningModalLabel">
+                                <i class="fas fa-exclamation-triangle me-2"></i>Duplicate Transaction ID Detected
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="alert alert-danger">
+                                <h6><strong>Transaction ID: ${transactionId}</strong></h6>
+                                <p>This Transaction ID has already been used for a payment submission and is currently under review.</p>
+                            </div>
+                            
+                            <h6>Why This Happened:</h6>
+                            <p>To prevent fraudulent activities or accidental errors, the system strictly prohibits submission of duplicate transaction IDs. If a user attempts to use a Transaction ID that has already been submitted, the payment will be automatically rejected.</p>
+                            
+                            <h6>What You Should Do:</h6>
+                            <ol>
+                                <li><strong>Check Your Payment App:</strong> Verify that you are using the correct transaction ID from your UPI payment app</li>
+                                <li><strong>Look for Recent Transactions:</strong> Check your payment app's transaction history for the most recent payment</li>
+                                <li><strong>Use the Correct ID:</strong> Copy the exact transaction ID from your payment confirmation</li>
+                                <li><strong>Try Again:</strong> Submit your payment details with the correct transaction ID</li>
+                            </ol>
+                            
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-info-circle me-2"></i>Important Notes:</h6>
+                                <ul class="mb-0">
+                                    <li>Each transaction ID can only be used once in our system</li>
+                                    <li>If you made multiple payments, use the transaction ID from the most recent one</li>
+                                    <li>Transaction IDs are case-sensitive and must be entered exactly as shown</li>
+                                    <li>You cannot resubmit the same ID again</li>
+                                    <li>An alert has been sent to your registered email</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                <i class="fas fa-times me-2"></i>Close
+                            </button>
+                            <a href="{% url 'payments:contact_support' payment.pk %}" class="btn btn-primary">
+                                <i class="fas fa-headset me-2"></i>Contact Support
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `);
+        
+        $('body').append(modal);
+        modal.modal('show');
+        
+        // Remove modal from DOM after it's hidden
+        modal.on('hidden.bs.modal', function() {
+            modal.remove();
+        });
+    }
+    
+    // File preview functionality
+    $('#{{ form.payment_screenshot.id_for_label }}').on('change', function() {
+        const file = this.files[0];
+        const preview = $('#file-preview');
+        const previewImage = $('#preview-image');
+        const fileInfo = $('#file-info');
+        
+        if (file) {
+            // Show file info
+            fileInfo.text(`${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`);
+            
+            // Show preview for images
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.attr('src', e.target.result);
+                    preview.show();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.hide();
+            }
+        } else {
+            preview.hide();
+        }
+    });
+    
+    // Enhanced form validation
+    form.on('submit', function(e) {
+        const transactionId = transactionIdField.val().trim();
+        const screenshot = $('#{{ form.payment_screenshot.id_for_label }}')[0].files[0];
+        
+        // Basic validation
+        if (!transactionId) {
+            e.preventDefault();
+            showAlert('Please enter a transaction ID.', 'danger');
+            return false;
+        }
+        
+        if (!screenshot) {
+            e.preventDefault();
+            showAlert('Please upload a payment screenshot.', 'danger');
+            return false;
+        }
+        
+        // Check for duplicate warning
+        if ($('.alert-danger').length > 0) {
+            e.preventDefault();
+            showAlert('Please use a different transaction ID.', 'danger');
+            return false;
+        }
+    });
+    
+    function showAlert(message, type) {
+        const alert = $(`
+            <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        `);
+        
+        form.prepend(alert);
+        
+        // Auto-dismiss after 5 seconds
+        setTimeout(function() {
+            alert.alert('close');
+        }, 5000);
+    }
+});
+</script>
+{% endblock %}
+
+ <!-- reCAPTCHA Script -->
+ {% comment %}
+ {% if form.captcha_token %}
+ <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+ {% endif %}
+ {% endcomment %}
+{% endblock %} 

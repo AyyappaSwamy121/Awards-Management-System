@@ -1,0 +1,52 @@
+Payment Rejected - CSC India Awards
+===================================
+
+Dear {{ user.get_full_name|default:user.username }},
+
+⚠️ Payment Verification Failed
+
+We regret to inform you that your UPI payment for the {{ category_name }} category could not be verified and has been rejected. Please review the details below and submit a new payment.
+
+PAYMENT DETAILS:
+================
+Transaction ID: {{ payment.transaction_id }}
+UPI Transaction ID: {{ payment.upi_transaction_id|default:"Not provided" }}
+Amount: ₹{{ payment.amount|floatformat:2 }}
+Category: {{ category_name|default:"N/A" }}
+Status: ❌ Rejected
+Rejected: {{ payment.admin_decision_date|date:"M d, Y H:i" }}
+
+{% if notes %}
+REASON FOR REJECTION:
+====================
+{{ notes }}
+{% endif %}
+
+WHAT YOU NEED TO DO:
+====================
+1. Review the Issue: Please check the reason for rejection provided above and ensure all details are correct.
+2. Prepare New Payment: Make sure you have the correct transaction ID and a clear screenshot of the payment confirmation.
+3. Submit New Payment: Use the link below to submit a new payment with the correct details.
+
+COMMON ISSUES TO CHECK:
+=======================
+- Ensure the UPI transaction ID is correct and matches your payment app
+- Verify that the payment amount matches exactly (₹{{ payment.amount|floatformat:2 }})
+- Make sure the screenshot clearly shows the payment confirmation
+- Check that the payment was made to the correct UPI ID
+- Ensure the screenshot is not blurry or incomplete
+
+TAKE ACTION:
+============
+Submit New Payment: {{ request.scheme }}://{{ request.get_host }}{% url 'payments:create_payment' payment.payment_type payment.nomination.pk %}
+Contact Support: {{ request.scheme }}://{{ request.get_host }}{% url 'payments:contact_support' payment.pk %}
+
+If you believe this rejection was made in error or need assistance, please contact our support team immediately.
+
+Best regards,
+CSC India Awards Team
+
+---
+© 2024 CSC India Awards. All rights reserved.
+This is an automated email. Please do not reply to this message.
+For support, contact: awards@cscindia.org.in 

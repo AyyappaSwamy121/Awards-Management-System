@@ -1,0 +1,13 @@
+Django
+djangorestframework
+django-cors-headers
+pillow
+reportlab
+weasyprint
+celery
+redis
+stripe
+python-dotenv
+qrcode[pil]
+
+

@@ -1,0 +1,285 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Moderator Dashboard - Awards Ceremony{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Moderator Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-warning text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-2">
+                                <i class="fas fa-shield-alt me-2"></i>
+                                Moderator Dashboard
+                            </h2>
+                            <p class="mb-0">Welcome, {{ user.get_full_name|default:user.username }}! Review and moderate nominations.</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex align-items-center justify-content-end">
+                                <div class="me-3">
+                                    <small class="d-block">Pending Reviews</small>
+                                    <strong class="text-warning">{{ total_pending }}</strong>
+                                </div>
+                                <i class="fas fa-eye fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Moderation Statistics -->
+    <div class="row mb-4">
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending Reviews</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_pending }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-eye fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Approved</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ approved_nominations.count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Rejected</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ rejected_nominations.count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-times-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Moderator Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tasks me-2"></i>Moderation Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'nominations:nomination_list' %}" class="btn btn-warning w-100">
+                                <i class="fas fa-eye me-2"></i>Review Nominations
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'ceremonies:ceremony_list' %}" class="btn btn-info w-100">
+                                <i class="fas fa-calendar me-2"></i>View Ceremonies
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'authentication:profile' %}" class="btn btn-primary w-100">
+                                <i class="fas fa-user me-2"></i>My Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Nominations -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="fas fa-clock me-2"></i>Pending Nominations ({{ total_pending }})
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if pending_nominations %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Nominee</th>
+                                        <th>Category</th>
+                                        <th>Nominator</th>
+                                        <th>Submitted</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for nomination in pending_nominations %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ nomination.nominee_full_name }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ nomination.nominee_email }}</small>
+                                        </td>
+                                        <td>{{ nomination.award_name }}</td>
+                                        <td>{{ nomination.nominator_full_name }}</td>
+                                        <td>{{ nomination.created_at|date:"M d, Y H:i" }}</td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'nominations:nomination_detail' nomination.pk %}" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-eye me-1"></i>Review
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-success" onclick="approveNomination({{ nomination.pk }})">
+                                                    <i class="fas fa-check me-1"></i>Approve
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-danger" onclick="rejectNomination({{ nomination.pk }})">
+                                                    <i class="fas fa-times me-1"></i>Reject
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <h5 class="text-success">All Caught Up!</h5>
+                            <p class="text-muted">No pending nominations to review.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row mt-4">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="fas fa-check-circle me-2"></i>Recently Approved
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if approved_nominations %}
+                        <div class="list-group list-group-flush">
+                            {% for nomination in approved_nominations %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ nomination.nominee_full_name }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ nomination.award_name }}</small>
+                                </div>
+                                <small class="text-success">{{ nomination.updated_at|date:"M d" }}</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No recently approved nominations.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-danger">
+                        <i class="fas fa-times-circle me-2"></i>Recently Rejected
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if rejected_nominations %}
+                        <div class="list-group list-group-flush">
+                            {% for nomination in rejected_nominations %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ nomination.nominee_full_name }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ nomination.award_name }}</small>
+                                </div>
+                                <small class="text-danger">{{ nomination.updated_at|date:"M d" }}</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No recently rejected nominations.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #f6c23e 0%, #e74a3b 100%);
+}
+
+.border-left-warning {
+    border-left: 4px solid #f6c23e !important;
+}
+
+.border-left-success {
+    border-left: 4px solid #1cc88a !important;
+}
+
+.border-left-danger {
+    border-left: 4px solid #e74a3b !important;
+}
+
+.text-gray-800 {
+    color: #5a5c69 !important;
+}
+
+.text-gray-300 {
+    color: #dddfeb !important;
+}
+
+.font-weight-bold {
+    font-weight: 700 !important;
+}
+</style>
+
+<script>
+function approveNomination(nominationId) {
+    if (confirm('Are you sure you want to approve this nomination?')) {
+        // Add AJAX call to approve nomination
+        console.log('Approving nomination:', nominationId);
+    }
+}
+
+function rejectNomination(nominationId) {
+    if (confirm('Are you sure you want to reject this nomination?')) {
+        // Add AJAX call to reject nomination
+        console.log('Rejecting nomination:', nominationId);
+    }
+}
+</script>
+{% endblock %} 

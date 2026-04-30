@@ -1,0 +1,42 @@
+UPI Payment Submitted - CSC India Awards
+==========================================
+
+Dear {{ user.get_full_name|default:user.username }},
+
+We have successfully received your UPI payment submission for the {{ category_name }} category. Your payment is now under review and will be verified within 24-48 hours.
+
+PAYMENT DETAILS:
+================
+Transaction ID: {{ payment.transaction_id }}
+UPI Transaction ID: {{ payment.upi_transaction_id|default:"Not provided" }}
+Amount: ₹{{ payment.amount|floatformat:2 }}
+Category: {{ category_name|default:"N/A" }}
+Status: Pending Review
+Submitted: {{ payment.created_at|date:"M d, Y H:i" }}
+
+WHAT HAPPENS NEXT?
+================== 
+1. Payment Review: Our team will verify your payment details and screenshot within 24-48 hours.
+2. Email Notification: You will receive an email confirmation once your payment is approved or if any issues are found.
+3. Nomination Processing: Once approved, your nomination will proceed to the next stage of the awards process.
+
+IMPORTANT NOTES:
+================
+- Please keep your payment screenshot and transaction ID for reference
+- If your payment is rejected, you will be notified with the reason and can submit a new payment
+- Processing time may vary during peak periods
+
+VIEW YOUR PAYMENT:
+==================
+Payment Details: {{ request.scheme }}://{{ request.get_host }}{% url 'payments:payment_detail' payment.pk %}
+My Payments: {{ request.scheme }}://{{ request.get_host }}{% url 'payments:my_payments' %}
+
+If you have any questions about your payment or need assistance, please don't hesitate to contact our support team.
+
+Best regards,
+CSC India Awards Team
+
+---
+© 2024 CSC India Awards. All rights reserved.
+This is an automated email. Please do not reply to this message.
+For support, contact: awards@cscindia.org.in 

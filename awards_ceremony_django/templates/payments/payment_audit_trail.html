@@ -1,0 +1,470 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Payment Audit Trail - {{ payment.transaction_id }}{% endblock %}
+
+{% block description %}Complete audit trail for payment transaction {{ payment.transaction_id }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .audit-header {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        color: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .audit-summary {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .audit-timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    
+    .audit-timeline::before {
+        content: '';
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #e9ecef;
+    }
+    
+    .audit-item {
+        position: relative;
+        margin-bottom: 25px;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-left: 4px solid #007bff;
+    }
+    
+    .audit-item::before {
+        content: '';
+        position: absolute;
+        left: -22px;
+        top: 25px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #007bff;
+        border: 3px solid white;
+        box-shadow: 0 0 0 2px #007bff;
+    }
+    
+    .audit-item.submitted {
+        border-left-color: #28a745;
+    }
+    
+    .audit-item.submitted::before {
+        background: #28a745;
+        box-shadow: 0 0 0 2px #28a745;
+    }
+    
+    .audit-item.edited {
+        border-left-color: #ffc107;
+    }
+    
+    .audit-item.edited::before {
+        background: #ffc107;
+        box-shadow: 0 0 0 2px #ffc107;
+    }
+    
+    .audit-item.approved {
+        border-left-color: #28a745;
+    }
+    
+    .audit-item.approved::before {
+        background: #28a745;
+        box-shadow: 0 0 0 2px #28a745;
+    }
+    
+    .audit-item.rejected {
+        border-left-color: #dc3545;
+    }
+    
+    .audit-item.rejected::before {
+        background: #dc3545;
+        box-shadow: 0 0 0 2px #dc3545;
+    }
+    
+    .audit-item.reminder_sent {
+        border-left-color: #17a2b8;
+    }
+    
+    .audit-item.reminder_sent::before {
+        background: #17a2b8;
+        box-shadow: 0 0 0 2px #17a2b8;
+    }
+    
+    .audit-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+    }
+    
+    .audit-action {
+        font-weight: bold;
+        color: #495057;
+    }
+    
+    .audit-time {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+    
+    .audit-user {
+        font-size: 0.9rem;
+        color: #007bff;
+        font-weight: 500;
+    }
+    
+    .audit-details {
+        background: #f8f9fa;
+        border-radius: 6px;
+        padding: 15px;
+        margin-top: 10px;
+    }
+    
+    .audit-notes {
+        margin-top: 10px;
+        padding: 10px;
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 6px;
+        color: #856404;
+    }
+    
+    .security-info {
+        background: #e2e3e5;
+        border-radius: 6px;
+        padding: 10px;
+        margin-top: 10px;
+        font-size: 0.85rem;
+    }
+    
+    .stats-card {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    
+    .stats-number {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #007bff;
+    }
+    
+    .stats-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    
+    .action-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        color: white;
+        font-size: 1.2rem;
+    }
+    
+    .action-icon.submitted { background: #28a745; }
+    .action-icon.edited { background: #ffc107; }
+    .action-icon.approved { background: #28a745; }
+    .action-icon.rejected { background: #dc3545; }
+    .action-icon.reminder_sent { background: #17a2b8; }
+    .action-icon.created { background: #6c757d; }
+    
+    @media (max-width: 768px) {
+        .audit-meta {
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .audit-timeline {
+            padding-left: 20px;
+        }
+        
+        .audit-item::before {
+            left: -16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Audit Header -->
+            <div class="audit-header text-center">
+                <h1 class="mb-3"><i class="fas fa-shield-alt me-2"></i>Payment Audit Trail</h1>
+                <p class="mb-0">Complete security and activity log for transaction {{ payment.transaction_id }}</p>
+            </div>
+
+            <!-- Payment Information -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Payment Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>Transaction ID:</strong> {{ payment.transaction_id }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Amount:</strong> ₹{{ payment.amount|floatformat:2 }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Payment Method:</strong> {{ payment.get_payment_method_display }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>Status:</strong> 
+                                <span class="badge bg-{{ payment.status|yesno:'success,warning,danger' }}">{{ payment.get_status_display }}</span>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Created:</strong> {{ payment.created_at|date:"M j, Y, g:i a" }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>User:</strong> {{ payment.user.get_full_name|default:payment.user.username }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Summary -->
+            <div class="audit-summary">
+                <h5 class="mb-3"><i class="fas fa-chart-bar me-2"></i>Audit Summary</h5>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number">{{ audit_summary.total_actions }}</div>
+                            <div class="stats-label">Total Actions</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number">{{ audit_summary.submissions }}</div>
+                            <div class="stats-label">Submissions</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number">{{ audit_summary.edits }}</div>
+                            <div class="stats-label">Edits</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number">{{ audit_summary.reminders }}</div>
+                            <div class="stats-label">Reminders</div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if audit_summary.first_action or audit_summary.last_action %}
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <strong>First Action:</strong> 
+                        {% if audit_summary.first_action %}
+                            {{ audit_summary.first_action.performed_at|date:"M j, Y, g:i a" }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Last Action:</strong> 
+                        {% if audit_summary.last_action %}
+                            {{ audit_summary.last_action.performed_at|date:"M j, Y, g:i a" }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Audit Timeline -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Activity Timeline</h5>
+                </div>
+                <div class="card-body">
+                    {% if audit_trail %}
+                        <div class="audit-timeline">
+                            {% for audit in audit_trail %}
+                            <div class="audit-item {{ audit.action }}">
+                                <div class="d-flex align-items-start">
+                                    <div class="action-icon {{ audit.action }}">
+                                        {% if audit.action == 'submitted' %}
+                                            <i class="fas fa-paper-plane"></i>
+                                        {% elif audit.action == 'edited' %}
+                                            <i class="fas fa-edit"></i>
+                                        {% elif audit.action == 'approved' %}
+                                            <i class="fas fa-check"></i>
+                                        {% elif audit.action == 'rejected' %}
+                                            <i class="fas fa-times"></i>
+                                        {% elif audit.action == 'reminder_sent' %}
+                                            <i class="fas fa-bell"></i>
+                                        {% elif audit.action == 'created' %}
+                                            <i class="fas fa-plus"></i>
+                                        {% else %}
+                                            <i class="fas fa-circle"></i>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="flex-grow-1">
+                                        <div class="audit-meta">
+                                            <div>
+                                                <span class="audit-action">{{ audit.get_action_display }}</span>
+                                                {% if audit.performed_by %}
+                                                    <span class="audit-user">by {{ audit.performed_by.get_full_name|default:audit.performed_by.username }}</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="audit-time">
+                                                {{ audit.performed_at|date:"M j, Y, g:i a" }}
+                                            </div>
+                                        </div>
+                                        
+                                        {% if audit.notes %}
+                                        <div class="audit-notes">
+                                            <i class="fas fa-comment me-2"></i>{{ audit.notes }}
+                                        </div>
+                                        {% endif %}
+                                        
+                                        {% if audit.details %}
+                                        <div class="audit-details">
+                                            <strong>Details:</strong>
+                                            <ul class="mb-0 mt-2">
+                                                {% for key, value in audit.details.items %}
+                                                <li><strong>{{ key|title }}:</strong> {{ value }}</li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                        {% endif %}
+                                        
+                                        {% if audit.ip_address or audit.user_agent %}
+                                        <div class="security-info">
+                                            {% if audit.ip_address %}
+                                            <div><strong>IP Address:</strong> {{ audit.ip_address }}</div>
+                                            {% endif %}
+                                            {% if audit.user_agent %}
+                                            <div><strong>User Agent:</strong> {{ audit.user_agent|truncatechars:100 }}</div>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-info-circle text-muted fs-1 mb-3"></i>
+                            <p class="text-muted">No audit trail entries found for this payment.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Security Information -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-lock me-2"></i>Security Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Payment Creation</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Created At:</strong> {{ payment.created_at|date:"M j, Y, g:i a" }}</li>
+                                <li><strong>Created By IP:</strong> {{ payment.created_by_ip|default:"Not recorded" }}</li>
+                                <li><strong>Submission Attempts:</strong> {{ payment.submission_attempts }}</li>
+                                <li><strong>Edit Count:</strong> {{ payment.edit_count }}</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Recent Activity</h6>
+                            <ul class="list-unstyled">
+                                {% if payment.last_edited_at %}
+                                <li><strong>Last Edited:</strong> {{ payment.last_edited_at|date:"M j, Y, g:i a" }}</li>
+                                <li><strong>Last Edited By:</strong> {{ payment.last_edited_by.get_full_name|default:payment.last_edited_by.username|default:"N/A" }}</li>
+                                {% endif %}
+                                {% if payment.admin_decision_date %}
+                                <li><strong>Admin Decision:</strong> {{ payment.admin_decision_date|date:"M j, Y, g:i a" }}</li>
+                                <li><strong>Decision By:</strong> {{ payment.admin_decision_by.get_full_name|default:payment.admin_decision_by.username|default:"N/A" }}</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center mt-4">
+                <a href="{% url 'payments:payment_detail' payment.pk %}" class="btn btn-outline-primary me-2">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Payment
+                </a>
+                <button onclick="window.print()" class="btn btn-outline-secondary me-2">
+                    <i class="fas fa-print me-2"></i>Print Audit Trail
+                </button>
+                <a href="{% url 'payments:payment_receipt' payment.pk %}" class="btn btn-outline-success">
+                    <i class="fas fa-receipt me-2"></i>View Receipt
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Print functionality
+    window.addEventListener('beforeprint', function() {
+        // Hide elements that shouldn't be printed
+        document.querySelectorAll('.btn').forEach(el => {
+            el.style.display = 'none';
+        });
+    });
+    
+    window.addEventListener('afterprint', function() {
+        // Show elements back after printing
+        document.querySelectorAll('.btn').forEach(el => {
+            el.style.display = '';
+        });
+    });
+    
+    // Add animation to audit items
+    const auditItems = document.querySelectorAll('.audit-item');
+    auditItems.forEach((item, index) => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateX(-20px)';
+        
+        setTimeout(() => {
+            item.style.transition = 'all 0.5s ease';
+            item.style.opacity = '1';
+            item.style.transform = 'translateX(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %} 

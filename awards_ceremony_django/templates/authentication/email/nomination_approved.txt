@@ -1,0 +1,27 @@
+🎉 Nomination Accepted – {{ award_name }}
+
+Dear {{ nominee_prefix }} {{ nominee_full_name }},
+Designation: {{ nominee_designation }}
+
+Greetings from the Award Committee of Council for Skills and Competencies (CSC India).
+
+We are pleased to inform you that your nomination for the prestigious {{ award_name }}, proposed by {{ proposer_name }}, has been successfully accepted following a thorough evaluation by our Selection Committee.
+
+Your remarkable achievements and contributions have been duly recognized, and your application will now proceed to the next phase of the award process.
+
+We appreciate the effort and dedication you demonstrated in preparing your nomination. Further details regarding the final evaluation, event schedule, or any next steps will be shared with you shortly.
+
+Should we require any further information or clarification, our team will contact you directly.
+
+Thank you once again for your valued participation. We extend our warm wishes and look forward to your continued involvement.
+
+Contact Information:
+📧 Email: awards@cscindia.org.in
+🌐 Website: www.cscindia.org.in
+📞 Phone: +91 96665 00222
+
+Warm regards,
+Council for Skills and Competencies (CSC India)
+
+---
+This is an automated email. Please do not reply to this message. 

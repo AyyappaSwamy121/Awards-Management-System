@@ -1,0 +1,938 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ nomination.award_name }} - Awards Ceremony Management System{% endblock %}
+
+{% block description %}{{ nomination.description }}{% endblock %}
+
+{% block content %}
+<div class="nominations-container">
+    <!-- Header Section -->
+    <div class="nomination-detail-header">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h1>{{ nomination.ceremony.name }}</h1>
+                <h3>{{ nomination.category.name }}</h3>
+                <p class="lead">Nomination Details</p>
+            </div>
+            <div class="text-end">
+                <div class="status-badge-large bg-{% if nomination.status == 'winner' %}warning{% elif nomination.status == 'approved' %}success{% elif nomination.status == 'rejected' %}danger{% else %}secondary{% endif %} mb-2">
+                    {{ nomination.get_status_display }}
+                </div>
+                <div class="status-badge-large bg-{% if nomination.get_actual_payment_status == 'paid' %}success{% elif nomination.get_actual_payment_status == 'pending' %}warning{% else %}danger{% endif %}">
+                    {{ nomination.get_payment_status_display }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Summary Card -->
+    <div class="card border-0 shadow-sm mb-4 quick-summary-card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="text-center">
+                        <i class="fas fa-calendar-alt text-primary fs-2 mb-2"></i>
+                        <h6 class="mb-1">Submitted</h6>
+                        <p class="text-muted mb-0">{{ nomination.submitted_at|date:"M d, Y" }}</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="text-center">
+                        <i class="fas fa-industry text-success fs-2 mb-2"></i>
+                        <h6 class="mb-1">Industry</h6>
+                        <p class="text-muted mb-0">{{ nomination.industry|default:"N/A" }}</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="text-center">
+                        <i class="fas fa-user text-info fs-2 mb-2"></i>
+                        <h6 class="mb-1">Nominee</h6>
+                        <p class="text-muted mb-0">{{ nomination.nominee_full_name|default:nomination.nominee.get_full_name|default:nomination.nominee.username|truncatechars:20 }}</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="text-center">
+                        <i class="fas fa-award text-warning fs-2 mb-2"></i>
+                        <h6 class="mb-1">Award</h6>
+                        <p class="text-muted mb-0">{{ nomination.award_name|default:"N/A" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nomination Progress Indicator -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h6 class="card-title mb-3">
+                <i class="fas fa-route me-2 text-primary"></i>
+                Nomination Progress
+            </h6>
+            <div class="progress-tracker">
+                <div class="progress-step {% if nomination.submitted_at %}completed{% endif %}">
+                    <div class="progress-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="progress-label">Submitted</div>
+                    <div class="progress-date">{{ nomination.submitted_at|date:"M d, Y" }}</div>
+                </div>
+                <div class="progress-step {% if nomination.status != 'pending' %}completed{% endif %}">
+                    <div class="progress-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="progress-label">Under Review</div>
+                    <div class="progress-date">
+                        {% if nomination.reviewed_at %}
+                            {{ nomination.reviewed_at|date:"M d, Y" }}
+                        {% else %}
+                            Pending
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="progress-step {% if nomination.status == 'approved' or nomination.status == 'winner' %}completed{% endif %}">
+                    <div class="progress-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="progress-label">Decision</div>
+                    <div class="progress-date">
+                        {% if nomination.status == 'approved' or nomination.status == 'winner' %}
+                            {{ nomination.reviewed_at|date:"M d, Y" }}
+                        {% elif nomination.status == 'rejected' %}
+                            {{ nomination.reviewed_at|date:"M d, Y" }}
+                        {% else %}
+                            Pending
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="progress-step {% if nomination.status == 'winner' %}completed{% endif %}">
+                    <div class="progress-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="progress-label">Award Ceremony</div>
+                    <div class="progress-date">
+                        {% if nomination.status == 'winner' %}
+                            {{ nomination.ceremony.event_date|date:"M d, Y" }}
+                        {% else %}
+                            TBD
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Notice for Regular Users -->
+    {% if not is_admin and not is_judge %}
+    <div class="alert alert-info mb-4">
+        <div class="d-flex align-items-start">
+            <i class="fas fa-shield-alt me-3 mt-1 text-primary"></i>
+            <div>
+                <h6 class="alert-heading mb-2">
+                    <i class="fas fa-lock me-1"></i>
+                    Privacy & Data Protection
+                </h6>
+                <p class="mb-2">
+                    <strong>🔒 You can only view this nomination because it's either your own or has been approved for public display.</strong>
+                </p>
+                <p class="mb-0 small text-muted">
+                    {% if is_nominee %}
+                        This is your nomination. You have full access to view, edit, and manage it.
+                    {% else %}
+                        This nomination has been approved and is publicly visible. Your own nominations 
+                        are protected and only visible to you in the "My Nominations" section.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}    
+
+    <!-- Status Alert for Finalized Nominations -->
+    {% if is_finalized %}
+    <div class="alert alert-warning" role="alert">
+        <i class="fas fa-lock me-2"></i>
+        <strong>Nomination Finalized:</strong> This nomination has been finalized and cannot be modified. 
+        {% if is_admin or is_judge %}
+        All details are locked for evaluation purposes.
+        {% else %}
+        The evaluation process is complete.
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Nomination Information Card -->
+    <div class="nomination-section-card">
+        <div class="card-header">
+            <i class="fas fa-info-circle"></i>
+            <h5>Nomination Information</h5>
+            {% if is_admin or is_judge %}
+            <span class="badge bg-info">Complete Details</span>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <div class="nomination-form-grid">
+                <div class="form-field-group">
+                    <label class="form-label">Ceremony</label>
+                    <div class="form-control-plaintext">{{ nomination.ceremony.name }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Category</label>
+                    <div class="form-control-plaintext">{{ nomination.category.name }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Industry</label>
+                    <div class="form-control-plaintext">{{ nomination.industry|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Award Name</label>
+                    <div class="form-control-plaintext">{{ nomination.award_name|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Status</label>
+                    <div class="form-control-plaintext">
+                        <span class="status-badge bg-{% if nomination.status == 'winner' %}warning{% elif nomination.status == 'approved' %}success{% elif nomination.status == 'rejected' %}danger{% else %}secondary{% endif %}">
+                            {{ nomination.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Payment Status</label>
+                    <div class="form-control-plaintext">
+                                        <span class="status-badge bg-{% if nomination.get_actual_payment_status == 'paid' %}success{% elif nomination.get_actual_payment_status == 'pending' %}warning{% else %}danger{% endif %}">
+                    {{ nomination.get_payment_status_display }}
+                </span>
+                    </div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Submitted At</label>
+                    <div class="form-control-plaintext">{{ nomination.submitted_at|date:"F d, Y H:i" }}</div>
+                </div>
+                {% if nomination.reviewed_at %}
+                <div class="form-field-group">
+                    <label class="form-label">Reviewed At</label>
+                    <div class="form-control-plaintext">{{ nomination.reviewed_at|date:"F d, Y H:i" }}</div>
+                </div>
+                {% endif %}
+                {% if nomination.assigned_judge %}
+                <div class="form-field-group">
+                    <label class="form-label">Assigned Judge</label>
+                    <div class="form-control-plaintext">{{ nomination.assigned_judge.get_full_name|default:nomination.assigned_judge.username }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Award Proposer Details (Admin/Judge Only) -->
+    {% if is_admin or is_judge %}
+    <div class="nomination-section-card">
+        <div class="card-header">
+            <i class="fas fa-user-tie"></i>
+            <h5>Award Proposer Details</h5>
+        </div>
+        <div class="card-body">
+            <div class="nomination-form-grid">
+                <div class="form-field-group">
+                    <label class="form-label">Proposer Type</label>
+                    <div class="form-control-plaintext">{{ nomination.proposer_type|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Proposer Name</label>
+                    <div class="form-control-plaintext">{{ nomination.proposer_full_name|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Proposer Position</label>
+                    <div class="form-control-plaintext">{{ nomination.proposer_position|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Proposer Institution</label>
+                    <div class="form-control-plaintext">{{ nomination.proposer_institution|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Proposer WhatsApp</label>
+                    <div class="form-control-plaintext">{{ nomination.proposer_whatsapp|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Proposer Email</label>
+                    <div class="form-control-plaintext">{{ nomination.proposer_email|default:"N/A" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Nominee Details (Admin/Judge Only) -->
+    {% if is_admin or is_judge %}
+    <div class="nomination-section-card">
+        <div class="card-header">
+            <i class="fas fa-user"></i>
+            <h5>Nominee Details</h5>
+        </div>
+        <div class="card-body">
+            <div class="nomination-form-grid">
+                <div class="form-field-group">
+                    <label class="form-label">Nominee Name</label>
+                    <div class="form-control-plaintext">{{ nomination.nominee_full_name|default:nomination.nominee.get_full_name|default:nomination.nominee.username }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Gender</label>
+                    <div class="form-control-plaintext">{{ nomination.nominee_gender|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Position</label>
+                    <div class="form-control-plaintext">{{ nomination.nominee_position|default:"N/A" }}</div>
+                </div> 
+                <div class="form-field-group">
+                    <label class="form-label">Designation</label>
+                    <div class="form-control-plaintext">{{ nomination.nominee_designation|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Institution</label>
+                    <div class="form-control-plaintext">{{ nomination.nominee_institution|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Mobile</label>
+                    <div class="form-control-plaintext">{{ nomination.nominee_mobile|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Email</label>
+                    <div class="form-control-plaintext">{{ nomination.nominee_email|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Experience</label>
+                    <div class="form-control-plaintext">{{ nomination.nominee_experience_year|default:"0" }} years, {{ nomination.nominee_experience_month|default:"0" }} months</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Address</label>
+                    <div class="form-control-plaintext">{{ nomination.nominee_address|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">City</label>
+                    <div class="form-control-plaintext">{{ nomination.nominee_city|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">District</label>
+                    <div class="form-control-plaintext">{{ nomination.nominee_district|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">State</label>
+                    <div class="form-control-plaintext">{{ nomination.nominee_state|default:"N/A" }}</div>
+                </div>
+                <div class="form-field-group">
+                    <label class="form-label">Pincode</label>
+                    <div class="form-control-plaintext">{{ nomination.nominee_pincode|default:"N/A" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Justification Details (Admin/Judge Only) -->
+    {% if is_admin or is_judge %}
+    <div class="nomination-section-card">
+        <div class="card-header">
+            <i class="fas fa-comment-dots"></i>
+            <h5>Justification Details</h5>
+        </div>
+        <div class="card-body">
+            {% if nomination.justification_video_link %}
+            <div class="form-field-group mb-3">
+                <label class="form-label">Video Link</label>
+                <div class="form-control-plaintext">
+                    <a href="{{ nomination.justification_video_link }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-external-link-alt me-1"></i>View Video
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if nomination.justification_statement %}
+            <div class="form-field-group">
+                <label class="form-label">Statement of Purpose</label>
+                <div class="form-control-plaintext">{{ nomination.justification_statement|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            
+            {% if nomination.other_awards %}
+            <div class="form-field-group mt-3">
+                <label class="form-label">Other Awards</label>
+                <div class="form-control-plaintext">{{ nomination.other_awards|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            
+            {% if nomination.other_achievements %}
+            <div class="form-field-group mt-3">
+                <label class="form-label">Other Achievements</label>
+                <div class="form-control-plaintext">{{ nomination.other_achievements|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Documents Section -->
+    {% if documents %}
+    <div class="nomination-section-card">
+        <div class="card-header">
+            <i class="fas fa-file-alt"></i>
+            <h5>Supporting Documents</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="nominations-table">
+                    <thead>
+                        <tr>
+                            <th>Document Name</th>
+                            <th>File Size</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for document in documents %}
+                        <tr>
+                            <td>
+                                <div class="nomination-title">
+                                    <i class="fas fa-file-alt me-2"></i>
+                                    {{ document.file.name|cut:"nominations/documents/" }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="nomination-meta">{{ document.file.size|filesizeformat }}</div>
+                            </td>
+                            <td class="actions-cell">
+                                <a href="{{ document.file.url }}" target="_blank" class="btn-action btn-view" title="View Document">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ document.file.url }}" download class="btn-action btn-success" title="Download">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if request.user.is_authenticated and nomination.nominee == request.user %}
+            <div class="mt-3 text-end">
+                <a href="{% url 'nominations:document_upload' nomination.id %}" class="btn btn-primary">
+                    <i class="fas fa-upload me-2"></i>Upload New Document
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Jury Scores Section -->
+    {% if jury_scores %}
+    <div class="nomination-section-card">
+        <div class="card-header">
+            <i class="fas fa-star"></i>
+            <h5>Jury Scores & Feedback</h5>
+        </div>
+        <div class="card-body">
+            {% for score in jury_scores %}
+            <div class="jury-score-item mb-4 p-3 border rounded">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h6 class="mb-1">
+                            <i class="fas fa-user-tie me-2"></i>
+                            {{ score.jury_member.get_full_name|default:score.jury_member.username }}
+                        </h6>
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            Scored on {{ score.scored_at|date:"F d, Y" }}
+                            {% if score.is_final %}
+                                <span class="badge bg-success ms-2">
+                                    <i class="fas fa-check me-1"></i>Finalized
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning ms-2">
+                                    <i class="fas fa-edit me-1"></i>Draft
+                                </span>
+                            {% endif %}
+                        </small>
+                    </div>
+                    <div class="text-end">
+                        <div class="h4 mb-0 text-primary">{{ score.total_score|default:0 }}/40</div>
+                        <small class="text-muted">Total Score</small>
+                    </div>
+                </div>
+                
+                <!-- Score Breakdown -->
+                {% if score.criteria_scores %}
+                <div class="score-breakdown mb-3">
+                    <h6 class="mb-2">Score Breakdown:</h6>
+                    <div class="row">
+                        {% for criterion, value in score.criteria_scores.items %}
+                        <div class="col-md-3 col-sm-6 mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-capitalize">{{ criterion|title }}:</span>
+                                <span class="badge bg-info">{{ value }}/10</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Comments -->
+                {% if score.comments %}
+                <div class="feedback-section">
+                    <h6 class="mb-2">
+                        <i class="fas fa-comment me-2"></i>Judge Feedback:
+                    </h6>
+                    <div class="feedback-content p-3 bg-light rounded">
+                        <p class="mb-0">{{ score.comments|linebreaksbr }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Additional Feedback -->
+                {% if score.text_feedback %}
+                <div class="additional-feedback mt-3">
+                    <h6 class="mb-2">
+                        <i class="fas fa-file-text me-2"></i>Additional Feedback:
+                    </h6>
+                    <div class="feedback-content p-3 bg-light rounded">
+                        <p class="mb-0">{{ score.text_feedback|linebreaksbr }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            <!-- Summary Statistics -->
+            <div class="score-summary mt-4 p-3 bg-light rounded">
+                <h6 class="mb-3">
+                    <i class="fas fa-chart-bar me-2"></i>Score Summary:
+                </h6>
+                <div class="row">
+                    <div class="col-md-3 col-sm-6 mb-2">
+                        <div class="text-center">
+                            <div class="h5 text-primary">{{ jury_scores|length }}</div>
+                            <small class="text-muted">Total Judges</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-2">
+                        <div class="text-center">
+                            <div class="h5 text-success">
+                                {% with total=0 %}
+                                    {% for score in jury_scores %}
+                                        {% with total=total|add:score.total_score|default:0 %}{% endwith %}
+                                    {% endfor %}
+                                    {{ total|floatformat:1 }}
+                                {% endwith %}
+                            </div>
+                            <small class="text-muted">Average Score</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-2">
+                        <div class="text-center">
+                            <div class="h5 text-info">
+                                {% for score in jury_scores %}
+                                    {% if forloop.first %}{{ score.total_score|default:0 }}{% endif %}
+                                {% endfor %}
+                            </div>
+                            <small class="text-muted">Highest Score</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-2">
+                        <div class="text-center">
+                            <div class="h5 text-warning">
+                                {% for score in jury_scores %}
+                                    {% if forloop.last %}{{ score.total_score|default:0 }}{% endif %}
+                                {% endfor %}
+                            </div>
+                            <small class="text-muted">Lowest Score</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="nomination-actions">
+        <!-- Navigation Buttons -->
+        {% if is_admin %}
+            <a href="{% url 'authentication:admin_nomination_management' %}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Admin Dashboard
+            </a>
+        {% elif is_judge %}
+            <a href="{% url 'authentication:judge_dashboard' %}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Judge Dashboard
+            </a>
+        {% else %}
+            <a href="{% url 'nominations:nomination_list' %}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Nominations
+            </a>
+        {% endif %}
+        
+        <!-- User Actions (Nominee Only) -->
+        {% if can_edit %}
+            <a href="{% url 'nominations:nomination_update' nomination.id %}" class="btn btn-warning">
+                <i class="fas fa-edit me-2"></i>Edit Nomination
+            </a>
+        {% endif %}
+        
+        {% if can_delete %}
+            <a href="{% url 'nominations:nomination_delete' nomination.id %}" class="btn btn-danger">
+                <i class="fas fa-trash me-2"></i>Delete Nomination
+            </a>
+        {% endif %}
+        
+        {% if can_upload_documents %}
+            <a href="{% url 'nominations:document_upload' nomination.id %}" class="btn btn-info">
+                <i class="fas fa-upload me-2"></i>Upload Documents
+            </a>
+        {% endif %}
+        
+        <!-- Admin Actions -->
+        {% if is_admin %}
+            {% if can_assign_judge %}
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#assignJudgeModal">
+                    <i class="fas fa-user-tie me-2"></i>Assign Judge
+                </button>
+            {% endif %}
+            
+            {% if can_approve_reject %}
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#approveModal">
+                    <i class="fas fa-check me-2"></i>Approve
+                </button>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                    <i class="fas fa-times me-2"></i>Reject
+                </button>
+            {% endif %}
+            
+            <a href="{% url 'authentication:admin_score_nomination' nomination.id %}" class="btn btn-primary">
+                <i class="fas fa-star me-2"></i>Score Nomination
+            </a>
+            
+            <button type="button" class="btn btn-secondary" onclick="window.print()">
+                <i class="fas fa-print me-2"></i>Print Details
+            </button>
+        {% endif %}
+        
+        <!-- Judge Actions -->
+        {% if is_assigned_judge and not is_finalized %}
+            <a href="{% url 'authentication:judge_score_nomination' nomination.id %}" class="btn btn-primary">
+                <i class="fas fa-star me-2"></i>Score Nomination
+            </a>
+        {% endif %}
+        
+        {% if is_judge %}
+            <button type="button" class="btn btn-secondary" onclick="window.print()">
+                <i class="fas fa-print me-2"></i>Print Details
+            </button>
+        {% endif %}
+        
+        <!-- Finalized Status Indicator -->
+        {% if is_finalized %}
+            <div class="alert alert-info mt-3" role="alert">
+                <i class="fas fa-lock me-2"></i>
+                <strong>Nomination Locked:</strong> This nomination has been finalized and cannot be modified.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Assign Judge Modal -->
+{% if is_admin and can_assign_judge %}
+<div class="modal fade" id="assignJudgeModal" tabindex="-1" aria-labelledby="assignJudgeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="assignJudgeModalLabel">
+                    <i class="fas fa-user-tie me-2"></i>Assign Judge
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'authentication:assign_judge' nomination.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p>Select a judge to assign to this nomination:</p>
+                    <div class="mb-3">
+                        <label for="judge_id" class="form-label">Available Judges</label>
+                        <select class="form-select" id="judge_id" name="judge_id" required>
+                            <option value="">Select a judge...</option>
+                            <!-- This will be populated via AJAX -->
+                        </select>
+                    </div>
+                    <div id="judge-loading" class="text-center" style="display: none;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-user-tie me-2"></i>Assign Judge
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Approve Nomination Modal -->
+{% if is_admin and can_approve_reject %}
+<div class="modal fade" id="approveModal" tabindex="-1" aria-labelledby="approveModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="approveModalLabel">
+                    <i class="fas fa-check me-2"></i>Approve Nomination
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'authentication:approve_nomination' nomination.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p>Are you sure you want to approve this nomination?</p>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Nominee:</strong> {{ nomination.nominee_full_name|default:nomination.nominee.get_full_name|default:nomination.nominee.username }}<br>
+                        <strong>Award:</strong> {{ nomination.award_name|default:"N/A" }}<br>
+                        <strong>Category:</strong> {{ nomination.category.name }}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check me-2"></i>Approve Nomination
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Reject Nomination Modal -->
+{% if is_admin and can_approve_reject %}
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectModalLabel">
+                    <i class="fas fa-times me-2"></i>Reject Nomination
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'authentication:reject_nomination' nomination.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p>Are you sure you want to reject this nomination?</p>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Nominee:</strong> {{ nomination.nominee_full_name|default:nomination.nominee.get_full_name|default:nomination.nominee.username }}<br>
+                        <strong>Award:</strong> {{ nomination.award_name|default:"N/A" }}<br>
+                        <strong>Category:</strong> {{ nomination.category.name }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="rejection_reason" class="form-label">Rejection Reason (Optional)</label>
+                        <textarea class="form-control" id="rejection_reason" name="rejection_reason" rows="3" placeholder="Please provide a reason for rejection..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times me-2"></i>Reject Nomination
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- JavaScript for Modal Functionality -->
+<script>
+// Add CSRF token to all fetch requests
+function getCSRFToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]').value;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Load available judges when Assign Judge modal is opened
+    const assignJudgeModal = document.getElementById('assignJudgeModal');
+    if (assignJudgeModal) {
+        assignJudgeModal.addEventListener('show.bs.modal', function() {
+            const judgeSelect = document.getElementById('judge_id');
+            const loadingDiv = document.getElementById('judge-loading');
+            
+            // Show loading
+            judgeSelect.style.display = 'none';
+            loadingDiv.style.display = 'block';
+            
+            // Fetch available judges
+            fetch('{% url "authentication:get_available_judges" %}')
+                .then(response => response.json())
+                .then(data => {
+                    judgeSelect.innerHTML = '<option value="">Select a judge...</option>';
+                    if (data.judges) {
+                        data.judges.forEach(judge => {
+                            const option = document.createElement('option');
+                            option.value = judge.id;
+                            option.textContent = judge.name;
+                            judgeSelect.appendChild(option);
+                        });
+                    }
+                    
+                    // Hide loading and show select
+                    loadingDiv.style.display = 'none';
+                    judgeSelect.style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('Error loading judges:', error);
+                    loadingDiv.innerHTML = '<div class="alert alert-danger">Error loading judges. Please try again.</div>';
+                });
+        });
+        
+        // Handle Assign Judge form submission
+        const assignJudgeForm = assignJudgeModal.querySelector('form');
+        assignJudgeForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const judgeId = document.getElementById('judge_id').value;
+            if (!judgeId) {
+                alert('Please select a judge.');
+                return;
+            }
+            
+            // Submit form data
+            const formData = new FormData(assignJudgeForm);
+            formData.append('csrfmiddlewaretoken', getCSRFToken());
+            
+            fetch('{% url "authentication:assign_judge" nomination.id %}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Judge assigned successfully!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to assign judge'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while assigning the judge.');
+            });
+        });
+    }
+    
+    // Handle Approve Nomination form submission
+    const approveForm = document.querySelector('#approveModal form');
+    if (approveForm) {
+        approveForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(approveForm);
+            formData.append('csrfmiddlewaretoken', getCSRFToken());
+            
+            fetch('{% url "authentication:approve_nomination" nomination.id %}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Nomination approved successfully!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to approve nomination'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while approving the nomination.');
+            });
+        });
+    }
+    
+    // Handle Reject Nomination form submission
+    const rejectForm = document.querySelector('#rejectModal form');
+    if (rejectForm) {
+        rejectForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const rejectionReason = document.getElementById('rejection_reason').value;
+            if (!rejectionReason.trim()) {
+                alert('Please provide a reason for rejection.');
+                return;
+            }
+            
+            const formData = new FormData(rejectForm);
+            formData.append('csrfmiddlewaretoken', getCSRFToken());
+            
+            fetch('{% url "authentication:reject_nomination" nomination.id %}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Nomination rejected successfully!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to reject nomination'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while rejecting the nomination.');
+            });
+        });
+    }
+});
+</script>
+
+<script>
+// Set progress level based on nomination status
+document.addEventListener('DOMContentLoaded', function() {
+    const progressTracker = document.querySelector('.progress-tracker');
+    if (!progressTracker) return;
+    
+    // Get nomination status from the page
+    const statusElement = document.querySelector('.status-badge-large');
+    let progressLevel = 1; // Default to submitted
+    
+    if (statusElement) {
+        const statusText = statusElement.textContent.trim().toLowerCase();
+        
+        if (statusText.includes('pending')) {
+            progressLevel = 1; // Submitted
+        } else if (statusText.includes('approved')) {
+            progressLevel = 3; // Decision made
+        } else if (statusText.includes('winner')) {
+            progressLevel = 4; // Award ceremony
+        } else if (statusText.includes('rejected')) {
+            progressLevel = 3; // Decision made (rejected)
+        }
+    }
+    
+    // Set the progress level
+    progressTracker.setAttribute('data-progress', progressLevel);
+    
+    // Add animation delay for each step
+    const progressSteps = progressTracker.querySelectorAll('.progress-step');
+    progressSteps.forEach((step, index) => {
+        if (index < progressLevel) {
+            setTimeout(() => {
+                step.classList.add('completed');
+            }, index * 200);
+        }
+    });
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,1372 @@
+{% extends 'base/judge_base_with_sidebar.html' %}
+
+{% block title %}Judge Dashboard - Awards Ceremony{% endblock %}
+
+{% block page_title %}Welcome, {{ user.get_full_name|default:user.username }}{% endblock %}
+{% block page_subtitle %}Ready to evaluate excellence{% endblock %}
+
+
+
+{% block header_actions %}
+    {% if total_pending > 0 %}
+    <a href="{% url 'authentication:judge_review_nominations' %}?status=pending" class="primary-action-btn">
+        <i class="fas fa-clipboard-list"></i>
+        Review {{ total_pending }} Pending
+    </a>
+    {% endif %}
+{% endblock %}
+
+{% block judge_content %}
+<!-- Key Metrics Section -->
+<section class="metrics-section">
+    <div class="metrics-grid">
+        <div class="metric-card {% if total_pending > 0 %}highlight{% endif %}" title="Nominations awaiting your review">
+            <div class="metric-icon pending">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="metric-content">
+                <span class="metric-number">{{ total_pending|default:0 }}</span>
+                <span class="metric-label">Pending Reviews</span>
+                {% if total_pending > 0 %}
+                <span class="metric-trend urgent">Action Required</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="metric-card" title="Successfully completed evaluations">
+            <div class="metric-icon completed">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="metric-content">
+                <span class="metric-number">{{ total_completed|default:0 }}</span>
+                <span class="metric-label">Completed</span>
+                {% if total_completed > 0 %}
+                <span class="metric-trend positive">+{{ total_completed }} this period</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="metric-card" title="Average score across all evaluations">
+            <div class="metric-icon average">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="metric-content">
+                <span class="metric-number">{{ average_score|floatformat:1|default:"0.0" }}</span>
+                <span class="metric-label">Avg Score</span>
+                {% if average_score > 7.0 %}
+                <span class="metric-trend positive">Excellent</span>
+                {% elif average_score > 5.0 %}
+                <span class="metric-trend neutral">Good</span>
+                {% else %}
+                <span class="metric-trend warning">Needs Review</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="metric-card" title="Percentage of assigned nominations completed">
+            <div class="metric-icon rate">
+                <i class="fas fa-percentage"></i>
+            </div>
+            <div class="metric-content">
+                <span class="metric-number">{{ completion_rate|default:0 }}%</span>
+                <span class="metric-label">Completion Rate</span>
+                {% if completion_rate >= 80 %}
+                <span class="metric-trend positive">On Track</span>
+                {% elif completion_rate >= 60 %}
+                <span class="metric-trend neutral">Good Progress</span>
+                {% else %}
+                <span class="metric-trend warning">Behind Schedule</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Progress Bar -->
+    {% if total_assigned > 0 %}
+    <div class="progress-section">
+        <div class="progress-header">
+            <h3>Overall Progress</h3>
+            <span class="progress-text">{{ total_completed|default:0 }} of {{ total_assigned|default:0 }} completed</span>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" style="width: {{ completion_rate|default:0 }}%"></div>
+        </div>
+        <div class="progress-stats">
+            <div class="stat-item">
+                <span class="stat-label">This Week:</span>
+                <span class="stat-value">{{ weekly_completed|default:0 }} completed</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">This Month:</span>
+                <span class="stat-value">{{ monthly_completed|default:0 }} completed</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Avg Time:</span>
+                <span class="stat-value">{{ avg_review_time|default:"N/A" }}</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Priority Content Section -->
+{% if total_pending > 0 %}
+<section class="priority-section">
+    <div class="section-header">
+        <h2>Priority Reviews</h2>
+        <span class="section-subtitle">{{ total_pending }} nominations awaiting your review</span>
+    </div>
+    
+    <div class="nominations-grid">
+        {% for nomination in pending_nominations|slice:":6" %}
+        <div class="nomination-card">
+            <div class="nomination-header">
+                <div class="nominee-avatar">
+                    {% if nomination.nominee_photo %}
+                        <img src="{{ nomination.nominee_photo.url }}" alt="Nominee">
+                    {% else %}
+                        <i class="fas fa-user"></i>
+                    {% endif %}
+                </div>
+                <div class="nomination-info">
+                    <h3>{{ nomination.get_award_name_display }}</h3>
+                    <p class="nominee-name">{{ nomination.nominee.get_full_name|default:nomination.nominee.username }}</p>
+                    <span class="category-badge">{{ nomination.category.name }}</span>
+                    <div class="nomination-details">
+                        <small><i class="fas fa-calendar"></i> {{ nomination.submitted_at|date:"M d, Y" }}</small>
+                        <small><i class="fas fa-building"></i> {{ nomination.ceremony.name }}</small>
+                        {% if nomination.company_name %}
+                        <small><i class="fas fa-briefcase"></i> {{ nomination.company_name }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="nomination-content">
+                {% if nomination.description %}
+                <p class="nomination-description">{{ nomination.description|truncatewords:20 }}</p>
+                {% endif %}
+                <div class="nomination-attachments">
+                    {% if nomination.documents.exists %}
+                    <span class="attachment-badge"><i class="fas fa-file-pdf"></i> {{ nomination.documents.count }} docs</span>
+                    {% endif %}
+                    {% if nomination.nominee_photo %}
+                    <span class="attachment-badge"><i class="fas fa-user"></i> Photo</span>
+                    {% endif %}
+                    {% if nomination.supporting_documents %}
+                    <span class="attachment-badge"><i class="fas fa-paperclip"></i> {{ nomination.supporting_documents|length }} files</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="nomination-actions">
+                <a href="{% url 'authentication:judge_review_nomination' nomination.id %}" class="review-btn">
+                    <i class="fas fa-edit"></i>
+                    Review & Score
+                </a>
+                <a href="{% url 'authentication:judge_nomination_detail' nomination.id %}" class="detail-btn">
+                    <i class="fas fa-eye"></i>
+                    Details
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if pending_nominations.count > 6 %}
+    <div class="view-all-section">
+        <a href="{% url 'authentication:judge_review_nominations' %}?status=pending" class="view-all-btn">
+            View all {{ pending_nominations.count }} pending nominations
+            <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+    {% endif %}
+</section>
+{% else %}
+<!-- Empty State -->
+<section class="empty-state">
+    <div class="empty-content">
+        <div class="empty-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h2>All caught up!</h2>
+        <p>No pending reviews at the moment. Great work!</p>
+        <div class="empty-actions">
+            <a href="{% url 'authentication:judge_review_nominations' %}" class="primary-btn">
+                <i class="fas fa-search"></i>
+                Check for new reviews
+            </a>
+            <a href="{% url 'authentication:judge_my_scores' %}" class="secondary-btn">
+                <i class="fas fa-chart-bar"></i>
+                View my scores
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Completed Reviews Section -->
+{% if completed_nominations %}
+<section class="completed-reviews-section">
+    <div class="section-header">
+        <h2>Recently Completed Reviews</h2>
+        <span class="section-subtitle">{{ total_completed }} nominations evaluated</span>
+    </div>
+    
+    <div class="nominations-grid">
+        {% for nomination in completed_nominations|slice:":4" %}
+        {% with score=nomination.jury_scores.all|first %}
+        <div class="nomination-card completed">
+            <div class="nomination-header">
+                <div class="nominee-avatar">
+                    {% if nomination.nominee_photo %}
+                        <img src="{{ nomination.nominee_photo.url }}" alt="Nominee">
+                    {% else %}
+                        <i class="fas fa-user"></i>
+                    {% endif %}
+                </div>
+                <div class="nomination-info">
+                    <h3>{{ nomination.get_award_name_display }}</h3>
+                    <p class="nominee-name">{{ nomination.nominee.get_full_name|default:nomination.nominee.username }}</p>
+                    <span class="category-badge">{{ nomination.category.name }}</span>
+                    <div class="score-display">
+                        <span class="final-score">{{ score.total_score|floatformat:1 }}/40</span>
+                        <span class="score-date">{{ score.scored_at|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="nomination-actions">
+                <a href="{% url 'authentication:judge_nomination_detail' nomination.id %}" class="detail-btn">
+                    <i class="fas fa-eye"></i>
+                    View Details
+                </a>
+                <a href="{% url 'authentication:judge_my_scores' %}" class="review-btn">
+                    <i class="fas fa-chart-bar"></i>
+                    All Scores
+                </a>
+            </div>
+        </div>
+        {% endwith %}
+        {% endfor %}
+    </div>
+    
+    {% if completed_nominations.count > 4 %}
+    <div class="view-all-section">
+        <a href="{% url 'authentication:judge_my_scores' %}" class="view-all-btn">
+            View all {{ completed_nominations.count }} completed reviews
+            <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+<!-- Scoring Guidelines Section -->
+<section class="scoring-guidelines-section">
+    <h2>Scoring Guidelines</h2>
+    <div class="guidelines-grid">
+        {% for criterion_key, criterion in scoring_criteria.items %}
+        <div class="guideline-card">
+            <div class="guideline-header">
+                <h4>{{ criterion.name }}</h4>
+                <span class="max-score">/{{ criterion.max_score }}</span>
+            </div>
+            <p class="guideline-description">{{ criterion.description }}</p>
+            <div class="score-scale">
+                <div class="scale-item">
+                    <span class="score-range excellent">9-10</span>
+                    <span class="range-label">Exceptional</span>
+                </div>
+                <div class="scale-item">
+                    <span class="score-range good">7-8</span>
+                    <span class="range-label">Excellent</span>
+                </div>
+                <div class="scale-item">
+                    <span class="score-range average">5-6</span>
+                    <span class="range-label">Good</span>
+                </div>
+                <div class="scale-item">
+                    <span class="score-range poor">0-4</span>
+                    <span class="range-label">Poor</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Quick Actions Section -->
+<section class="actions-section">
+    <h2>Quick Actions</h2>
+    <div class="actions-grid">
+        <a href="{% url 'authentication:judge_review_nominations' %}" class="action-card primary">
+            <div class="action-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="action-content">
+                <h3>Review Nominations</h3>
+                <p>Evaluate all assigned nominations</p>
+                {% if total_pending > 0 %}
+                <span class="action-badge">{{ total_pending }} pending</span>
+                {% endif %}
+            </div>
+        </a>
+
+        <a href="{% url 'authentication:judge_my_scores' %}" class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <div class="action-content">
+                <h3>My Scores</h3>
+                <p>View your completed evaluations</p>
+                {% if total_completed > 0 %}
+                <span class="action-badge">{{ total_completed }} completed</span>
+                {% endif %}
+            </div>
+        </a>
+
+        <a href="{% url 'authentication:judge_analytics' %}" class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="action-content">
+                <h3>Analytics</h3>
+                <p>Performance insights and reports</p>
+            </div>
+        </a>
+
+        <a href="{% url 'authentication:judge_profile' %}" class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-user-cog"></i>
+            </div>
+            <div class="action-content">
+                <h3>Profile Settings</h3>
+                <p>Manage your preferences and settings</p>
+            </div>
+        </a>
+    </div>
+</section>
+
+<!-- Recent Activity Section -->
+{% if recent_activity %}
+<section class="activity-section">
+    <h2>Recent Activity</h2>
+    <div class="activity-list">
+        {% for activity in recent_activity|slice:":5" %}
+        <div class="activity-item">
+            <div class="activity-icon">
+                <i class="fas fa-{{ activity.icon }}"></i>
+            </div>
+            <div class="activity-content">
+                <p>{{ activity.title }}</p>
+                <span class="activity-time">{{ activity.timestamp|timesince }} ago</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<style>
+/* Dashboard-specific styles */
+.metrics-section {
+    margin-bottom: 3rem;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+}
+
+.metric-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    border-color: #d1d5db;
+}
+
+.metric-card.highlight {
+    border-color: #fbbf24;
+    background: #fef3c7;
+}
+
+.metric-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.metric-icon.pending {
+    background: #f59e0b;
+}
+
+.metric-icon.completed {
+    background: #10b981;
+}
+
+.metric-icon.average {
+    background: #8b5cf6;
+}
+
+.metric-icon.rate {
+    background: #06b6d4;
+}
+
+.metric-content {
+    flex: 1;
+}
+
+.metric-number {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1f2937;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+}
+
+.metric-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.metric-trend {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.metric-trend.positive {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.metric-trend.neutral {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.metric-trend.warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.metric-trend.urgent {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Progress Section */
+.progress-section {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.progress-header h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0;
+}
+
+.progress-text {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.progress-bar-container {
+    width: 100%;
+    height: 8px;
+    background: #f3f4f6;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #059669);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.progress-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+}
+
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: 0.875rem;
+    color: #1f2937;
+    font-weight: 600;
+}
+
+/* Priority Section */
+.priority-section {
+    margin-bottom: 3rem;
+}
+
+.section-header {
+    margin-bottom: 2rem;
+}
+
+.section-header h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0 0 0.5rem 0;
+}
+
+.section-subtitle {
+    color: #6b7280;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* Nominations Grid */
+.nominations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.nomination-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.2s ease;
+}
+
+.nomination-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    border-color: #d1d5db;
+}
+
+.nomination-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.nominee-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    border: 2px solid #e5e7eb;
+}
+
+.nominee-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.nomination-info h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0 0 0.25rem 0;
+    line-height: 1.3;
+}
+
+.nominee-name {
+    color: #6b7280;
+    margin: 0 0 0.5rem 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.category-badge {
+    background: #f3f4f6;
+    color: #374151;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nomination-actions {
+    text-align: right;
+}
+
+.review-btn {
+    background: #3b82f6;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+}
+
+.review-btn:hover {
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+}
+
+.view-all-section {
+    text-align: center;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.view-all-btn {
+    color: #3b82f6;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s ease;
+}
+
+.view-all-btn:hover {
+    color: #2563eb;
+    text-decoration: none;
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 3rem;
+    border: 1px solid #e2e8f0;
+}
+
+.empty-content {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.empty-icon {
+    font-size: 3rem;
+    color: #10b981;
+    margin-bottom: 1.5rem;
+    opacity: 0.8;
+}
+
+.empty-state h2 {
+    font-size: 1.5rem;
+    color: #1f2937;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.empty-state p {
+    color: #6b7280;
+    margin-bottom: 2rem;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.empty-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.primary-btn {
+    background: #3b82f6;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+}
+
+.primary-btn:hover {
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+}
+
+.secondary-btn {
+    background: white;
+    color: #3b82f6;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid #e2e8f0;
+}
+
+.secondary-btn:hover {
+    color: #2563eb;
+    text-decoration: none;
+    background: #f8fafc;
+    transform: translateY(-1px);
+}
+
+/* Actions Section */
+.actions-section {
+    margin-bottom: 3rem;
+}
+
+.actions-section h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 2rem;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.action-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s ease;
+}
+
+.action-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    border-color: #d1d5db;
+    text-decoration: none;
+    color: inherit;
+}
+
+.action-card.primary {
+    border-color: #fbbf24;
+    background: #fef3c7;
+}
+
+.action-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: #3b82f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+}
+
+.action-card.primary .action-icon {
+    background: #f59e0b;
+    color: white;
+}
+
+.action-content h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0 0 0.5rem 0;
+}
+
+.action-content p {
+    color: #6b7280;
+    margin: 0 0 1rem 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.action-badge {
+    background: #f3f4f6;
+    color: #374151;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+/* Activity Section */
+.activity-section {
+    margin-bottom: 2rem;
+}
+
+.activity-section h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 1.5rem;
+}
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s ease;
+}
+
+.activity-item:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    transform: translateX(2px);
+}
+
+.activity-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #3b82f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-content p {
+    color: #1f2937;
+    margin: 0 0 0.25rem 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 500;
+}
+
+.activity-time {
+    color: #6b7280;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Enhanced Nomination Cards */
+.nomination-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.nomination-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    border-color: #d1d5db;
+}
+
+.nomination-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.nominee-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.nominee-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.nomination-info {
+    flex: 1;
+}
+
+.nomination-info h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0 0 0.5rem 0;
+}
+
+.nominee-name {
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin: 0 0 0.5rem 0;
+}
+
+.category-badge {
+    background: #3b82f6;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 0.5rem;
+}
+
+.nomination-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.nomination-details small {
+    color: #6b7280;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.nomination-content {
+    border-top: 1px solid #f3f4f6;
+    padding-top: 1rem;
+}
+
+.nomination-description {
+    color: #4b5563;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin: 0 0 1rem 0;
+}
+
+.nomination-attachments {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.attachment-badge {
+    background: #f3f4f6;
+    color: #6b7280;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.nomination-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+}
+
+.review-btn, .detail-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex: 1;
+    justify-content: center;
+}
+
+.review-btn {
+    background: #3b82f6;
+    color: white;
+}
+
+.review-btn:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+}
+
+.detail-btn {
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+}
+
+.detail-btn:hover {
+    background: #e5e7eb;
+    color: #1f2937;
+}
+
+/* Scoring Guidelines Section */
+.scoring-guidelines-section {
+    margin-bottom: 3rem;
+}
+
+.scoring-guidelines-section h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 1.5rem;
+}
+
+.guidelines-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.guideline-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.2s ease;
+}
+
+.guideline-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    border-color: #d1d5db;
+}
+
+.guideline-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.guideline-header h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0;
+}
+
+.max-score {
+    background: #3b82f6;
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.guideline-description {
+    color: #6b7280;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin: 0 0 1.5rem 0;
+}
+
+.score-scale {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.scale-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.score-range {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    min-width: 40px;
+    text-align: center;
+}
+
+.score-range.excellent {
+    background: #10b981;
+    color: white;
+}
+
+.score-range.good {
+    background: #3b82f6;
+    color: white;
+}
+
+.score-range.average {
+    background: #f59e0b;
+    color: white;
+}
+
+.score-range.poor {
+    background: #ef4444;
+    color: white;
+}
+
+.range-label {
+    color: #6b7280;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* Completed Reviews Section */
+.completed-reviews-section {
+    margin-bottom: 3rem;
+}
+
+.completed-reviews-section .section-header {
+    margin-bottom: 1.5rem;
+}
+
+.completed-reviews-section h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 0.5rem;
+}
+
+.completed-reviews-section .section-subtitle {
+    color: #6b7280;
+    font-size: 0.875rem;
+}
+
+.nomination-card.completed {
+    border-left: 4px solid #10b981;
+}
+
+.score-display {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+.final-score {
+    background: #10b981;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.score-date {
+    color: #6b7280;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Section Headers */
+.section-header {
+    margin-bottom: 1.5rem;
+}
+
+.section-header h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 0.5rem;
+}
+
+.section-subtitle {
+    color: #6b7280;
+    font-size: 0.875rem;
+}
+
+/* View All Section */
+.view-all-section {
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.view-all-btn {
+    background: #f3f4f6;
+    color: #374151;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid #d1d5db;
+}
+
+.view-all-btn:hover {
+    background: #e5e7eb;
+    color: #1f2937;
+    transform: translateY(-1px);
+}
+
+/* Header action button styles */
+.primary-action-btn {
+    background: #3b82f6;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+}
+
+.primary-action-btn:hover {
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+}
+
+/* Mobile Responsive Design */
+@media (max-width: 768px) {
+    .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    
+    .nominations-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .actions-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .empty-actions {
+        flex-direction: column;
+    }
+    
+    .primary-btn,
+    .secondary-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .metric-card {
+        padding: 1rem;
+    }
+    
+    .nomination-card {
+        padding: 1rem;
+    }
+    
+    .action-card {
+        padding: 1rem;
+    }
+    
+    .empty-state {
+        padding: 2rem 1rem;
+    }
+}
+</style>
+{% endblock %} 

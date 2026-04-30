@@ -1,0 +1,72 @@
+Payment Approved - CSC India Awards
+=====================================
+
+Dear {{ user.get_full_name|default:user.username }},
+
+🎉 Congratulations!
+
+Your payment has been successfully verified and approved. 
+{% if nomination %}
+Your nomination for {{ nomination.category.name }} is now active and will proceed to the next stage of the awards process.
+{% elif ticket_purchase %}
+Your ticket purchase is now confirmed and you can attend the ceremony.
+{% else %}
+Your payment is now confirmed and your request will be processed.
+{% endif %}
+
+📋 Payment Details:
+------------------
+Transaction ID: {{ payment.transaction_id }}
+{% if payment.upi_transaction_id %}UPI Transaction ID: {{ payment.upi_transaction_id }}{% endif %}
+Amount: ₹{{ payment.amount|floatformat:2 }}
+Payment Method: {{ payment.get_payment_method_display }}
+{% if nomination %}Category: {{ nomination.category.name }}{% endif %}
+Status: ✅ Approved
+Approved: {{ approval_date|date:"M d, Y H:i" }}
+
+📋 What's Next?
+---------------
+{% if nomination %}
+1. Nomination Review: Your nomination will now be reviewed by our expert panel of judges.
+2. Evaluation Process: The judging panel will evaluate your nomination based on the criteria for your category.
+3. Results Notification: You will be notified about the final results once the evaluation is complete.
+{% elif ticket_purchase %}
+1. Ticket Confirmation: Your ticket has been confirmed and you will receive entry details.
+2. Ceremony Details: You will receive detailed information about the ceremony venue and timing.
+3. Attend Ceremony: Present your ticket at the ceremony venue for entry.
+{% else %}
+1. Processing: Your request is now being processed by our team.
+2. Confirmation: You will receive further confirmation and details via email.
+{% endif %}
+
+Important Information:
+{% if nomination %}
+- Your nomination is now officially registered and under review
+- The evaluation process typically takes 2-3 weeks
+- You will receive updates on your nomination status via email
+{% elif ticket_purchase %}
+- Your ticket is now confirmed and valid for entry
+- Please keep this confirmation email for your records
+- Entry details will be sent closer to the ceremony date
+{% else %}
+- Your payment is now confirmed and being processed
+- You will receive further details via email
+{% endif %}
+- Keep your payment receipt and transaction details for your records
+
+View Payment Details: {{ request.scheme }}://{{ request.get_host }}{% url 'payments:payment_detail' payment.pk %}
+{% if nomination %}
+View Nomination: {{ request.scheme }}://{{ request.get_host }}{% url 'nominations:nomination_detail' nomination.pk %}
+{% elif ticket_purchase %}
+View Ticket: {{ request.scheme }}://{{ request.get_host }}{% url 'tickets:ticket_detail' ticket_purchase.pk %}
+{% endif %}
+
+If you have any questions about your payment or the process, please don't hesitate to contact our support team.
+
+Best regards,
+CSC India Awards Team
+
+---
+© 2024 CSC India Awards. All rights reserved.
+This is an automated email. Please do not reply to this message.
+For support, contact: awards@cscindia.org.in 

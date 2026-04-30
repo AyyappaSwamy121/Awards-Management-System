@@ -1,0 +1,54 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Page Not Found - Awards Ceremony Management System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8 text-center">
+            <div class="py-5">
+                <div class="mb-4">
+                    <i class="fas fa-search text-muted" style="font-size: 8rem; opacity: 0.3;"></i>
+                </div>
+                
+                <h1 class="display-1 fw-bold text-primary">404</h1>
+                <h2 class="mb-4">Page Not Found</h2>
+                <p class="lead text-muted mb-4">
+                    Sorry, the page you are looking for doesn't exist or has been moved.
+                </p>
+                
+                <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+                    <a href="{% url 'ceremonies:home' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-home me-2"></i>Go Home
+                    </a>
+                    <a href="{% url 'ceremonies:ceremony_list' %}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-calendar-alt me-2"></i>View Ceremonies
+                    </a>
+                </div>
+                
+                <div class="mt-5">
+                    <h5>Quick Links</h5>
+                    <div class="row mt-3">
+                        <div class="col-6">
+                            <ul class="list-unstyled">
+                                <li><a href="{% url 'nominations:nomination_list' %}" class="text-decoration-none">Nominations</a></li>
+                                <li><a href="{% url 'certificates:verify' %}" class="text-decoration-none">Verify Certificate</a></li>
+                                <li><a href="{% url 'ceremonies:archive_list' %}" class="text-decoration-none">Archives</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-6">
+                            <ul class="list-unstyled">
+                                <li><a href="{% url 'ceremonies:about' %}" class="text-decoration-none">About Us</a></li>
+                                <li><a href="{% url 'ceremonies:contact' %}" class="text-decoration-none">Contact</a></li>
+                                <li><a href="{% url 'admin:index' %}" class="text-decoration-none">Admin</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

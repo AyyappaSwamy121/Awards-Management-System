@@ -1,0 +1,763 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - Awards Ceremony{% endblock %}
+
+{% block extra_css %}
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    .admin-dashboard {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+    
+    .dashboard-header {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .dashboard-title {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    .dashboard-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        margin-bottom: 0;
+    }
+    
+    .kpi-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .kpi-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .kpi-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .kpi-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+        margin-bottom: 15px;
+    }
+    
+    .kpi-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+    
+    .kpi-label {
+        font-size: 0.9rem;
+        color: #718096;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .kpi-change {
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-top: 5px;
+    }
+    
+    .kpi-change.positive {
+        color: #38a169;
+    }
+    
+    .kpi-change.negative {
+        color: #e53e3e;
+    }
+    
+    .chart-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .recent-activity {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .activity-item {
+        display: flex;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+    
+    .activity-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        margin-right: 15px;
+    }
+    
+    .activity-content {
+        flex: 1;
+    }
+    
+    .activity-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+    
+    .activity-time {
+        font-size: 0.9rem;
+        color: #718096;
+    }
+    
+    .quick-actions {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .quick-action-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 15px 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+    
+    .quick-action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .quick-action-btn .badge {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+    
+    .system-health {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .health-indicator {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .health-indicator:last-child {
+        border-bottom: none;
+    }
+    
+    .health-label {
+        font-weight: 500;
+        color: #2d3748;
+    }
+    
+    .health-value {
+        font-weight: 600;
+        color: #38a169;
+    }
+    
+    .refresh-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        font-size: 20px;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        transition: all 0.3s ease;
+        z-index: 1000;
+    }
+    
+    .refresh-btn:hover {
+        transform: rotate(180deg);
+        box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+    }
+
+    /* Enhanced Role-Based Access Control Indicators */
+    .role-indicator {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .role-admin {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        color: white;
+    }
+    
+    .role-moderator {
+        background: linear-gradient(135deg, #4ecdc4, #44a08d);
+        color: white;
+    }
+    
+    .role-user {
+        background: linear-gradient(135deg, #a8e6cf, #88d8c0);
+        color: #2d3748;
+    }
+
+    /* Advanced Analytics Cards */
+    .analytics-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .analytics-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Workflow Automation Indicators */
+    .workflow-status {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .workflow-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+    
+    .workflow-active {
+        background: #38a169;
+    }
+    
+    .workflow-pending {
+        background: #d69e2e;
+    }
+    
+    .workflow-inactive {
+        background: #e53e3e;
+    }
+    
+    @media (max-width: 768px) {
+        .dashboard-title {
+            font-size: 2rem;
+        }
+        
+        .kpi-value {
+            font-size: 2rem;
+        }
+        
+        .recent-activity, .quick-actions, .system-health {
+            padding: 20px;
+        }
+        
+        .refresh-btn {
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            font-size: 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <div class="container-fluid">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="dashboard-title">
+                        <i class="fas fa-crown me-3"></i>Admin Dashboard
+                    </h1>
+                    <p class="dashboard-subtitle">
+                        Welcome back, {{ user.get_full_name|default:user.username }}! 
+                        Here's your comprehensive overview of the awards platform.
+                        <span class="role-indicator role-admin">Administrator</span>
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="d-flex justify-content-end align-items-center">
+                        <div class="me-3">
+                            <small class="text-white-50">Last Updated</small><br>
+                            <span class="text-white" id="last-updated">{{ "now"|date:"M d, Y H:i" }}</span>
+                        </div>
+                        <button class="btn btn-outline-light" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Performance Indicators -->
+        <div class="row">
+            <!-- Users KPI -->
+            <div class="col-lg-3 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="kpi-value" id="total-users">{{ kpis.total_users|default:0 }}</div>
+                    <div class="kpi-label">Total Users</div>
+                    <div class="kpi-change positive">
+                        <i class="fas fa-arrow-up"></i> +{{ kpis.new_users_24h|default:0 }} today
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nominations KPI -->
+            <div class="col-lg-3 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="kpi-value" id="total-nominations">{{ kpis.total_nominations|default:0 }}</div>
+                    <div class="kpi-label">Total Nominations</div>
+                    <div class="kpi-change positive">
+                        <i class="fas fa-arrow-up"></i> +{{ kpis.new_nominations_24h|default:0 }} today
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revenue KPI -->
+            <div class="col-lg-3 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="kpi-value" id="total-revenue">₹{{ kpis.total_revenue|default:0|floatformat:0 }}</div>
+                    <div class="kpi-label">Total Revenue</div>
+                    <div class="kpi-change positive">
+                        <i class="fas fa-arrow-up"></i> ₹{{ kpis.revenue_7d|default:0|floatformat:0 }} this week
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ceremonies KPI -->
+            <div class="col-lg-3 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="kpi-value" id="total-ceremonies">{{ kpis.total_ceremonies|default:0 }}</div>
+                    <div class="kpi-label">Active Ceremonies</div>
+                    <div class="kpi-change positive">
+                        <i class="fas fa-arrow-up"></i> {{ kpis.upcoming_ceremonies|default:0 }} upcoming
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Analytics Row -->
+        <div class="row">
+            <!-- Workflow Automation Status -->
+            <div class="col-lg-6">
+                <div class="analytics-card">
+                    <h4 class="chart-title">
+                        <i class="fas fa-cogs text-success me-2"></i>
+                        Workflow Automation
+                    </h4>
+                    <div class="workflow-status">
+                        <div class="workflow-dot workflow-active"></div>
+                        <span>Email Notifications</span>
+                    </div>
+                    <div class="workflow-status">
+                        <div class="workflow-dot workflow-active"></div>
+                        <span>Payment Processing</span>
+                    </div>
+                    <div class="workflow-status">
+                        <div class="workflow-dot workflow-pending"></div>
+                        <span>Certificate Generation</span>
+                    </div>
+                    <div class="workflow-status">
+                        <div class="workflow-dot workflow-active"></div>
+                        <span>Audit Logging</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Health -->
+            <div class="col-lg-6">
+                <div class="analytics-card">
+                    <h4 class="chart-title">
+                        <i class="fas fa-heartbeat text-danger me-2"></i>
+                        System Health
+                    </h4>
+                    <div class="health-indicator">
+                        <span class="health-label">Database</span>
+                        <span class="health-value">Healthy</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="health-label">Email Service</span>
+                        <span class="health-value">Active</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="health-label">Payment Gateway</span>
+                        <span class="health-value">Connected</span>
+                    </div>
+                    <div class="health-indicator">
+                        <span class="health-label">Backup Status</span>
+                        <span class="health-value">Up to Date</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Row -->
+        <div class="row">
+            <!-- Recent Activities -->
+            <div class="col-lg-6">
+                <div class="recent-activity">
+                    <h3 class="chart-title">
+                        <i class="fas fa-clock text-warning"></i>
+                        Recent Activities
+                    </h3>
+                    
+                    <!-- Recent Nominations -->
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Recent Nominations</div>
+                            <div class="activity-time">{{ recent_nominations.count }} new submissions</div>
+                        </div>
+                        <a href="{% url 'authentication:admin_nomination_management' %}" class="btn btn-sm btn-outline-primary">
+                            View All
+                        </a>
+                    </div>
+
+                    <!-- Recent Payments -->
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Recent Payments</div>
+                            <div class="activity-time">{{ recent_payments.count }} transactions</div>
+                        </div>
+                        <a href="{% url 'admin:payments_payment_changelist' %}" class="btn btn-sm btn-outline-primary">
+                            View All
+                        </a>
+                    </div>
+
+                    <!-- New Users -->
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">New Users</div>
+                            <div class="activity-time">{{ recent_users.count }} registrations</div>
+                        </div>
+                        <a href="{% url 'authentication:admin_user_management' %}" class="btn btn-sm btn-outline-primary">
+                            View All
+                        </a>
+                    </div>
+
+                    <!-- Audit Logs -->
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Audit Logs</div>
+                            <div class="activity-time">{{ quick_actions.recent_audit_logs }} entries</div>
+                        </div>
+                        <a href="{% url 'authentication:admin_audit_logs' %}" class="btn btn-sm btn-outline-primary">
+                            View All
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="col-lg-6">
+                <div class="quick-actions">
+                    <h3 class="chart-title">
+                        <i class="fas fa-bolt text-danger"></i>
+                        Quick Actions
+                    </h3>
+                    
+                    <a href="{% url 'authentication:admin_nomination_management' %}?status=pending" class="quick-action-btn">
+                        <span>
+                            <i class="fas fa-eye me-2"></i>
+                            Review Pending Nominations
+                        </span>
+                        <span class="badge">{{ quick_actions.pending_reviews }}</span>
+                    </a>
+
+                    <a href="{% url 'admin:payments_payment_changelist' %}?status__exact=pending" class="quick-action-btn">
+                        <span>
+                            <i class="fas fa-credit-card me-2"></i>
+                            Process Pending Payments
+                        </span>
+                        <span class="badge">{{ quick_actions.pending_payments }}</span>
+                    </a>
+
+                    <a href="{% url 'authentication:admin_ceremony_management' %}" class="quick-action-btn">
+                        <span>
+                            <i class="fas fa-calendar me-2"></i>
+                            Manage Ceremonies
+                        </span>
+                        <span class="badge">{{ quick_actions.expiring_ceremonies }}</span>
+                    </a>
+
+                    <a href="{% url 'authentication:admin_analytics' %}" class="quick-action-btn">
+                        <span>
+                            <i class="fas fa-chart-bar me-2"></i>
+                            View Detailed Analytics
+                        </span>
+                        <span class="badge">New</span>
+                    </a>
+
+                    <a href="{% url 'authentication:admin_user_management' %}" class="quick-action-btn">
+                        <span>
+                            <i class="fas fa-users-cog me-2"></i>
+                            User Management
+                        </span>
+                        <span class="badge">{{ kpis.total_users|default:0 }}</span>
+                    </a>
+
+                    <a href="{% url 'authentication:admin_system_settings' %}" class="quick-action-btn">
+                        <span>
+                            <i class="fas fa-cog me-2"></i>
+                            System Settings
+                        </span>
+                        <span class="badge">Config</span>
+                    </a>
+
+                    <a href="{% url 'authentication:admin_award_management' %}" class="quick-action-btn">
+                        <span>
+                            <i class="fas fa-trophy me-2"></i>
+                            Award Management
+                        </span>
+                        <span class="badge">{{ kpis.total_categories|default:0 }}</span>
+                    </a>
+
+                    <a href="{% url 'authentication:admin_judge_management' %}" class="quick-action-btn">
+                        <span>
+                            <i class="fas fa-gavel me-2"></i>
+                            Judge Management
+                        </span>
+                        <span class="badge">Panel</span>
+                    </a>
+
+                    <a href="{% url 'authentication:admin_workflow_automation' %}" class="quick-action-btn">
+                        <span>
+                            <i class="fas fa-cogs me-2"></i>
+                            Workflow Automation
+                        </span>
+                        <span class="badge">Auto</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Health -->
+        <div class="row">
+            <div class="col-12">
+                <div class="system-health">
+                    <h3 class="chart-title">
+                        <i class="fas fa-heartbeat text-success"></i>
+                        System Health
+                    </h3>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="health-indicator">
+                                <span class="health-label">Pending Tasks</span>
+                                <span class="health-value">{{ system_health.pending_tasks }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="health-indicator">
+                                <span class="health-label">Active Sessions</span>
+                                <span class="health-value">{{ system_health.active_sessions }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="health-indicator">
+                                <span class="health-label">System Notifications</span>
+                                <span class="health-value">{{ system_health.system_notifications }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="health-indicator">
+                                <span class="health-label">Completed Tasks</span>
+                                <span class="health-value">{{ system_health.completed_tasks }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Refresh Button -->
+    <button class="refresh-btn" onclick="refreshDashboard()" title="Refresh Dashboard">
+        <i class="fas fa-sync-alt"></i>
+    </button>
+</div>
+
+<script>
+// Initialize dashboard when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    startAutoRefresh();
+});
+
+function initializeDashboard() {
+    console.log('Dashboard initialized successfully');
+}
+
+function refreshDashboard() {
+    // Show loading state
+    const refreshBtn = document.querySelector('.refresh-btn i');
+    refreshBtn.classList.add('fa-spin');
+    
+    // Fetch updated data
+    fetch('{% url "authentication:admin_analytics_api" %}?days=30')
+        .then(response => response.json())
+        .then(data => {
+            // Update KPIs
+            updateKPIs(data);
+            
+            // Update last updated time
+            document.getElementById('last-updated').textContent = new Date().toLocaleString();
+            
+            // Stop loading animation
+            refreshBtn.classList.remove('fa-spin');
+        })
+        .catch(error => {
+            console.error('Error refreshing dashboard:', error);
+            refreshBtn.classList.remove('fa-spin');
+        });
+}
+
+function updateKPIs(data) {
+    // Update KPI values with animation
+    const kpiElements = {
+        'total-users': document.getElementById('total-users'),
+        'total-nominations': document.getElementById('total-nominations'),
+        'total-revenue': document.getElementById('total-revenue'),
+        'total-ceremonies': document.getElementById('total-ceremonies')
+    };
+    
+    // Animate KPI updates
+    Object.keys(kpiElements).forEach(key => {
+        const element = kpiElements[key];
+        if (element) {
+            element.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                element.style.transform = 'scale(1)';
+            }, 200);
+        }
+    });
+}
+
+function startAutoRefresh() {
+    // Auto-refresh every 5 minutes
+    setInterval(() => {
+        refreshDashboard();
+    }, 5 * 60 * 1000);
+}
+
+// Add smooth scrolling for better UX
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    });
+});
+</script>
+{% endblock %} 

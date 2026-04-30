@@ -1,0 +1,158 @@
+{% load static %}
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-{% if payment.status == 'completed' %}success{% elif payment.status == 'pending' %}warning{% elif payment.status == 'approved' %}primary{% else %}secondary{% endif %} text-white">
+        <h6 class="mb-0">
+            <i class="fas fa-credit-card me-2"></i>Payment Status
+            <span class="badge bg-light text-dark ms-2">{{ payment.get_status_display }}</span>
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <small class="text-muted">Transaction ID:</small><br>
+                <strong>{{ payment.transaction_id }}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted">Amount:</small><br>
+                <strong class="text-success">₹{{ payment.amount|floatformat:2 }}</strong>
+            </div>
+        </div>
+        
+        <div class="row mt-2">
+            <div class="col-md-6">
+                <small class="text-muted">Payment Method:</small><br>
+                <strong>{{ payment.get_payment_method_display }}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted">Created:</small><br>
+                <strong>{{ payment.created_at|date:"M d, Y H:i" }}</strong>
+            </div>
+        </div>
+        
+        {% if payment.status == 'pending' %}
+        <div class="alert alert-warning mt-3 mb-0">
+            <i class="fas fa-clock me-2"></i>
+            <strong>Payment Pending</strong><br>
+            <small>User needs to complete payment. 
+            {% if payment.payment_deadline %}
+            Deadline: {{ payment.payment_deadline|date:"M d, Y H:i" }}
+            {% endif %}
+            </small>
+        </div>
+        {% endif %}
+        
+        {% if payment.admin_notes %}
+        <div class="alert alert-info mt-3 mb-0">
+            <i class="fas fa-comment me-2"></i>
+            <strong>Admin Note:</strong><br>
+            <small>{{ payment.admin_notes }}</small>
+        </div>
+        {% endif %}
+        
+        <div class="mt-3">
+            <div class="btn-group-vertical w-100">
+                <a href="{% url 'payments:payment_detail' payment.pk %}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-eye me-1"></i>View Details
+                </a>
+                
+                {% if payment.status == 'pending' %}
+                <button class="btn btn-outline-success btn-sm" onclick="approvePayment({{ payment.pk }})">
+                    <i class="fas fa-check me-1"></i>Approve
+                </button>
+                <button class="btn btn-outline-danger btn-sm" onclick="rejectPayment({{ payment.pk }})">
+                    <i class="fas fa-times me-1"></i>Reject
+                </button>
+                {% endif %}
+                
+                <button class="btn btn-outline-warning btn-sm" onclick="showAdminNoteModal({{ payment.pk }})">
+                    <i class="fas fa-comment me-1"></i>Add Note
+                </button>
+                
+                {% if payment.status == 'completed' or payment.status == 'approved' %}
+                <a href="{% url 'payments:payment_receipt' payment.pk %}" class="btn btn-outline-info btn-sm">
+                    <i class="fas fa-receipt me-1"></i>View Receipt
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Note Modal -->
+<div class="modal fade" id="adminNoteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Admin Note</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="adminNoteForm">
+                    <div class="mb-3">
+                        <label for="adminNote" class="form-label">Note:</label>
+                        <textarea class="form-control" id="adminNote" rows="3" placeholder="Enter admin note..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitAdminNote()">Save Note</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentPaymentId = null;
+
+function showAdminNoteModal(paymentId) {
+    currentPaymentId = paymentId;
+    document.getElementById('adminNote').value = '';
+    new bootstrap.Modal(document.getElementById('adminNoteModal')).show();
+}
+
+function submitAdminNote() {
+    const note = document.getElementById('adminNote').value.trim();
+    if (!note) {
+        alert('Please enter a note');
+        return;
+    }
+    
+    fetch(`/payments/${currentPaymentId}/admin-note/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: `note=${encodeURIComponent(note)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('adminNoteModal')).hide();
+            location.reload(); // Refresh to show the new note
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to save note');
+    });
+}
+
+function approvePayment(paymentId) {
+    if (confirm('Are you sure you want to approve this payment?')) {
+        // Implement payment approval logic
+        window.location.href = `/payments/${paymentId}/approve/`;
+    }
+}
+
+function rejectPayment(paymentId) {
+    if (confirm('Are you sure you want to reject this payment?')) {
+        // Implement payment rejection logic
+        window.location.href = `/payments/${paymentId}/reject/`;
+    }
+}
+</script> 

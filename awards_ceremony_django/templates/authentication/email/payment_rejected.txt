@@ -1,0 +1,58 @@
+Payment Rejected - CSC India Awards
+===================================
+
+Dear {{ user.get_full_name|default:user.username }},
+
+⚠️ Payment Verification Failed
+
+We regret to inform you that your payment could not be verified and has been rejected. 
+{% if nomination %}
+Your nomination for {{ nomination.category.name }} requires a valid payment to proceed.
+{% elif ticket_purchase %}
+Your ticket purchase requires a valid payment to be confirmed.
+{% else %}
+Your request requires a valid payment to be processed.
+{% endif %}
+
+📋 Payment Details:
+------------------
+Transaction ID: {{ payment.transaction_id }}
+{% if payment.upi_transaction_id %}UPI Transaction ID: {{ payment.upi_transaction_id }}{% endif %}
+Amount: ₹{{ payment.amount|floatformat:2 }}
+Payment Method: {{ payment.get_payment_method_display }}
+{% if nomination %}Category: {{ nomination.category.name }}{% endif %}
+Status: ❌ Rejected
+Rejected: {{ rejection_date|date:"M d, Y H:i" }}
+{% if rejection_notes %}Reason: {{ rejection_notes }}{% endif %}
+
+📋 What You Can Do:
+-------------------
+1. Review the Issue: Please review the rejection reason provided above.
+2. Correct the Issue: Make the necessary corrections based on the feedback provided.
+3. Resubmit Payment: Submit a new payment with the corrected information.
+4. Contact Support: If you need assistance, please contact our support team.
+
+Common Reasons for Rejection:
+- Incorrect or missing transaction ID
+- Payment screenshot not provided or unclear
+- Amount mismatch with expected payment
+- Payment made to wrong account
+- Incomplete payment information
+- Duplicate transaction ID
+
+View Payment Details: {{ request.scheme }}://{{ request.get_host }}{% url 'payments:payment_detail' payment.pk %}
+{% if nomination %}
+Resubmit Payment: {{ request.scheme }}://{{ request.get_host }}{% url 'nominations:nomination_detail' nomination.pk %}
+{% elif ticket_purchase %}
+Resubmit Payment: {{ request.scheme }}://{{ request.get_host }}{% url 'tickets:ticket_detail' ticket_purchase.pk %}
+{% endif %}
+
+If you believe this rejection was made in error or if you need help with the payment process, please contact our support team immediately.
+
+Best regards,
+CSC India Awards Team
+
+---
+© 2024 CSC India Awards. All rights reserved.
+This is an automated email. Please do not reply to this message.
+For support, contact: awards@cscindia.org.in 

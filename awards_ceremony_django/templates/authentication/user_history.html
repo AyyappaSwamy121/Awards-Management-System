@@ -1,0 +1,399 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}My History - Awards Ceremony{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-2">
+                                <i class="fas fa-history me-2"></i>
+                                My History
+                            </h2>
+                            <p class="mb-0">
+                                <i class="fas fa-user me-1"></i>Activity Timeline for {{ user.get_full_name|default:user.username }}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex align-items-center justify-content-end">
+                                <div class="me-3 text-end">
+                                    <small class="d-block">Total Activities</small>
+                                    <strong>{{ activities|length }}</strong>
+                                </div>
+                                <i class="fas fa-timeline fa-3x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Nominations</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_nominations }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-trophy fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Total Payments</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_payments }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-credit-card fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Jury Scores</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_scores }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-star fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Total Spent</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">₹{{ stats.total_spent|floatformat:0 }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-rupee-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter me-2"></i>Filter Activities
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="type" class="form-label">Activity Type</label>
+                            <select class="form-select" id="type" name="type">
+                                {% for value, label in activity_types %}
+                                <option value="{{ value }}" {% if current_filters.type == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="date" class="form-label">Date Range</label>
+                            <select class="form-select" id="date" name="date">
+                                {% for value, label in date_filters %}
+                                <option value="{{ value }}" {% if current_filters.date == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="search" class="form-label">Search</label>
+                            <input type="text" class="form-control" id="search" name="search" 
+                                   value="{{ current_filters.search }}" placeholder="Search activities...">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search me-1"></i>Filter
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-timeline me-2"></i>Activity Timeline
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if activities %}
+                        <div class="timeline">
+                            {% for month_key, month_data in timeline_data.items %}
+                            <div class="timeline-month mb-4">
+                                <h6 class="timeline-month-title text-primary mb-3">
+                                    <i class="fas fa-calendar me-2"></i>{{ month_data.month }}
+                                </h6>
+                                
+                                {% for activity in month_data.activities %}
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-{{ activity.color }}">
+                                        <i class="{{ activity.icon }}"></i>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-header">
+                                            <h6 class="mb-1">{{ activity.title }}</h6>
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock me-1"></i>
+                                                {{ activity.date|date:"M d, Y g:i A" }}
+                                            </small>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <p class="mb-2">{{ activity.description }}</p>
+                                            
+                                            <!-- Status Badge -->
+                                            <span class="badge bg-{{ activity.color }}">
+                                                {% if activity.type == 'nomination' %}
+                                                    {% if activity.status == 'pending' %}🕓 Pending
+                                                    {% elif activity.status == 'approved' %}✅ Approved
+                                                    {% elif activity.status == 'winner' %}🏆 Winner
+                                                    {% elif activity.status == 'rejected' %}❌ Rejected
+                                                    {% endif %}
+                                                {% elif activity.type == 'payment' %}
+                                                    {% if activity.status == 'completed' %}✅ Completed
+                                                    {% elif activity.status == 'pending' %}⏳ Pending
+                                                    {% elif activity.status == 'failed' %}❌ Failed
+                                                    {% endif %}
+                                                {% elif activity.type == 'jury_score' %}
+                                                    {% if activity.status == 'completed' %}✅ Final
+                                                    {% else %}⏳ Draft
+                                                    {% endif %}
+                                                {% endif %}
+                                            </span>
+                                            
+                                            <!-- Action Buttons -->
+                                            <div class="timeline-actions mt-2">
+                                                {% if activity.type == 'nomination' %}
+                                                    <a href="{% url 'nominations:nomination_detail' activity.object.id %}" 
+                                                       class="btn btn-sm btn-outline-primary">
+                                                        <i class="fas fa-eye me-1"></i>View Details
+                                                    </a>
+                                                {% elif activity.type == 'payment' %}
+                                                    <a href="{% url 'payments:payment_detail' activity.object.id %}" 
+                                                       class="btn btn-sm btn-outline-success">
+                                                        <i class="fas fa-receipt me-1"></i>View Receipt
+                                                    </a>
+                                                {% elif activity.type == 'jury_score' %}
+                                                    <span class="text-muted">
+                                                        <i class="fas fa-star me-1"></i>Score: {{ activity.object.total_score }}/100
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                            <h5 class="text-muted">No activities found</h5>
+                            <p class="text-muted">Try adjusting your filters or submit your first nomination!</p>
+                            <a href="{% url 'nominations:nomination_create' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Submit Nomination
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e3e6f0;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+    border: 3px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.timeline-content {
+    background: white;
+    border: 1px solid #e3e6f0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-left: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+
+.timeline-content:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+.timeline-month-title {
+    font-weight: 600;
+    color: #5a5c69;
+    border-bottom: 2px solid #e3e6f0;
+    padding-bottom: 10px;
+}
+
+.timeline-header h6 {
+    color: #5a5c69;
+    font-weight: 600;
+}
+
+.timeline-body p {
+    color: #858796;
+    margin-bottom: 10px;
+}
+
+.timeline-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.border-left-primary {
+    border-left: 4px solid #4e73df !important;
+}
+
+.border-left-success {
+    border-left: 4px solid #1cc88a !important;
+}
+
+.border-left-info {
+    border-left: 4px solid #36b9cc !important;
+}
+
+.border-left-warning {
+    border-left: 4px solid #f6c23e !important;
+}
+
+.text-gray-800 {
+    color: #5a5c69 !important;
+}
+
+.text-gray-300 {
+    color: #dddfeb !important;
+}
+
+@media (max-width: 768px) {
+    .timeline {
+        padding-left: 20px;
+    }
+    
+    .timeline-marker {
+        left: -15px;
+        width: 25px;
+        height: 25px;
+        font-size: 10px;
+    }
+    
+    .timeline-content {
+        margin-left: 15px;
+        padding: 15px;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-submit form when filters change
+    document.getElementById('type').addEventListener('change', function() {
+        this.form.submit();
+    });
+    
+    document.getElementById('date').addEventListener('change', function() {
+        this.form.submit();
+    });
+    
+    // Add animation to timeline items
+    const timelineItems = document.querySelectorAll('.timeline-item');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateX(0)';
+            }
+        });
+    });
+    
+    timelineItems.forEach(item => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateX(-20px)';
+        item.style.transition = 'all 0.5s ease';
+        observer.observe(item);
+    });
+});
+</script>
+{% endblock %} 
